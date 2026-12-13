@@ -1,6 +1,6 @@
 # Latent-employment nonfarm payroll nowcast methodology
 
-> For agentic workers: when specs/latent-employment-nowcast-critique.md exists beside this
+> For agentic workers: when specs/nfp-nowcast-critique.md exists beside this
 > file, REQUIRED SKILL: describe-critique-methodology (synthesize mode) —
 > do not draft a spec directly.
 
