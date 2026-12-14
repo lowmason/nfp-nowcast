@@ -101,8 +101,29 @@ ignore_names = [
     "Body",  # keyword argument of boto3 put_object, mirrored by a test double
     "IfNoneMatch",  # keyword argument of boto3 put_object, mirrored by a test double
     "benchmark_url",  # ProgramSpec dataclass field, set for each registry entry
+    "ROLES",  # documented store vocabulary, used in docstrings
+    "CHANGE_KINDS",  # documented store vocabulary, used in docstrings
+    "PROVENANCES",  # documented store vocabulary, used in docstrings
+    "LOG_METADATA",  # documented store vocabulary, used in docstrings
     # nfp-download
     "mock_key",  # argument that a unittest.mock.patch decorator injects
+    "get_flat_file",  # public function of nfp-download, which dissolves into bls-stats at S5
+    "get_series_list",  # public function of nfp-download, which dissolves into bls-stats at S5
+    "download_ces",  # public function of nfp-download, which dissolves into bls-stats at S5
+    "download_qcew_bulk",  # public function of nfp-download, which dissolves into bls-stats at S5
+    "fetch_state_mapping",  # public function of nfp-download, which dissolves into bls-stats at S5
+    "fetch_area_mapping",  # public function of nfp-download, which dissolves into bls-stats at S5
+    "fetch_qcew_annual_files",  # public function of nfp-download, which dissolves into bls-stats at S5
+    "CEWQTR_FEED_URL",  # public function of nfp-download, which dissolves into bls-stats at S5
+    "scrape_publication",  # public function of nfp-download, which dissolves into bls-stats at S5
+    # nfp-ingest
+    "ingest_ces",  # public function of the consumer layer, re-pointed at S5
+    "ingest_ces_state",  # public function of the consumer layer, re-pointed at S5
+    "INDICATOR_SCHEMA",  # public function of the consumer layer, re-pointed at S5
+    "build_obs_sources",  # public function of the consumer layer, re-pointed at S5
+    "build_releases",  # public function of the consumer layer, re-pointed at S5
+    "tag_and_append",  # public function of the consumer layer, re-pointed at S5
+    "date_list",  # unused parameter of an existing signature; changing it is a behavior-adjacent edit
     # nfp-lookups
     "source_url",  # GovIntervention dataclass field, set on each known intervention
     # nfp-vintages
