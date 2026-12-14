@@ -66,7 +66,7 @@ its hash under `posterior/fingerprint` in `goldens.json`:
 - `specs/monorepo-baseline/outcomes-full.tsv`: the outcome of every test id in one full run with
   `slow` included (1,731 rows).
 - `specs/monorepo-baseline/uv.lock.pairs`: every `name==version` pair in `uv.lock`, sorted, with
-  the workspace members (203 lines).
+  the workspace members (203 lines at capture, 126 after the dev tools of plan task 18 left).
 
 ## Made before the baseline
 

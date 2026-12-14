@@ -46,11 +46,7 @@ nfp-nowcast = { workspace = true }
 dev = [
     "pytest>=7.0.0",
     "pytest-cov>=4.0.0",
-    "black>=23.0.0",
     "ruff>=0.1.0",
-    "mypy>=1.0.0",
-    "ipython>=8.0.0",
-    "jupyter>=1.0.0",
     "python-dotenv>=1.2.2",
     "moto[server]>=5.1",
     "interrogate>=1.7.0",
