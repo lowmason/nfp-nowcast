@@ -39,7 +39,7 @@ nfp-nowcast                                          (the new nowcast; a stub to
 - **CLI: `nfp-vintages`** → `nfp_vintages.__main__:app` — the consumer: `snapshot` (hash-pinned ModelData), `status` (legacy-store coverage), `indicators` (FRED refresh). `update` and `watch` were removed in S0 (M3).
 - **CLI: `nfp-nowcast`** → `nfp_nowcast:main` — a placeholder that prints a greeting.
 - **Library API: `[removed]`** — `fit_model(data)`, `fit_model_batch(batched)`, `from_snapshot`, `model_inputs`, `nowcast_summary`, plus `PRESETS`/`ModelPriors`/`SamplerSettings`. This is how the `scripts/` harness runs inference.
-- **Harness scripts** (`scripts/`, not packaged): `generate_golden_masters.py` (built the A1 fixtures from the reference repo), `run_a3_parity.py`, `run_a4_backtest.py` (the `snapshot`/`serial`/`batched`/`compare` backtest), `export_snapshot_fixture.py` (regenerates the frozen snapshot-contract fixture of `packages/[removed]`).
+- **Harness scripts** (`scripts/`, not packaged): `run_a3_parity.py`, `run_a4_backtest.py` (the `snapshot`/`serial`/`batched`/`compare` backtest), `export_snapshot_fixture.py` (regenerates the frozen snapshot-contract fixture of `packages/[removed]`).
 
 ## Build / test / deploy
 
