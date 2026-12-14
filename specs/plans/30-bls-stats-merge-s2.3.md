@@ -9239,8 +9239,9 @@ Run these after Task 12, in this order, on the branch.
      scope). Append a `## 30-bls-stats-merge-s2.3 — <D>` section only if Task 12 deferred a
      finding, each item in the Deferred-item schema.
    - **Stats.** Run
-     `uv run --no-project --python 3.13 python ~/.claude/skills/writing-plans/scripts/deferred_stats.py`
-     and report its summary line.
+     `uv run --no-project --python 3.13 python <claude-config-dir>/skills/writing-plans/scripts/deferred_stats.py`
+     and report its summary line. `<claude-config-dir>` is the Claude configuration folder under the
+     owner's home directory.
      - If the backlog has 20 or more open items or any aged tail, bring the triage proposal:
        steps 1–4 of the rubric.
      - `/deferred` acts on the owner's selection.

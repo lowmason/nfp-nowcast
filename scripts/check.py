@@ -99,7 +99,17 @@ SCRUBBED_PREFIXES = ("NFP_", "BLS_", "FRED_", "AWS_")
 SEARCH_PATH_VAR = "PYTHON" + "PATH"
 SCRUBBED_NAMES = ("FORCE_COLOR", "CLICOLOR_FORCE", SEARCH_PATH_VAR)
 #: A home-directory prefix. Built from parts so this file cannot match its own scan.
-HOME_PREFIX = re.compile("/" + "Users/|/" + "home/|~/" + "[A-Z]")
+#: After the tilde, a letter, a dot or an underscore: a user folder or a hidden folder.
+HOME_PREFIX = re.compile("/" + "Users/|/" + "home/|~/" + "[A-Za-z._]")
+#: W5 home-path hits that are allowed: (path, stripped line text). The one entry is a test
+#: value. The test proves that a tilde in ``NFP_BASE_DIR`` expands to the home directory, so it
+#: must hold a tilde path. Built from parts so this file cannot match its own scan.
+HOME_PATH_ALLOWED = {
+    (
+        "packages/nfp-lookups/src/nfp_lookups/tests/test_paths.py",
+        'monkeypatch.setenv("NFP_BASE_DIR", "~' + '/somewhere")',
+    ),
+}
 
 POSTERIOR_KEY = "posterior"
 FINGERPRINT_KEY = "posterior/fingerprint"
@@ -643,7 +653,7 @@ def check_w5(texts: dict[str, list[str]]) -> tuple[int, bool]:
                    f"at most {CRITIQUE_MAX_LINES} allowed")
     for path, lines in sorted(texts.items()):
         for number, text in enumerate(lines, 1):
-            if HOME_PREFIX.search(text):
+            if HOME_PREFIX.search(text) and (path, text.strip()) not in HOME_PATH_ALLOWED:
                 fails += 1
                 report("W5", "fail", f"{path}:{number} home-path")
             if path in DATE_EXEMPT or not WORK_EVENT.search(text):

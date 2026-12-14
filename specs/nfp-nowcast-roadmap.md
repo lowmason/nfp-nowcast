@@ -192,12 +192,12 @@ Order, merged 2026-12-13: the data source repository's stages that Stage 1 needs
 
 
 - [ ] Stage S5.6: Legacy retirement
-      Objective: Re-point `alt-nfp status` at the producer and delete the legacy path, `nfp-download` and the retired `nfp-lookups` tables.
+      Objective: Re-point `nfp-vintages status` at the producer and delete the legacy path, `nfp-download` and the retired `nfp-lookups` tables.
       Spec: Rollout note (S5 row, deletions); M1; M3 (`status`, `--store`); M9 (consumer guards and mirror); M11; M12 (bridge); M15 (S5 part); M6 R15; Appendix A retire rows; plan 29, Handoff (what C15 left)
       Gap closed: M6 R15; M1, M3, M9, M11, M12 and M15 in part; plan 29's C15 leftovers (Resolved at resume, 2026-09-25, after S2.2b)
       Consumes: every other S5 exit met; S1.3a's FRED client, signature-compatible with the `nfp-download` copy it replaces (Resolved at resume, 2026-09-23, after S1.3a); V1's kit with every stage's recorded removals (Conventions above); the export `chmod a-w`, so any deletion needs `u+w` first (plan 21 owner default 2); "every other S5 exit met" means S5.1 and S5.2, since S5.3, S5.4 and S5.5 are dropped (Resolved at resume, 2026-12-13, at the roadmap merge)
       Produces: `status` over `ledger/release_event`, `ledger/finding` and `gaps`; the indicators importing the FRED client from `bls_stats`; `nfp-lookups` holding consumer reference data only; no legacy reader, `NFP_LEGACY_STORE_URI`, bridge, root `legacy_bridge` fixture, gates, adapter or `nfp-download`; none of plan 29's C15 leftovers (`core.http.download`, `core.periods.reference_periods` unless S2.3 retired it, and the as-built fixtures), with `core.config.storage_options` kept for `doctor`
-      Exit: V10 re-run; `git grep` over the tracked files outside `specs/` finds none of the deleted modules, scripts or variable, nor plan 29's C15 leftovers; the dependency graph matches M1; NFP Verification 17; the suite passes with retired tests counted here (V1); `alt-nfp snapshot` runs with `NFP_LEGACY_STORE_URI` unset (moved from the dropped S5.3); deletions of the bridge, gates and fixtures that the export loss already left empty are dropped (Resolved at resume, 2026-12-13, at the roadmap merge)
+      Exit: V10 re-run; `git grep` over the tracked files outside `specs/` finds none of the deleted modules, scripts or variable, nor plan 29's C15 leftovers; the dependency graph matches M1; NFP Verification 17; the suite passes with retired tests counted here (V1); `nfp-vintages snapshot` runs with `NFP_LEGACY_STORE_URI` unset (moved from the dropped S5.3); deletions of the bridge, gates and fixtures that the export loss already left empty are dropped (Resolved at resume, 2026-12-13, at the roadmap merge)
       ROUTING: writing-plans
 
 - [ ] Stage 6: Headline backtest

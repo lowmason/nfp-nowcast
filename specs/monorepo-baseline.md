@@ -521,6 +521,45 @@ code fail --only and --except cannot be used together
 code pass no step failed (skipped: D1 D2 D3 D6 D7)
 ```
 
+### W5 home path, widened
+
+W5 now counts a tilde path whose first character is a letter, a dot or an underscore. Before, it
+counted only an uppercase letter. Each run below used a scratch clone with the widened script and
+one planted fault. Each run used the local banned terms. The clone was reset after each run. Every
+run with a fault exited 1.
+
+Command for each run:
+
+```bash
+python3 scripts/check.py docs
+```
+
+**A hidden folder.** The fault: a line in `README.md` with a tilde path to a folder whose name
+starts with a dot.
+
+```text
+W5 fail README.md:95 home-path
+W5 fail 1 hits
+docs fail failed: W5
+```
+
+**A lowercase folder.** The fault: a line in `README.md` with a tilde path to a folder whose
+name starts with a lowercase letter. **An underscore folder.** The same fault with a folder whose
+name starts with an underscore. Both runs printed the same three lines as the hidden folder.
+
+**The allowed test value is narrow.** The fault: the tilde path in the allowed line of
+`packages/nfp-lookups/src/nfp_lookups/tests/test_paths.py` changed to another folder name. W5
+then fails it, because the allowance holds the exact line text only.
+
+```text
+W5 fail packages/nfp-lookups/src/nfp_lookups/tests/test_paths.py:49 home-path
+W5 fail 1 hits
+docs fail failed: W5
+```
+
+**The old pattern misses it.** The run: the script from before this change, with the
+hidden-folder fault. It printed `W5 pass 0 hits` and `docs pass all passed`.
+
 ### CI path choice
 
 **Check inputs take the code path.** The shell body of the `changes` job ran outside the
