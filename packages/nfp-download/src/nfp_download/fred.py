@@ -1,8 +1,9 @@
 """FRED API client for downloading economic time series.
 
 Provides a single ``fetch_fred_series`` function that retrieves observation
-data from the FRED JSON API (``api.stlouisfed.org``).  Retry logic mirrors
-the pattern in :mod:`nfp_vintages.processing.sae_states`.
+data from the FRED JSON API (``api.stlouisfed.org``).  Its
+``request_with_retry`` helper is public and shared with
+:mod:`nfp_vintages.processing.sae_states`.
 
 Requires ``FRED_API_KEY`` in the environment (loaded via ``python-dotenv``).
 """
@@ -31,14 +32,30 @@ def _get_api_key(api_key: str | None = None) -> str:
     return key
 
 
-def _request_with_retry(
+def request_with_retry(
     client: httpx.Client,
     url: str,
     params: dict,
     timeout: float = 30.0,
     max_retries: int = 6,
 ) -> httpx.Response:
-    """GET with exponential backoff on 429, transient 5xx, and timeouts."""
+    """GET with exponential backoff on 429, transient 5xx, and timeouts.
+
+    Args:
+        client: The httpx client that sends the request.
+        url: The URL to fetch.
+        params: Query parameters for the request.
+        timeout: Seconds to wait for each attempt.
+        max_retries: Maximum number of attempts.
+
+    Returns:
+        The first successful response.
+
+    Raises:
+        httpx.HTTPStatusError: A non-retryable error status, or a retryable
+            status that persists after the last attempt.
+        httpx.ConnectError: Every attempt failed with no response.
+    """
     r: httpx.Response | None = None
     for attempt in range(max_retries):
         try:
@@ -92,7 +109,7 @@ def fetch_fred_series(
     key = _get_api_key(api_key)
 
     with httpx.Client(http2=True, follow_redirects=True) as client:
-        r = _request_with_retry(
+        r = request_with_retry(
             client,
             f"{FRED_BASE}/series/observations",
             params={
