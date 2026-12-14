@@ -21,6 +21,7 @@ from pathlib import Path
 
 import httpx
 import polars as pl
+from nfp_download.fred import request_with_retry
 from nfp_lookups.industry import CES_SECTOR_TO_NAICS, SINGLE_SECTOR_SUPERSECTORS
 from nfp_lookups.paths import VINTAGE_DATES_PATH, storage_options_for
 
@@ -105,43 +106,11 @@ def _chunked(xs: list[str], n: int) -> Iterable[list[str]]:
         yield xs[i : i + n]
 
 
-def _request_with_retry(
-    client: httpx.Client,
-    url: str,
-    params: dict,
-    timeout: float = 30.0,
-    max_retries: int = 6,
-) -> httpx.Response:
-    """GET with exponential backoff on 429, transient 5xx, and timeouts."""
-    for attempt in range(max_retries):
-        try:
-            r = client.get(url, params=params, timeout=timeout)
-        except (
-            httpx.TimeoutException,
-            httpx.RemoteProtocolError,
-            httpx.NetworkError,
-        ) as exc:
-            wait = min(2**attempt, 60)
-            label = type(exc).__name__
-            print(f'    [{label}] retrying in {wait}s ...')
-            time.sleep(wait)
-            continue
-        if r.status_code == 429 or r.status_code >= 500:
-            wait = min(2**attempt, 60)
-            print(f'    [{r.status_code}] retrying in {wait}s ...')
-            time.sleep(wait)
-            continue
-        r.raise_for_status()
-        return r
-    r.raise_for_status()
-    return r
-
-
-def get_vintage_dates(
+def get_sae_vintage_dates(
     client: httpx.Client, series_id: str, api_key: str,
 ) -> list[str]:
     """Return the list of vintage date strings for *series_id* from ALFRED."""
-    r = _request_with_retry(
+    r = request_with_retry(
         client,
         f'{FRED_BASE}/series/vintagedates',
         params={
@@ -175,7 +144,7 @@ def get_observations_for_vintages(
         }
         if observation_start is not None:
             params['observation_start'] = observation_start
-        r = _request_with_retry(
+        r = request_with_retry(
             client,
             f'{FRED_BASE}/series/observations',
             params=params,
@@ -332,7 +301,7 @@ def fetch_batch_sae_revisions(
             if sid in done_ids:
                 continue
             try:
-                vdates = get_vintage_dates(
+                vdates = get_sae_vintage_dates(
                     client, series_id=sid, api_key=fred_api_key,
                 )
                 if last_n_vintages is not None:

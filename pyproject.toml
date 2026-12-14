@@ -46,11 +46,7 @@ nfp-nowcast = { workspace = true }
 dev = [
     "pytest>=7.0.0",
     "pytest-cov>=4.0.0",
-    "black>=23.0.0",
     "ruff>=0.1.0",
-    "mypy>=1.0.0",
-    "ipython>=8.0.0",
-    "jupyter>=1.0.0",
     "python-dotenv>=1.2.2",
     "moto[server]>=5.1",
     "interrogate>=1.7.0",
@@ -71,14 +67,73 @@ ignore-module = true
 exclude = ["packages/*/src/*/tests", "scripts", "build", "dist"]
 verbose = 1
 
-[tool.black]
-line-length = 100
-target-version = ["py312"]
+# D2 allowlist (scripts/check.py). Each entry is a live name that vulture cannot see a use of.
+# A true orphan is never listed here: it stays a D2 hit until it is removed or ruled kept.
+[tool.vulture]
+paths = ["packages/bls-stats/src", "packages/nfp-download/src", "packages/nfp-ingest/src",
+         "packages/nfp-lookups/src", "packages/[removed]/src", "packages/nfp-nowcast/src",
+         "packages/nfp-vintages/src", "scripts"]
+min_confidence = 60
+ignore_decorators = [
+    "@*.command",  # Typer command: the bls-stats and nfp-vintages CLIs dispatch it by name
+    "@*.callback",  # Typer callback: the CLI runs it before each command
+    "@pytest.fixture",  # pytest injects a fixture by name or runs it with autouse
+]
+ignore_names = [
+    # all members
+    "pytestmark",  # pytest reads the module-level marker list by name
+    "side_effect",  # unittest.mock reads this attribute when the mock is called
+    "__enter__",  # context-manager protocol, set on mocks in tests
+    "__exit__",  # context-manager protocol, set on mocks in tests
+    "__aenter__",  # async context-manager protocol, set on mocks in tests
+    "__aexit__",  # async context-manager protocol, set on mocks in tests
+    "exc_type",  # __exit__ protocol argument
+    "exc_val",  # __exit__ protocol argument
+    "exc_tb",  # __exit__ protocol argument
+    "compress_type",  # zipfile reads ZipInfo.compress_type when a test writes an archive
+    # bls-stats
+    "event_hooks",  # httpx reads Client.event_hooks on each request and response
+    "handle_request",  # httpx.BaseTransport protocol method, called by the client
+    "protocol_version",  # http.server reads it on the loopback test handler
+    "do_GET",  # http.server dispatches GET to this handler method by name
+    "do_HEAD",  # http.server dispatches HEAD to this handler method by name
+    "log_message",  # http.server calls this override to log each request
+    "Body",  # keyword argument of boto3 put_object, mirrored by a test double
+    "IfNoneMatch",  # keyword argument of boto3 put_object, mirrored by a test double
+    "benchmark_url",  # ProgramSpec dataclass field, set for each registry entry
+    "ROLES",  # documented store vocabulary, used in docstrings
+    "CHANGE_KINDS",  # documented store vocabulary, no reference in code
+    "PROVENANCES",  # documented store vocabulary, no reference in code
+    "LOG_METADATA",  # documented store vocabulary, used in docstrings
+    # nfp-download
+    "mock_key",  # argument that a unittest.mock.patch decorator injects
+    "get_flat_file",  # public method of BLSHttpClient in nfp-download, which dissolves into bls-stats at S5
+    "get_series_list",  # public method of BLSHttpClient in nfp-download, which dissolves into bls-stats at S5
+    "download_ces",  # public function of nfp-download, which dissolves into bls-stats at S5
+    "download_qcew_bulk",  # public function of nfp-download, which dissolves into bls-stats at S5
+    "fetch_state_mapping",  # public function of nfp-download, which dissolves into bls-stats at S5
+    "fetch_area_mapping",  # public function of nfp-download, which dissolves into bls-stats at S5
+    "fetch_qcew_annual_files",  # public function of nfp-download, which dissolves into bls-stats at S5
+    "CEWQTR_FEED_URL",  # public constant of nfp-download, which dissolves into bls-stats at S5
+    "scrape_publication",  # public function of nfp-download, which dissolves into bls-stats at S5
+    # nfp-ingest
+    "ingest_ces",  # public function of the consumer layer, re-pointed at S5
+    "ingest_ces_state",  # public function of the consumer layer, re-pointed at S5
+    "INDICATOR_SCHEMA",  # public constant of the consumer layer, re-pointed at S5
+    "build_obs_sources",  # public function of the consumer layer, re-pointed at S5
+    "build_releases",  # public function of the consumer layer, re-pointed at S5
+    "tag_and_append",  # public function of the consumer layer, re-pointed at S5
+    "date_list",  # unused parameter of the nested _qcew_series_with_meta; removing it changes the signature
+    # nfp-lookups
+    "source_url",  # GovIntervention dataclass field, set on each known intervention
+    # nfp-vintages
+    "coef_names",  # diagnostics result dataclass field, set by its builder
+    "joint_stat",  # diagnostics result dataclass field, set by its builder
+]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["specs/completed/bls-stats-stage1-probes"]
 
 [tool.ruff.lint]
 select = [
@@ -91,11 +146,10 @@ select = [
     "UP",  # pyupgrade
 ]
 ignore = [
-    "E501",  # line too long (handled by black)
+    "E501",  # line too long (ruff does not enforce line length here)
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"__init__.py" = ["F401"]
 "packages/nfp-vintages/src/nfp_vintages/__main__.py" = ["B008"]  # typer.Option in defaults is idiomatic
 "packages/*/src/*/tests/**" = ["B017", "B011"]  # blind exception + assert False are common in tests
 
@@ -110,13 +164,3 @@ markers = [
     "slow: full-size files or long-running, including the MCMC smoke tests (deselected by default)",
     "real_store: read-only; needs a live store root: NFP_STORE_URI's (self-skips when unset or when the root lacks the table the test reads: ledger/file_vintage for S2.1's capture-plane tests, S2.2's V2 check and S2.2b's real-archive checks, ledger/release_event for S2.2c's native-store tests) or, for the legacy consumer tests of S0-S5, NFP_LEGACY_STORE_URI's (self-skips when unset). Exempt from the conftest isolation.",
 ]
-
-[tool.mypy]
-python_version = "3.12"
-warn_unused_configs = true
-ignore_missing_imports = true
-# Research codebase that leans on dynamic libraries (Polars expressions).
-# We rely on tests + ruff for correctness and keep mypy as a soft check.
-disallow_untyped_defs = false
-warn_return_any = false
-check_untyped_defs = false

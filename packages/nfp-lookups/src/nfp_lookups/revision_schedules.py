@@ -161,87 +161,20 @@ CES_REVISIONS: list[RevisionSpec] = [
 # ---------------------------------------------------------------------------
 
 
-def _offset_month(d: date, months: int) -> date:
-    """Add *months* to a date, returning the 1st of the resulting month."""
+def offset_month(d: date, months: int) -> date:
+    """Add *months* to a date, returning the 1st of the resulting month.
+
+    Args:
+        d: Starting date. Its day is ignored.
+        months: Number of months to add. May be negative.
+
+    Returns:
+        The first day of the month that lies *months* after ``d``.
+    """
     total = d.month + months
     year = d.year + (total - 1) // 12
     month = ((total - 1) % 12) + 1
     return date(year, month, 1)
-
-
-def _build_monthly_revision_rows(
-    release_dates: dict[date, date],
-    revision_specs: list[RevisionSpec] | None,
-) -> list[dict]:
-    """Build revision rows for a monthly program (CES or SAE).
-
-    For revision 0, uses the exact date from *release_dates*.
-    For revision N > 0, looks up the release date for
-    ``ref_month + N months`` — the next program release that carries the
-    revised estimate.  Benchmark (revision -1) is skipped.
-
-    Parameters
-    ----------
-    release_dates : dict[date, date]
-        Mapping ref_month (1st of month) → first-print pub_date.
-    revision_specs : list[RevisionSpec] or None
-        If provided, determines which non-negative revision numbers to
-        generate.  If *None*, only revision 0 is generated.
-
-    Returns
-    -------
-    list[dict]
-        Rows with keys: ref_month, revision_number, pub_date.
-    """
-    if revision_specs is not None:
-        rev_numbers = sorted(
-            s.revision_number for s in revision_specs if s.revision_number >= 0
-        )
-    else:
-        rev_numbers = [0]
-
-    rows: list[dict] = []
-    for ref in sorted(release_dates):
-        for rev_num in rev_numbers:
-            if rev_num == 0:
-                rows.append({
-                    'ref_month': ref,
-                    'revision_number': rev_num,
-                    'pub_date': release_dates[ref],
-                })
-            else:
-                forward_month = _offset_month(ref, rev_num)
-                if forward_month in release_dates:
-                    rows.append({
-                        'ref_month': ref,
-                        'revision_number': rev_num,
-                        'pub_date': release_dates[forward_month],
-                    })
-    return rows
-
-
-def _build_qcew_revision_rows(
-    release_dates: dict[tuple[int, int], date],
-) -> list[dict]:
-    """Build QCEW revision rows (revision 0 only from hard-coded dates).
-
-    Revision > 0 is not populated here; the lag-based approximation
-    in :func:`get_qcew_vintage_date` handles those.
-
-    Returns
-    -------
-    list[dict]
-        Rows with keys: ref_quarter, ref_year, revision_number, pub_date.
-    """
-    rows: list[dict] = []
-    for (yr, q), pub_date in sorted(release_dates.items()):
-        rows.append({
-            'ref_quarter': f'Q{q}',
-            'ref_year': yr,
-            'revision_number': 0,
-            'pub_date': pub_date,
-        })
-    return rows
 
 
 # ---------------------------------------------------------------------------

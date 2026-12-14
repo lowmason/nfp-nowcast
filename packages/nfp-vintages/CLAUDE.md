@@ -80,7 +80,7 @@ Downloads (`download_ces`, `download_qcew`, `download_qcew_bulk`) moved to
 
 ## Code Style
 
-- **Formatter**: black (line length 100)
+- **Formatter**: none. The repository has no formatter step. Ruff lints at line length 100.
 - **Linter**: ruff (line length 100, rules: E, W, F, I, B, C4, UP)
 - Line length limit: 100 characters
 

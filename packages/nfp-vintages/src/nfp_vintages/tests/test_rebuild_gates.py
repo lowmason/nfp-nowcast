@@ -92,10 +92,6 @@ def _frame(rows: list[dict]) -> pl.DataFrame:
     return pl.DataFrame(rows, schema=VINTAGE_STORE_SCHEMA)
 
 
-def _empty_store_frame() -> pl.DataFrame:
-    return pl.DataFrame(schema=VINTAGE_STORE_SCHEMA)
-
-
 # ===========================================================================
 # Gate 1 — History consistency
 # ===========================================================================

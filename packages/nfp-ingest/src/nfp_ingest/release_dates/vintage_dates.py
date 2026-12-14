@@ -71,8 +71,16 @@ _NEW_YEARS_DAY = 1  # Jan 1
 _INDEPENDENCE_DAY_MONTH = 7  # Jul 4
 
 
-def _first_friday(year: int, month: int) -> date:
-    """Return the first Friday of a given month/year."""
+def first_friday(year: int, month: int) -> date:
+    """Return the first Friday of a given month/year.
+
+    Args:
+        year: Calendar year.
+        month: Calendar month, 1 to 12.
+
+    Returns:
+        The date of the first Friday in that month.
+    """
     d = date(year, month, 1)
     days_ahead = (4 - d.weekday()) % 7  # 4 = Friday
     return d + timedelta(days=days_ahead)
@@ -91,7 +99,7 @@ def _ces_publication_date(ref_year: int, ref_month: int) -> date:
         pub_month = 1
         pub_year += 1
 
-    friday = _first_friday(pub_year, pub_month)
+    friday = first_friday(pub_year, pub_month)
 
     if (friday.month == 1 and friday.day == _NEW_YEARS_DAY) or (
         friday.month == _INDEPENDENCE_DAY_MONTH and friday.day == 4

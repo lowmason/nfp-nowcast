@@ -894,9 +894,11 @@ TRANSPORT_MODULES = (
     "packages/bls-stats/src/bls_stats/core/fred.py",
     "packages/bls-stats/src/bls_stats/core/http.py",
     "packages/bls-stats/src/bls_stats/core/impersonate.py",
+    "packages/bls-stats/src/bls_stats/releases/feeds.py",
     "packages/nfp-download/src/nfp_download/alfred.py",
     "packages/nfp-download/src/nfp_download/client.py",
     "packages/nfp-download/src/nfp_download/fred.py",
+    "packages/nfp-download/src/nfp_download/release_dates/feed.py",
 )
 #: D1: CLI entry functions, allowed in any number of members.
 CLI_MAIN = "main"

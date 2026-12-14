@@ -230,6 +230,10 @@ check knows about it.
 - **Transport duplicates.** `nfp_download` and `bls_stats.core` both hold FRED, ALFRED and
   HTTP-session clients. They are rewrites with different behavior, and S5 chooses between them.
   Both stay.
+- **Release-feed parsers.** `nfp_download.release_dates.feed` and `bls_stats.releases.feeds` both
+  define `parse_feed`. They are a third producer and consumer transport duplicate. `parse_feed`
+  stays in both until S5. The controller's ruling in Task 21 records this, and the owner can
+  overturn it.
 - **`bls_stats.core.fred` and `bls_stats.core.alfred`** have no caller outside `bls_stats.core`.
   They are S5's destination. They stay, and vulture hits on them are allowlisted with that reason.
 - **Model dependents**, eight files that import `[removed]` from outside its member:
