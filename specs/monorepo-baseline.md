@@ -101,7 +101,7 @@ Notes:
 
 ## D5 result
 
-D5 asks that no module have 0% coverage. It ran once, at commit `e2c9d79`, with
+D5 asks that no module have 0% coverage. It first ran at commit `e2c9d79`, with
 `uv run pytest -q -m "not network" --cov=packages --cov-report=term-missing`. The run had 1,660
 passed, 71 skipped, 29 deselected and 0 failed tests. Total coverage was 91%. No module was at
 0%. The lowest module was `nfp_download/bls/qcew.py`, at 13%.
@@ -583,6 +583,7 @@ set `EVENT_NAME=push`, the base as `PUSH_BEFORE_SHA`, the new commit as `HEAD_SH
 | `specs/monorepo-baseline/goldens.json` | `code=true (check input changed: specs/monorepo-baseline/goldens.json)` |
 | `specs/x.md` | `code=false (only prose paths changed)` |
 | `CLAUDE.md` | `code=true (check input changed: CLAUDE.md)` |
+| `README.md` | `code=true (check input changed: README.md)` |
 
 The same script taken from the workflow before this change printed `code=false (only prose paths
 changed)` for the change to `goldens.json`.
@@ -595,7 +596,7 @@ owner's request and from the owner's list.
 
 What the list bans:
 
-- the old project names, on any line;
+- the old project names, on any line
 - six payroll terms: three generic terms and three company names.
 
 A line with one of the six payroll terms fails only when the same line

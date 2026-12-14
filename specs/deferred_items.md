@@ -674,8 +674,8 @@ branch `s2.2-native-store`). None is a defect in those fixes.
       decides whether to add vendor patterns to the list or to amend decision 8 to say that
       vendors are not machine-checked. Size: quick-fix. Done when: the list and decision 8 agree.
 - [ ] Rule on banning the old consumer command name. Under decision 7, the final fix of plan 33
-      renamed each use of it in `specs/` to `nfp-vintages`, or to plain words where it named an
-      old repository, bucket or file. It also reworded three home-directory paths that started
+      renamed each use of it in `specs/`. A use that named the command became `nfp-vintages`. A
+      use that named an old repository, bucket or file became plain words. It also reworded three home-directory paths that started
       with a lowercase letter or a dot, and widened the W5 home-path pattern to catch them. No
       banned term covers the old command name, so it can come back. The owner decides whether to
       add it to the banned list. Size: quick-fix. Done when: the owner has ruled and the banned
