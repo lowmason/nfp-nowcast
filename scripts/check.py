@@ -691,10 +691,16 @@ def clean_token(token: str) -> str:
 
 def word_token(word: str) -> str:
     """A path candidate from one shell or prose word: the value of ``--flag=value`` or
-    ``NAME=value``, without leading brackets, quotes or a redirection, then ``clean_token``."""
+    ``NAME=value``, without leading brackets, quotes, ``$(`` or a redirection, and without
+    a markdown ``*`` or ``_`` wrapper at both ends, then ``clean_token``."""
     if "=" in word:
         word = word.rsplit("=", 1)[1]
-    return clean_token(word.lstrip("([{\"'>`"))
+    word = word.lstrip("([{\"'>`")
+    while word.startswith("$("):
+        word = word[2:].lstrip("([{\"'>`")
+    if word[:1] in ("*", "_"):
+        word = word.strip("*_")
+    return clean_token(word)
 
 
 def path_tokens(path: str, lines: list[str]) -> list[tuple[int, str, list[str]]]:

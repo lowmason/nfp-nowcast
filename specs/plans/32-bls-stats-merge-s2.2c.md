@@ -172,7 +172,7 @@ How this plan applies them:
   - The gates and the `real_store` tests read the dev store, refreshed right before them
     (0001's "refresh, then probe").
   - The live root is read directly only by `check.py` and Task 11's run-table query, each with
-    `ROOT=$(scripts/promote_runner.sh root)`.
+    `ROOT=$(<promote-runner-script> root)`.
 - **C11's CES half** is a follow-up after Completion (Planned departure 6).
 
 ## Named inputs
