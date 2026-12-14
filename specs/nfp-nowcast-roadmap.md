@@ -63,7 +63,7 @@ Order, merged 2026-12-13: the data source repository's stages that Stage 1 needs
       Produces: Stage 6's products less `prints_as_of`, with N2's and N3's findings; `footprint` and the counter rules, which S2.3b applies to archive events
       Exit: Stage 6's exit; N2's and N3's checks run in `classify`, and a fixture event that breaks either writes its finding; an `announcement` event bypasses `classify`, `footprint` and the breaker (P8); BLS V2 re-gated under Req 12's 14 GiB with `classify` and the counters in the commit, BED's full-history file included (BLS F4; plan 29, Handoff); `releases/profiles.py` is retired, and nothing imports it, with its deleted baseline tests appended to V1's kit (Conventions); plan 29's M4 Done-when
       ROUTING: brainstorming
-      > Stage S2.3: COMPLETE (2026-12-14) — implemented by plan 30 (specs/plans/30-bls-stats-merge-s2.3.md). V11's probe is plan 30, Task 11, and the BLS spec's V11 (A5): the JOLTS state family keeps the interim rule. Its Handoff section names what S2.2c, S2.3b and S6.1 consume: the seam's `classify`, the permanent counters S2.2c writes, and C11's CES half, which Task 11 ran.
+      > Stage S2.3: COMPLETE (2026-12-14) — implemented by plan 30 (specs/plans/completed/30-bls-stats-merge-s2.3.md). V11's probe is plan 30, Task 11, and the BLS spec's V11 (A5): the JOLTS state family keeps the interim rule. Its Handoff section names what S2.2c, S2.3b and S6.1 consume: the seam's `classify`, the permanent counters S2.2c writes, and C11's CES half, which Task 11 ran.
       > Next: resume the roadmap.
 
 - [ ] Stage S2.2c: Native change-log store: the live seed commit, reparse and runner move (Stage 5)

@@ -79,7 +79,7 @@ The recorded seam, if a task is added during execution: the breaker and the prof
 move to S2.3b, through derive-roadmap. It was not needed at planning.
 
 **Requirements:**
-- `specs/bls-stats-merge-s2.3.md`, the approved stage spec: owner decisions #1–8 and the nine
+- `specs/completed/bls-stats-merge-s2.3.md`, the approved stage spec: owner decisions #1–8 and the nine
   changes approved on the written spec; C1–C14; Testing, Amendments (A0–A6), Exit, Out of scope,
   Handoff to later stages and the Rollout note.
 - `specs/bls-stats-merge-roadmap.md`: the S2.3 entry; the resume blocks after S2.2b and at S2.3's
@@ -331,7 +331,7 @@ At completion, record each of these as a `> Deviation (n):` note, with its reaso
 ## Global Constraints
 
 - **Plan name and completion.**
-  - This plan implements `specs/bls-stats-merge-s2.3.md`. At completion both retire: the plan to
+  - This plan implements `specs/completed/bls-stats-merge-s2.3.md`. At completion both retire: the plan to
     `specs/plans/completed/`, and the spec to `specs/completed/`, marked complete at its top.
   - S2.3 is ticked on the roadmap with the stamp's COMPLETE line under its ROUTING line.
   - Do **not** retire any of these; the roadmap's Completion section governs them:
@@ -430,7 +430,7 @@ At completion, record each of these as a `> Deviation (n):` note, with its reaso
 | `$P/native/footprint.py`, the vintage-model doc page | modify: the state rule the probe sets | 11 |
 | `data/s0-baseline/allowed_removals.txt` (gitignored) | append: V1's kit | 8 |
 | `specs/bls-stats-merge-roadmap.md`, `specs/deferred_items.md` | modify: completion | Completion |
-| this plan, `specs/bls-stats-merge-s2.3.md` | completion markup; retire | Completion |
+| this plan, `specs/completed/bls-stats-merge-s2.3.md` | completion markup; retire | Completion |
 
 ## Conventions
 
@@ -596,7 +596,7 @@ docstrings. Task 11 leaves the count as it is, under either state rule.
 ```bash
 git status --short
 git branch --show-current
-git log --oneline -1 -- specs/plans/30-bls-stats-merge-s2.3.md
+git log --oneline -1 -- specs/plans/completed/30-bls-stats-merge-s2.3.md
 git log --oneline a8ac645..HEAD
 ```
 
@@ -8293,7 +8293,7 @@ Produce the spec's three amendments with this script:
 
 ```bash
 D=$(date +%F) uv run --offline python - <<'EOF'
-"""A1, A3 and A4 of specs/bls-stats-merge-s2.3.md, verbatim at their places (plan 30, Task 10).
+"""A1, A3 and A4 of specs/completed/bls-stats-merge-s2.3.md, verbatim at their places (plan 30, Task 10).
 
 Each text is the stage spec's, with `YYYY-MM-DD` read as D, the day it runs, and `NN` as 30. A text
 goes after its anchor, the named place's last line, which must occur exactly once: as its own
@@ -8892,7 +8892,7 @@ Produce the four amendments with this script, which reads Step 6's `v11.json`:
 
 ```bash
 D=$(date +%F) PROBE=data/s2.3/probe/v11.json uv run --offline python - <<'EOF'
-"""A0, A2, A5 and A6 of specs/bls-stats-merge-s2.3.md, verbatim at their places (plan 30, Task 11).
+"""A0, A2, A5 and A6 of specs/completed/bls-stats-merge-s2.3.md, verbatim at their places (plan 30, Task 11).
 
 Each text is the stage spec's, with `YYYY-MM-DD` read as D, the day it runs, and `NN` as 30. A text
 goes after its anchor, the named place's last line, which must occur exactly once: as its own
@@ -9017,7 +9017,7 @@ The clone stays in place for the owner to remove.
 - [x] **Step 11: Commit**
 
 ```bash
-git add specs/bls-stats-spec.md specs/bls-stats-spec-roadmap.md specs/plans/30-bls-stats-merge-s2.3.md
+git add specs/bls-stats-spec.md specs/bls-stats-spec-roadmap.md specs/plans/completed/30-bls-stats-merge-s2.3.md
 git diff --cached --name-status
 git commit -m "Record V11's probe and C11's check, set the JOLTS state rule, apply A0, A2, A5 and A6 (plan 30, Task 11)"
 ```
@@ -9210,7 +9210,7 @@ below; item 8 by the guard at every gate.
 
 Dispatch the final whole-branch reviewer (`code-reviewer`, Opus) with:
 - this plan;
-- the stage spec `specs/bls-stats-merge-s2.3.md`;
+- the stage spec `specs/completed/bls-stats-merge-s2.3.md`;
 - `git diff main...HEAD`.
 
 Triage each finding with receiving-code-review: fix, defer or reject, checking each against the
@@ -9237,7 +9237,7 @@ Expected:
 - `specs/bls-stats-spec-roadmap.md:1` and `specs/bls-stats-spec.md:6`: A0–A6 applied (Exit 7);
 - `1`: M4's Done-when (Exit 6);
 - `ledger`, `raw` and `store`: the probe's clone, left for the owner;
-- `git status --short` prints nothing, or only ` M specs/plans/30-bls-stats-merge-s2.3.md`, this
+- `git status --short` prints nothing, or only ` M specs/plans/completed/30-bls-stats-merge-s2.3.md`, this
   plan's own notes, which Completion commits;
 - the guard's line.
 
@@ -9285,7 +9285,7 @@ Run these after Task 12, in this order, on the branch.
    - Add these lines under its ROUTING line, with `<rule>` the state rule Task 11 set:
 
      ```markdown
-           > Stage S2.3: COMPLETE (<D>) — implemented by plan 30 (specs/plans/30-bls-stats-merge-s2.3.md). V11's probe is plan 30, Task 11, and the BLS spec's V11 (A5): the JOLTS state family takes the <rule> rule. Its Handoff section names what S2.2c, S2.3b and S6.1 consume: the seam's `classify`, the permanent counters S2.2c writes, and C11's CES half if Task 11 handed it over.
+           > Stage S2.3: COMPLETE (<D>) — implemented by plan 30 (specs/plans/completed/30-bls-stats-merge-s2.3.md). V11's probe is plan 30, Task 11, and the BLS spec's V11 (A5): the JOLTS state family takes the <rule> rule. Its Handoff section names what S2.2c, S2.3b and S6.1 consume: the seam's `classify`, the permanent counters S2.2c writes, and C11's CES half if Task 11 handed it over.
            > Next: resume the roadmap.
      ```
 
@@ -9295,21 +9295,21 @@ Run these after Task 12, in this order, on the branch.
    - Record the completion first:
 
      ```bash
-     git add specs/plans/30-bls-stats-merge-s2.3.md specs/deferred_items.md specs/bls-stats-merge-roadmap.md
+     git add specs/plans/completed/30-bls-stats-merge-s2.3.md specs/deferred_items.md specs/bls-stats-merge-roadmap.md
      git commit -m "Record stage S2.3's completion: plan markup, deferred items, roadmap tick (plan 30)"
      ```
 
    - Then retire the plan and the stage spec together (Exit 9):
      - Mark the spec complete at top: insert, above its `**Status: APPROVED (owner,
        2026-09-25).**` line,
-       `**Status: COMPLETE (<D>)** — implemented by plan 30 (specs/plans/30-bls-stats-merge-s2.3.md).`
+       `**Status: COMPLETE (<D>)** — implemented by plan 30 (specs/plans/completed/30-bls-stats-merge-s2.3.md).`
        and a blank line.
      - Then move both, stage the spec's new lines, which `git mv` leaves unstaged, and commit:
 
        ```bash
-       git mv specs/plans/30-bls-stats-merge-s2.3.md specs/plans/completed/
-       git mv specs/bls-stats-merge-s2.3.md specs/completed/
-       git add specs/bls-stats-merge-s2.3.md
+       git mv specs/plans/completed/30-bls-stats-merge-s2.3.md specs/plans/completed/
+       git mv specs/completed/bls-stats-merge-s2.3.md specs/completed/
+       git add specs/completed/bls-stats-merge-s2.3.md
        git commit -m "chore(specs): retire plan 30"
        ```
 
