@@ -98,7 +98,7 @@ bls-stats ───────────────────────�
    BLS + FRED transport, `bls-stats` CLI)    │
 nfp-lookups ─────────────────────────────────┘
   (consumer reference data only)         ⇣ arrays / snapshots only, no import
-                                       [removed]  (alt-[removed], pinned)
+                                       [removed]  (the model source repository, pinned)
 ```
 
 - `bls-stats` imports no `nfp_*` package. It carries its own registry, series-ID grammar,
@@ -157,7 +157,7 @@ name is kept on merit.
 
 - `bls-stats` keeps the BLS Req 26 command set as amended by P11: `seed` is added (M8); nothing
   else changes. Exit codes keep BLS Req 26's semantics.
-- `alt-nfp` keeps `snapshot --as-of D [--grid-end E]` unchanged; keeps `status [--as-of D]`,
+- `nfp-vintages` keeps `snapshot --as-of D [--grid-end E]` unchanged; keeps `status [--as-of D]`,
   which reads the bridge (M12) from S0 and is re-pointed at the producer's release ledger,
   findings and gap audit in S5 (M11), with its `--store URI` override removed then because the
   root comes from `NFP_STORE_URI` only; gains `indicators` (no options), which refreshes the FRED
@@ -211,7 +211,7 @@ provenance. String columns are typed "string" as Req 18 writes them.
 | P6 | BLS Req 17, Req 23, Req 24, Req 25, Req 28 | **Reconstructed rows feed the CES-coded layer.** Req 23's "Only `observed` and `seed` native rows feed the CES-coded layer. Reconstructed rows never do, so no CES-coded row carries a `knowledge_time` before the source program's `T₀`" is replaced by "Rows of every provenance feed the CES-coded layer; a cell's `vintage_quality` follows P3; a CES-coded row may carry a `knowledge_time` before `T₀` when its inputs do." Req 23's "newest recorded event" means newest by `knowledge_time`. Derivation, incremental and replay, selects each input non-strict (the latest row of any `vintage_quality` with `knowledge_time` ≤ the event's) and labels the cell per P3; strictness is a read-time filter on `ces/` only. `bls-stats seed` runs no derivation; after seeding, `ces derive --rebuild` replays the seeded sources (stages S3–S4). Req 17's "They never feed the CES-coded layer (Req 23)" is struck. Req 28's test "(Req 23) Reconstructed native rows never produce CES-coded rows" is replaced by "(Req 23) A CES-coded cell whose inputs include a `retrospective` row is `retrospective` and is never returned by a strict read." Req 24's CES row gains: a CES release before 2023-02-03 takes the NAICS vintage in force at that release, from a vendored CES NAICS-adoption table (release date → NAICS vintage; Req 25 vendors it with MANIFEST provenance), as a label only, and `naics_vintage` may take `2002` and `2007` on CES rows as labels with no structure file vendored (BLS Out of scope unchanged); CES relabels use no NAICS structure file, so Req 24's mapping-build existence check does not apply to them. Req 24's QCEW and BED start dates (2011 Q1) are unchanged: QCEW archive rows before 2011 Q1 are native-only. |
 | P7 | BLS Req 18, Req 21, Req 23 | **Construction rename** `(owner, D6)`. The `ces/observation` column `provenance` ∈ {`published`, `derived`} is renamed `construction` ∈ {`relabel`, `derived`}, so that `provenance` has one meaning across the store (Req 11's {`observed`, `seed`, `reconstructed`}). Req 21's two "`provenance = published`" annotations read "`construction = relabel`"; Req 23's read rule "including both `published` and `derived` rows" reads "both `relabel` and `derived`". |
 | P8 | BLS Req 7d, Req 8 (in-scope artifacts; binding rule), Req 9, Req 10, Req 13, Req 15, Req 16, Rollout note (cut-over #13 and step 4), BLS V19 | **Preliminary benchmark announcement.** The news release BLS issues each August or September with the preliminary benchmark revision by supersector joins the in-scope artifact list (that part lands with the capture plane in S1; captured announcement vintages stay `skipped` until the parser lands in S4). For this artifact the news release is the data artifact, so invariant 23 is not engaged. It binds to its own release event of a new primary kind `announcement`: `t_max_*`, the footprints and `secondary_kinds` are null; its `knowledge_time` resolves by Req 10's observed rule (calendar `scheduled_at` within tolerance, else `first_observed_at`, flagged `late_artifact` only when a schedule existed); it is exempt from Req 13's `classify` and `footprint`, from Req 15's errata matching (no `unexplained_mutation`) and from Req 16. Req 9's sentence "A vintage with no due release has primary kind `out_of_cycle` and goes through the errata match" and its parse-diff-commit-derive sentence, and Req 8's binding rule, gain "except an `announcement` artifact, which is parsed into `ledger/benchmark_announcement` only". Archived announcement pages are also a seed source (M8, landing with this row in S4): each binds to an `announcement` event with `knowledge_time_source = archive`, identified by (`program`, `announcement`, `knowledge_time`), carrying nothing and running no footprint (P1). Its 7d line is `ledger/benchmark_announcement/  # specs/bls-stats-merge.md P8`, unpartitioned; it joins the ledger tables the cut-over copies row for row and BLS V19 compares by row count. Columns: `release_event_id` (string), `benchmark_year` (Int16: the QCEW data year consumed), `industry_type` (Req 18's vocabulary, as the announcement labels the row), `industry_code` (8-digit CES code as a string), `seasonally_adjusted` (Boolean), `value` (Float64, thousands: the published preliminary revision to March of `benchmark_year`, signed). **Key:** (`release_event_id`, `industry_type`, `industry_code`, `seasonally_adjusted`); write-time validation follows Req 18. It writes no `store/` or `ces/` row. Consumer: NFP R5's preliminary pin. |
-| P9 | BLS Out of scope, Req 14 (Legacy store), BLS V12, BLS F3 | **Out of scope narrowed.** "ALFRED and Philadelphia Fed cross-checks (T55)" reads "Philadelphia Fed cross-checks (T55); ALFRED as a cross-check". The bullet "Backfilling pre-`T₀` vintages from external vintage sources (ALFRED, BLS's published vintage files)" is removed: those sources are seed-path inputs under M8. The bullet "Retiring the `bls-stats-aggregation` repository and migrating downstream consumers such as `alt-nfp`" keeps its first half; its second half is this spec. Req 14's Legacy-store bullets read "Pre-`T₀` history is the seed plus the archive rows `bls-stats seed` writes (`specs/bls-stats-merge.md` M8)"; BLS V12's and BLS F3's closing sentences on external vintage sources are struck. |
+| P9 | BLS Out of scope, Req 14 (Legacy store), BLS V12, BLS F3 | **Out of scope narrowed.** "ALFRED and Philadelphia Fed cross-checks (T55)" reads "Philadelphia Fed cross-checks (T55); ALFRED as a cross-check". The bullet "Backfilling pre-`T₀` vintages from external vintage sources (ALFRED, BLS's published vintage files)" is removed: those sources are seed-path inputs under M8. The bullet "Retiring the `bls-stats-aggregation` repository and migrating downstream consumers such as the consumer packages" keeps its first half; its second half is this spec. Req 14's Legacy-store bullets read "Pre-`T₀` history is the seed plus the archive rows `bls-stats seed` writes (`specs/bls-stats-merge.md` M8)"; BLS V12's and BLS F3's closing sentences on external vintage sources are struck. |
 | P10 | BLS Req 7a; Req 27 (dotenv item; `AWS_ENDPOINT_URL`); AB §14.2 (configuration, retained by Req 27) | **Configuration.** Req 7a gains: "The store root is `NFP_STORE_URI`, a local path or `s3://bucket/prefix`, default `data/store` under `NFP_BASE_DIR`." This closes the Roadmap's Stage 3 in-code-not-in-spec item for `BLS_STORE_URI`, which is renamed. Req 27's dotenv item reads "the repository-root `.env`, loaded once by each CLI entry callback; the settings loader reads `os.environ` only"; `.project.env` retires; AB §14.2's `./data/store` default resolves under `NFP_BASE_DIR`; `FRED_API_KEY` joins the configuration table. Req 7a's "`AWS_ENDPOINT_URL` stays for test doubles only" is struck: the variable is retired (P11 passes the double's endpoint programmatically and `real_store` runs target the real root). `BLS_API_KEY` and `BLS_LOG_LEVEL` are unchanged. |
 | P11 | BLS Req 26, Req 28 | **CLI and tests.** Req 26's Added table gains `seed --program P [--source S] [--dry-run] --report PATH` (M8), owning the `archive` events of Req 14 as amended by P1 and Req 17 as amended by P2. Nothing else in Req 26 changes. Req 28's marker definitions and test location follow M13; its S3-test-double tests for `doctor` and `store cutover` run unmarked against the in-process double M14 names, bound to a loopback address and passed to the client programmatically, and the M13 choke exempts that loopback endpoint and blanks only environment-sourced values. |
 | P12 | BLS Req 27, Req 15 (Degradability), BLS V1, Req 8 (transport) | **Transport.** Every `www.bls.gov` request (HTML pages and the files that host serves: `cesvinall.zip`, the QCEW revisions CSV, the P8 announcement, `bls.ics`, schedule, archive and errata pages) uses the Chrome-impersonating session unconditionally, because the host's blocking is intermittent and a passing plain fetch proves nothing; every other host (`download.bls.gov`, `data.bls.gov`, `api.bls.gov`, the FRED API) keeps `httpx` with the descriptive User-Agent carrying `BLS_CONTACT_EMAIL`, which the flat-file host requires. BLS V1 still records the status each host returns, but its 403 branch no longer reopens T47 or I §7.2. The producer's HTTP core also hosts the FRED and ALFRED clients (M1), which are Req 8 artifact transports for the seed path. |
@@ -403,7 +403,7 @@ The Wayback captures are recorded, not a source (D4).
 | `NFP_SNAPSHOTS_URI` | consumer | `data/snapshots` under `NFP_BASE_DIR` | unchanged |
 | `NFP_DATA_URI` | consumer | `data` under `NFP_BASE_DIR` (`indicators/`, `competitors/`, `intermediate/` beneath it) | unchanged |
 | `NFP_CONSENSUS_PATH` | consumer | `competitors/consensus.parquet` under `NFP_DATA_URI` | consensus-file override; unchanged |
-| `NFP_LEGACY_STORE_URI` | consumer: the legacy reader, `alt-nfp status` until S5, and the seed gates | none; tests self-skip | repurposed (it names the pre-rebuild store in one gate test today) to the exported `store` prefix (M12); the history gate reads its sibling `store-prev` directory. Lives from S0 to the end of S5 |
+| `NFP_LEGACY_STORE_URI` | consumer: the legacy reader, `nfp-vintages status` until S5, and the seed gates | none; tests self-skip | repurposed (it names the pre-rebuild store in one gate test today) to the exported `store` prefix (M12); the history gate reads its sibling `store-prev` directory. Lives from S0 to the end of S5 |
 | `NFP_GOLDEN_URI`, `NFP_GOLDEN_A2_URI`, `NFP_GOLDEN_A3_URI` | consumer tests | today the legacy bucket's `golden/a1`, `golden/a2`, `golden/a3`; from S0 the M12 export path | test-only overrides; re-pointed at the bucket's golden prefix after cut-over; `NFP_GOLDEN_A3_URI` retires with golden A3 in S5 |
 | `NFP_A3_PARITY` | consumer tests | unset (the A3 parity spot check self-skips) | opt-in for the A3 parity run; retires with golden A3 in S5 |
 | `BLS_CONTACT_EMAIL` | producer | warns if unset | already the same name on both sides |
@@ -425,14 +425,14 @@ The Wayback captures are recorded, not a source (D4).
 - The producer's cycle is BLS Req 26's: daily `calendar refresh`, `ingest`, `sweep`,
   `errata refresh`; weekly `store maintain`. It runs on the owner's workstation against the interim
   local store, then on an AWS host after cut-over. The scheduler is out of repo.
-- The consumer runs on demand: `alt-nfp snapshot`, `alt-nfp indicators`, the backtest harness
-  scripts, and `alt-nfp status`, which from S5 reports coverage from `ledger/release_event`, open
+- The consumer runs on demand: `nfp-vintages snapshot`, `nfp-vintages indicators`, the backtest harness
+  scripts, and `nfp-vintages status`, which from S5 reports coverage from `ledger/release_event`, open
   findings from `ledger/finding`, and expected-but-unobserved releases from the producer's `gaps`
   audit (Req 9 as amended by P1). It no longer computes a release calendar of its own.
 
 **M12 — Legacy object store decommission and the bridge** `(owner, D4)`.
 
-- Before the legacy local object store is stopped, every prefix of its `alt-nfp` bucket is
+- Before the legacy local object store is stopped, every prefix of the consumer's bucket is
   exported to local disk and, once the bucket exists, to the bucket: `store`,
   `store-prev`, `store-rebuild`, `golden/a1`, `golden/a2`, `golden/a3` and every
   `golden/*-rebuild` and `golden/*-prev-*` prefix, `snapshots`, `indicators`, `competitors`,
@@ -442,7 +442,7 @@ The Wayback captures are recorded, not a source (D4).
   The server's on-disk format is not directly readable, so the export must run while it is up.
 - The exported `store` prefix becomes a **read-only bridge** at the local path named by
   `NFP_LEGACY_STORE_URI` (M10), with `store-prev` exported beside it: the consumer's
-  existing reader and `alt-nfp status` point at the bridge from S0 until stage S5's new reader
+  existing reader and `nfp-vintages status` point at the bridge from S0 until stage S5's new reader
   passes V8. Then the legacy reader, the variable, the bridge and the gates are deleted together.
 - The export is also V5a's fidelity reference for the seeded store, beside the external ground
   truth V5a names, and the `store-prev` export is the history gate's legacy store (M8).
@@ -580,7 +580,7 @@ the lock with it (BLS Req 2), as did the dev group's `xlsxwriter` (plan 21 Devia
       code are counted at the stage that retires it (M3's `update` and `watch` tests at S0, the
       rest at S5).
       *S0 run passed 2026-09-22 (plan 21); re-run at S5.*
-- [x] **V2 — Both CLIs run** (M1, M3; S0). `uv run bls-stats --help` and `uv run alt-nfp --help`
+- [x] **V2 — Both CLIs run** (M1, M3; S0). `uv run bls-stats --help` and `uv run nfp-vintages --help`
       both succeed from the workspace root after `uv sync --locked`.
       *Discharged 2026-09-22 (S0, plan 21).*
 - [x] **V3 — Isolation self-test** (M13, M5 P11; S0). An unmarked test that attempts an `s3://`
@@ -629,7 +629,7 @@ the lock with it (BLS Req 2), as did the dev group's `xlsxwriter` (plan 21 Devia
       release-derived ordinal and slot selection. The rewritten backtest scripts write the track
       label into their artifacts and a test asserts it. Golden A3 is retired with its harness.
 - [ ] **V9 — Snapshot contract** (M6 Rollout note; S5). The snapshot contract test passes on both
-      sides with a bumped contract version; the frozen fixture in alt-[removed] is regenerated and
+      sides with a bumped contract version; the frozen fixture in the model source repository is regenerated and
       this repository's lock records the model commit.
 - [ ] **V10 — Docs gate** (M15; S0, again at S5). The docs deploy gate (strict build, 100%
       docstring coverage over `packages/`) passes with `packages/bls-stats` included, and a
@@ -691,7 +691,7 @@ the lock with it (BLS Req 2), as did the dev group's `xlsxwriter` (plan 21 Devia
 - Bucket IAM, versioning and Object Lock provisioning (BLS Req 7c), the AWS host, and the
   scheduler.
 - Everything BLS's Out of scope keeps, less P9's narrowing of the T55 bullet, its removal of the
-  external-vintage-source bullet, its claiming of the `alt-nfp` migration half of the
+  external-vintage-source bullet, its claiming of the consumer migration half of the
   `bls-stats-aggregation` bullet, and P1's exception on the T52 bullet. Retiring
   `bls-stats-aggregation` itself stays out of scope.
 - Everything NFP's Out of scope keeps.
@@ -717,7 +717,7 @@ read path passes V8.
 
 | Stage | Content | Depends on |
 |---|---|---|
-| S0 | Repository move and workspace integration: M1's membership and dependency graph (imports unchanged; `nfp-download` and the retired `nfp-lookups` tables are deleted in S5), M2 with its root-file dispositions, M3's removal of `update` and `watch` and addition of `indicators`, M10 with P10 (the env-file name, the dotenv load relocated to an entry callback, the variable rename, `NFP_BASE_DIR` resolution and the retirement of `AWS_ENDPOINT_URL` with the programmatic test double are the only producer `src/` changes), the consumer's store-root re-pointing from `NFP_STORE_URI` to `NFP_LEGACY_STORE_URI` resolved at call time (the legacy reader, `alt-nfp status` and `snapshot` defaults, the legacy `real_store` tests; M12, M13), M12's export and shutdown with the bridge, M13–M16, and the dated fold-in notes of P1–P12 at their BLS requirements and of M6 at NFP R1–R15. No other `src/` behaviour changes; the `C4` fixes are lint-only. Exit: V1, V2, V3, V10, V11, V12. | nothing |
+| S0 | Repository move and workspace integration: M1's membership and dependency graph (imports unchanged; `nfp-download` and the retired `nfp-lookups` tables are deleted in S5), M2 with its root-file dispositions, M3's removal of `update` and `watch` and addition of `indicators`, M10 with P10 (the env-file name, the dotenv load relocated to an entry callback, the variable rename, `NFP_BASE_DIR` resolution and the retirement of `AWS_ENDPOINT_URL` with the programmatic test double are the only producer `src/` changes), the consumer's store-root re-pointing from `NFP_STORE_URI` to `NFP_LEGACY_STORE_URI` resolved at call time (the legacy reader, `nfp-vintages status` and `snapshot` defaults, the legacy `real_store` tests; M12, M13), M12's export and shutdown with the bridge, M13–M16, and the dated fold-in notes of P1–P12 at their BLS requirements and of M6 at NFP R1–R15. No other `src/` behaviour changes; the `C4` fixes are lint-only. Exit: V1, V2, V3, V10, V11, V12. | nothing |
 | S1 | Producer Stages 1–3 as defined in the superseded roadmap (investigation; scope narrowing; capture plane on the interim local store, whose in-scope list includes the QCEW revisions CSV that `ingest` fetches), plus P12 and P8's in-scope-artifact part. The raw archive starts here. Exit: those stages' own exits. | S0 |
 | S2 | Producer Stages 4–6 as defined, plus P1, P3's `store/observation` and Req 14 parts, P2's Req 8, Req 9 and Req 11 parts, and P8's exemptions (announcement vintages stay `skipped`). Exit: those stages' own exits with the amended tests; V13. | S1 |
 | S3 | Seed path (M8 less its announcements source; the rest of P2; P11's `seed`). Exit: V5a, V6. | S2 (V13 recorded) |
@@ -796,7 +796,7 @@ into `bls-stats`; code moves where noted), **retire** (superseded, nothing carri
 
 | Module | Disposition | Note |
 |---|---|---|
-| `indicators.py` | keep (import edit) | FRED indicator store under `NFP_DATA_URI`; the FRED client import moves to `bls_stats`; driven by `alt-nfp indicators` (M3) |
+| `indicators.py` | keep (import edit) | FRED indicator store under `NFP_DATA_URI`; the FRED client import moves to `bls_stats`; driven by `nfp-vintages indicators` (M3) |
 | `snapshots.py` | keep | the snapshot contract; never retire |
 | `vintage_store.py` | rewrite | read half only: the consumer's as-of operator over the producer's `ces_log` and ledger readers (M4), per NFP R6; the write half (append, compaction, store identity) retires |
 | `panel.py` | rewrite | sources CES and QCEW from the producer through the new reader |

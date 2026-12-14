@@ -42,7 +42,7 @@ def test_unmarked_environment_has_no_aws_credential_source(tmp_path_factory):
     credential provider both come up empty.
 
     The environment checks run first, so a red run fails before anything resolves
-    credentials (a workstation may hold a live ``~/.aws`` login session).
+    credentials (a workstation may hold a live AWS login session in its home directory).
     """
     base = tmp_path_factory.getbasetemp()
     for name in ("AWS_CONFIG_FILE", "AWS_SHARED_CREDENTIALS_FILE"):

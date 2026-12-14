@@ -106,9 +106,13 @@ The exporter computes the expected half with the installed `[removed]`, which is
 copy.
 
 **CI.** One workflow runs on each pull request. A change that touches only prose takes the quick
-docs path. Run the same checks before you push:
+docs path. A file that tests or checks read is not prose. The first case arm of the `changes` job
+in `.github/workflows/ci.yml` lists those files. Run the same checks before you push:
 - `python3 scripts/check.py docs` (git and a system Python only);
 - `uv run python scripts/check.py code`.
+
+The `code` level compares the tree with the plan 33 baseline. A new test, a new CLI option or a
+version bump fails it until you re-baseline (`specs/monorepo-baseline.md`, "Re-baselining").
 
 **Gotcha:** the local suite does **not** run `interrogate`. A new public symbol shipped without a
 docstring passes the tests and fails the 100% coverage check. Run the `interrogate` command above

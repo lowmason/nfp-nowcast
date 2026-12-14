@@ -4,7 +4,7 @@
 
 > Roadmap: specs/nfp-nowcast-roadmap.md, Stage S2.2c — on plan completion, tick the stage and re-validate later stages against what shipped.
 
-> 2026-12-13 (owner approved this note): nfp-nowcast is to be the repository of record, so the runner moves to an nfp-nowcast checkout, not the one of the data source repository. This plan's absolute paths and names are now placeholders: `<checkout>` (the main checkout), `<runner-dir>` (the runner checkout), `<agent-label>` (the sweep launchd label), `<log-file>` (the sweep log), `<agent-plist>` (the full path of the agent's plist) and `<agent-plist-name>` (its file name). Before running any command, fill them in for the real checkout and runner. The `alt-nfp` CLI is now `nfp-vintages`.
+> 2026-12-13 (owner approved this note): nfp-nowcast is to be the repository of record, so the runner moves to an nfp-nowcast checkout, not the one of the data source repository. This plan's absolute paths and names are now placeholders: `<checkout>` (the main checkout), `<runner-dir>` (the runner checkout), `<agent-label>` (the sweep launchd label), `<log-file>` (the sweep log), `<agent-plist>` (the full path of the agent's plist), `<agent-plist-name>` (its file name) and `<claude-config-dir>` (the Claude configuration folder under the owner's home directory). Before running any command, fill them in for the real checkout and runner. The consumer CLI is now `nfp-vintages`.
 > Descriptive placeholders such as `<promote-runner-script>` stand for scripts that are no longer in the repository.
 
 > 2026-12-13 (owner): the MkDocs site is removed: the docs folder, `mkdocs.yml`, the docs workflow and the API-page generator script are gone. Skip every step that edits the docs folder or runs `mkdocs build`. `interrogate` at 100% stays, as a local check (`uv run interrogate -c pyproject.toml packages`).
@@ -3558,7 +3558,7 @@ Run these after Task 11, in this order, on `main`.
        - Add any deferred review finding, each in the Deferred-item schema.
      - "No command abandons a failed vintage" stays held unless Tasks 8–9 fired its trigger.
    - **Stats.** Run `uv run --no-project --python 3.13 python
-     ~/.claude/skills/writing-plans/scripts/deferred_stats.py` and report its summary line.
+     <claude-config-dir>/skills/writing-plans/scripts/deferred_stats.py` and report its summary line.
      - With 20 or more open items, or any aged tail, bring the triage proposal: steps 1–4 of the
        rubric.
      - `/deferred` acts on the owner's selection.

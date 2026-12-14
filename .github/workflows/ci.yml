@@ -1,7 +1,8 @@
 # The single CI workflow. One workflow, so the required check always gets a status.
 #
 # Two paths:
-#   - docs path: a push that changes only prose runs the `docs` job alone.
+#   - docs path: a push that changes only prose runs the `docs` job alone. A file that tests
+#     or checks read is not prose. The first case arm of the `changes` job lists those files.
 #   - code path: any other push also runs the `code` job.
 # The job `ci` is the one check to require. It passes when `docs` passed and `code` either
 # passed or was skipped on the docs path.
@@ -43,7 +44,11 @@ jobs:
         run: |
           # Decide whether the code job must run. Every doubt means code=true.
           # The code job is skipped only when the diff worked, is not empty, and every
-          # changed path is prose: *.md, a path under specs/, or LICENSE.
+          # changed path is prose: *.md, a path under specs/, or LICENSE. A file that tests
+          # or checks read is never prose. The first case arm lists every such file:
+          # scripts/check.py reads the baseline files, the deletion ledger and CLAUDE.md, and
+          # test_scope_narrowing.py in bls-stats reads README.md, CLAUDE.md, AGENTS.md,
+          # ARCHITECTURE.md and packages/bls-stats/CLAUDE.md. Keep the arm complete.
           set -uo pipefail
 
           if [ "$EVENT_NAME" = "pull_request" ]; then
@@ -78,6 +83,8 @@ jobs:
 
           while IFS= read -r -d '' path; do
             case "$path" in
+              specs/monorepo-baseline/*|specs/monorepo-deletion-ledger.md|CLAUDE.md|AGENTS.md|README.md|ARCHITECTURE.md|packages/bls-stats/CLAUDE.md)
+                emit true "check input changed: $path" ;;
               *.md|specs/*|LICENSE) ;;
               *) emit true "code path changed: $path" ;;
             esac

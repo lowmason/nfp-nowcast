@@ -142,7 +142,7 @@ does not reopen claims R refuted. Locators:
   and the corrections from those passes are applied here. The four passes:
   - W-size: the size-class publication matrix.
   - W-add: whether state rows add up to census divisions and regions.
-  - W-prior: CES-coding prior art in `bls-stats-aggregation` and `alt-nfp`'s `nfp-lookups`.
+  - W-prior: CES-coding prior art in `bls-stats-aggregation` and the consumer's `nfp-lookups`.
   - W-naics: exposure to NAICS vintage changes at CES depths.
 
   Their journals live only in the session, so every load-bearing finding is restated inline. This
@@ -2463,7 +2463,7 @@ workstation, discharge their earlier groups.
   consumer reads `scope_deviation`, `suppressed_members` and `not_derivable_reason` from CES-coded
   rows (Req 18), and bls-stats never ingests imputed values (Core principle).
 - Retiring the `bls-stats-aggregation` repository and migrating downstream consumers such as
-  `alt-nfp`. This spec supersedes that repo's role; its retirement is separate work.
+  the consumer packages. This spec supersedes that repo's role; its retirement is separate work.
 - Deployment infrastructure: bucket IAM, versioning and Object Lock provisioning (verified by
   Req 7b), provisioning the AWS host, and the scheduler configuration that runs the Req 26
   cadence, on the owner's workstation now and on the AWS host after the cut-over.

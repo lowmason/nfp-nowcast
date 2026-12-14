@@ -81,7 +81,7 @@ The superseded roadmap's producer list rides with its stages.
 **Deferred items.** From `specs/deferred_items.md` (20-repo-split): the dead plan-0
 pointers and this repository's half of the `AGENTS.md` mirror line fold into S0; the
 `schema_version` guard and snapshot-contract test strength fold into S5.4; the three
-alt-[removed] items (text frozen by the pure move, publication-contingent items, docs-toolchain
+items of the model source repository (text frozen by the pure move, publication-contingent items, docs-toolchain
 pinning) are not staged here. The bls-stats items ride with the stages the superseded roadmap
 assigned them (Stages 2–5). plan 19 (the ALFRED CES frontier patch) is not a stage: M16
 retires it in S0.
@@ -730,8 +730,8 @@ bridge) and `golden/a3` (retired at S5.3).
       Objective: Fold bls-stats into the workspace as `packages/bls-stats` and retire the legacy object store behind a read-only bridge, with no other behaviour change.
       Spec: Rollout note (S0 row; Git discipline); M1 (membership), M2, M3 (`update`, `watch`, `indicators`), M5 and M6 (fold-in notes), M10 with P10, M12 (export, bridge, stop), M13 (less the seam test), M14, M15, M16; P11 (markers, `doctor` double); Appendix A (bls-stats on entry; `paths.py` S0 part)
       Gap closed: M2, M5, M6 (fold-in), M16, P9, P10; M1, M3, M10, M11, M12, M13, M14, M15 and P11 in part; deferred: dead plan-0 pointers, `AGENTS.md` mirror line (this repository)
-      Consumes: bls-stats `main` at `4366a0a`, clean; the legacy server up until V12 passes; read access to alt-[removed]
-      Produces: `packages/bls-stats` with its history and relocated tests; the moved specs with dated P1–P12 and M6 notes, plan 19 retired; the M12 export inventoried locally, its `store` prefix the read-only bridge at `NFP_LEGACY_STORE_URI` with `store-prev` beside it and the golden overrides on the export; `.env` per M10, with no `AWS_ENDPOINT_URL` and `NFP_STORE_URI` at the interim local root, so no `s3://alt-nfp/…` URI reaches real AWS; the legacy server stopped
+      Consumes: bls-stats `main` at `4366a0a`, clean; the legacy server up until V12 passes; read access to the model source repository
+      Produces: `packages/bls-stats` with its history and relocated tests; the moved specs with dated P1–P12 and M6 notes, plan 19 retired; the M12 export inventoried locally, its `store` prefix the read-only bridge at `NFP_LEGACY_STORE_URI` with `store-prev` beside it and the golden overrides on the export; `.env` per M10, with no `AWS_ENDPOINT_URL` and `NFP_STORE_URI` at the interim local root, so no `s3://` URI of the retired legacy bucket reaches real AWS; the legacy server stopped
       Exit: V1, V2, V3, V10, V12 (V12 before the legacy server stops); every P1–P12 and M6 fold-in note present at the requirement it amends, and the moved specs at their `bls-stats-` paths (M5, M6, M16); V11 only after the owner's go-ahead to push
       ROUTING: writing-plans
       > Stage S0: COMPLETE (2026-09-22) — implemented by plan 21. V11 discharged 2026-09-22 after the owner's go-ahead (pushed; bls-stats archived).

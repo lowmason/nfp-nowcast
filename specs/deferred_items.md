@@ -108,9 +108,9 @@ Imported 2026-09-22 from `lowmason/bls-stats` `specs/deferred_items.md` (`specs/
 ## 20-repo-split — 2026-09-22
 - [ ] `schema_version` guard in `from_snapshot` (spec follow-up): the ingest → model
       snapshot contract is key-based and `[removed].data.from_snapshot`
-      (alt-[removed] `packages/[removed]/src/[removed]/data.py`) never reads
+      (the model source repository's `packages/[removed]/src/[removed]/data.py`) never reads
       `schema_version`, so a snapshot from a newer ingest schema is accepted silently. Deferred
-      because the split was a pure move (no `src/` change). Needs an alt-[removed] change, a
+      because the split was a pure move (no `src/` change). Needs a change in the model source repository, a
       frozen-fixture test there, the live twin here
       (`packages/nfp-ingest/src/nfp_ingest/tests/test_snapshot_model_contract.py`), and a
       `uv lock --upgrade-package [removed]` bump. See specs/completed/repo-split.md
@@ -125,10 +125,10 @@ Imported 2026-09-22 from `lowmason/bls-stats` `specs/deferred_items.md` (`specs/
       identity map is pinned in the plan's normative seam schema, so fixing it changes both
       `synthetic_data.py` copies (stats `packages/nfp-ingest/src/nfp_ingest/tests/`, model
       `packages/[removed]/src/[removed]/tests/`), `scripts/export_snapshot_fixture.py`, and
-      the committed fixture in alt-[removed]. Size: plan. Done when: both contract halves
+      the committed fixture in the model source repository. Size: plan. Done when: both contract halves
       cover a non-identity vintage map and a missing-cyclical (`with_jolts=False`) case.
       > Folded into `specs/bls-stats-merge-roadmap.md` stage S5.4 at derivation (2026-09-22).
-- [x] alt-[removed] text frozen by the pure move (review Minor + own notes): the
+- [x] Model source repository text frozen by the pure move (review Minor + own notes): the
       `packages/[removed]/src/[removed]/parity.py` module docstring (l.9–14) names
       `scripts/generate_a3_reference.py`, `scripts/run_a3_parity.py`, and "the pytest spot
       check" without saying they live in the data source repository; the
@@ -136,10 +136,10 @@ Imported 2026-09-22 from `lowmason/bls-stats` `specs/deferred_items.md` (`specs/
       design" (no longer true there); `scripts/gen_api_pages.py`'s `DocTarget` field comments
       use `nfp_ingest.vintage_store` as the example identifier. Deferred because `src/` had to
       stay byte-identical and any model-repo change needs a push. Size: quick-fix. Done when:
-      an alt-[removed] commit updates all three. → done 2026-09-23 (/deferred quick fix)
+      a commit in the model source repository updates all three. → done 2026-09-23 (/deferred quick fix)
 - [x] Dead `specs/plans/0` pointers in stats (pre-existing; found during the split): root
       `CLAUDE.md:12`, `AGENTS.md:12`, and `ARCHITECTURE.md:5,98` cite `specs/plans/0`, which
-      moved to `specs/completed/0-port_and_staged_plan.md` (alt-[removed]'s
+      moved to `specs/completed/0-port_and_staged_plan.md` (the model source repository's
       `packages/[removed]/CLAUDE.md` was repointed in 49a8ec4). Size: quick-fix. Done when:
       the four pointers name `specs/completed/0-port_and_staged_plan.md`. → done in plan 21
 - [x] `AGENTS.md` mirror line (review Minor, both repos): each repo's `AGENTS.md` is
@@ -147,9 +147,9 @@ Imported 2026-09-22 from `lowmason/bls-stats` `specs/deferred_items.md` (`specs/
       own … with the internal map", but no `packages/*/AGENTS.md` exists, so that line is
       false. Size: quick-fix. Done when: both repos either add per-package `AGENTS.md`
       mirrors or stop substituting that line (and the "diff = 2" mirror check is updated).
-      > This repository's half done in plan 21 (AGENTS.md is a verbatim copy of CLAUDE.md; the mirror check is cmp); alt-[removed]'s half remains.
+      > This repository's half done in plan 21 (AGENTS.md is a verbatim copy of CLAUDE.md; the mirror check is cmp); the model source repository's half remains.
       → done 2026-09-23 (/deferred quick fix)
-- [x] Publication-contingent alt-[removed] items (review, Gate G1 = private): if the model
+- [x] Publication-contingent items of the model source repository (review, Gate G1 = private): if the model
       repo goes public, (a) four links to the private stats repo 404 for the public —
       `README.md:10`, `ARCHITECTURE.md:7`, `docs/concepts/additive/overview.md:67`,
       `docs/concepts/additive/government-wedge.md:187` → use
@@ -157,12 +157,12 @@ Imported 2026-09-22 from `lowmason/bls-stats` `specs/deferred_items.md` (`specs/
       a home-directory path; (c) `.claude/settings.json` pre-approves two
       `mcp__ccd_session_mgmt__*` tools; (d) 35 tip files (177 lines, mostly `specs/completed/`
       and the model specs) name a commercial data vendor — the consensus benchmark and
-      port/deployment details — so review them first. Size: quick-fix. Revisit if: alt-[removed]'s
+      port/deployment details — so review them first. Size: quick-fix. Revisit if: the model source repository's
       visibility changes to public.
       → done 2026-12-13 (monorepo import): private-repo links and local paths in the docs rewritten;
       vendor mentions removed; `.claude/settings.json` kept, since it pre-approves only read-only
       session tools.
-- [ ] Docs-toolchain pinning (review, optional): alt-[removed]'s `.github/workflows/docs.yml`
+- [ ] Docs-toolchain pinning (review, optional): the model source repository's `.github/workflows/docs.yml`
       runs `uv sync --group docs` without `--frozen`/`--locked`, and its `mkdocs.yml` loads
       `katex@0` unpinned from unpkg. Size: quick-fix. Revisit if: a model docs deploy breaks
       on dependency drift or a KaTeX major release.
@@ -189,10 +189,10 @@ Imported 2026-09-22 from `lowmason/bls-stats` `specs/deferred_items.md` (`specs/
       `.env`, whichever comes first.
       > Folded into `specs/bls-stats-merge-roadmap.md` stage S1.2 at resume (2026-09-22); M13 amended the same day (owner).
       → done in plan 23
-- [ ] Review Important (plan 21 final review, #2; pre-dates S0): `alt-nfp`'s entry callback loads
+- [ ] Review Important (plan 21 final review, #2; pre-dates S0): `nfp-vintages`'s entry callback loads
       `<NFP_BASE_DIR>/.env` after `nfp_lookups.paths` has fixed its import-time artifact roots
       (`nfp_vintages/__init__` → `evaluation` → `nfp_lookups` → `.paths`), so an `NFP_DATA_URI`
-      set only in `.env` is ignored by `alt-nfp indicators` (the `INDICATORS_DIR` default in
+      set only in `.env` is ignored by `nfp-vintages indicators` (the `INDICATORS_DIR` default in
       `packages/nfp-ingest/src/nfp_ingest/indicators.py`) and by `snapshot`'s indicator reads
       (`packages/nfp-ingest/src/nfp_ingest/model_data.py`). Harmless while `.env` sets no
       `NFP_DATA_URI`. Size: plan. Done when: the consumer's indicator, competitor and
@@ -592,12 +592,12 @@ branch `s2.2-native-store`). None is a defect in those fixes.
       before `T₀` beyond the terminal prints.
 
 ## legacy-export-loss — 2026-12-13
-- [ ] The legacy export is lost (owner, 2026-12-13: "It no longer exists"). `~/alt-nfp-legacy-export/`
+- [ ] The legacy export is lost (owner, 2026-12-13: "It no longer exists"). A folder under the owner's home directory
       held the bridge (`store`), the history gate's `store-prev` and the golden
       fixtures `golden/a1`–`a3`. No copy survives: not under `data/`, not in Time Machine, not
       on a mounted volume. The repository `.env` now leaves `NFP_LEGACY_STORE_URI` and
       `NFP_GOLDEN_*` unset, so the bridge and golden tests skip. What it blocks:
-      (a) `alt-nfp status` and `alt-nfp snapshot` have no store until S5 re-points the consumer
+      (a) `nfp-vintages status` and `nfp-vintages snapshot` have no store until S5 re-points the consumer
       at the producer; (b) the fidelity references of V5a, V5b and V8, and the A1–A3 golden
       gates, have nothing to compare against; (c) S6.2's copy of the export to the bucket has
       nothing to copy; (d) `scripts/export_legacy_store.py verify` and its docs
@@ -605,3 +605,78 @@ branch `s2.2-native-store`). None is a defect in those fixes.
       export that is gone. Size: design. Done when: the roadmap's S5 and S6.2 entries and the
       V5a, V5b and V8 verifications are re-scoped without the export (derive-roadmap resume),
       and the docs that describe it are updated.
+
+## 33-monorepo-wiring-and-cleanup — 2026-12-14
+- [ ] Roadmap S5 transport choice. The consumer and the producer keep two copies of the FRED,
+      ALFRED and HTTP clients. S5 chooses one copy, re-points the consumer packages at it and
+      deletes `nfp-download`. Size: plan. Done when: `packages/nfp-download` is gone and no
+      `nfp_*` package imports a second transport. See also the feed-parser item below.
+- [ ] The feed-parser pair. `nfp_download.release_dates.feed` and `bls_stats.releases.feeds` both
+      define `parse_feed`. They are one more transport duplicate and the check script accepts them
+      as a named exception. S5 picks one parser and deletes the other. It extends the S5 item above.
+      Size: quick-fix. Done when: one `parse_feed` remains and the D1 named exception is removed.
+- [ ] The 66 skipped tests. They skip for want of a store or fixtures. Some code is reached only
+      by them. Decide for each test: give it a fixture, move it to the new store, or delete it with
+      the code it alone reaches. Size: design. Done when: the default suite skips no test for a
+      missing store, or each remaining skip has a written reason.
+- [ ] Port the model dependents into `nfp-nowcast`. Move the eight files that import `[removed]`
+      one stage at a time. Then delete `packages/[removed]`. Size: design. Done when: no file
+      outside `packages/nfp-nowcast` imports `[removed]`, `jax` or `numpyro`, and `[removed]` is
+      gone from the workspace.
+- [ ] Move the tests out of `src/`. Each package keeps its tests under `src/<package>/tests/`
+      today. A shipped wheel therefore carries them. Size: plan. Done when: every package keeps its
+      tests outside `src/` and the check script and the CI paths follow.
+- [ ] Choose a type checker or none. mypy was removed in this work because nothing ran it. Pick a
+      checker and make it a hard check in `scripts/check.py`, or record that the repository has
+      no type checker. Size: design. Done when: the choice is recorded in an ADR and the check
+      script and `CLAUDE.md` agree with it.
+- [ ] Trim the vulture allowlist. The root `[tool.vulture]` table keeps 19 public names. They are
+      9 in `nfp-download`, 4 store-vocabulary constants in `bls-stats` and 6 in `nfp-ingest`.
+      Remove each name when S5 re-points or dissolves its package. Size: quick-fix. Done when: the
+      `ignore_names` list holds no name from those three groups.
+- [ ] Narrow the vulture allowlist. `ignore_names` is global. A future unused name equal to an
+      allowlisted name stays hidden. Consider a per-path allowlist or a vulture whitelist file.
+      Size: quick-fix. Done when: an unused name that matches an allowlisted name in another
+      package is reported.
+- [ ] Line length has no enforcement. The root and four package `CLAUDE.md` files say ruff lints at
+      line length 100. The ruff `ignore` list holds E501, so no tool checks line length. Choose
+      `ruff format` or enforce E501. Size: plan. Done when: the docs and the tools agree, and the
+      CI run enforces the choice.
+- [ ] Remove `date_list`. It is an unused parameter of the nested `_qcew_series_with_meta` in
+      `nfp_ingest.model_data`. Removing it changes a signature, so do it in a task that allows
+      behavior changes. Size: quick-fix. Done when: the parameter and its `ignore_names` entry are
+      gone and the suite passes.
+- [ ] Review the snapshot golden tolerance. The snapshot golden hashes float arrays rounded to 10
+      significant digits. That is a relative tolerance of about 1e-10. It lets the Linux CI runner
+      match the Mac. The owner may prefer to gate those two golden keys on the machine
+      fingerprint, as the posterior golden is gated. Size: design. Done when: the owner chooses
+      and the check script follows the choice.
+- [ ] Protect `BANNED_TERMS`. It is a repository variable. Repository variables reach
+      `pull_request` runs from forks. A fork pull request that edits `scripts/check.py` could print
+      the list. Set "Require approval for all outside collaborators", or move the list to a
+      secret. Size: quick-fix. Done when: a fork pull request cannot read the list.
+- [ ] Check ledger table shape. Add a ledger check to `scripts/check.py` that every table row has
+      exactly 9 cells. Several rows held an unescaped pipe in a pattern during this work. Size:
+      quick-fix. Done when: a row with 8 or 10 cells fails the check.
+- [ ] Confirm two edited ADRs. The bodies of Accepted ADRs 0001 and 0002 were edited in place under
+      decision 7 of this work. An Accepted record should change only by supersession. The owner
+      confirms the edits or supersedes the two records. Size: quick-fix. Done when: the owner
+      has ruled and the records match the ruling.
+- [ ] Decide where the baseline comparisons live after plan 33. The default `code` level runs
+      `outcomes compare`, `golden compare`, W14 and the W8 test count. Each one fails on an
+      intended change until someone re-baselines (`specs/monorepo-baseline.md`,
+      "Re-baselining"). The owner decides whether they stay in the default `code` level or move
+      to an explicit level. Size: design. Done when: the owner has chosen, and `scripts/check.py`,
+      the CI workflow and `CLAUDE.md` follow the choice.
+- [ ] Match the banned list to decision 8. Decision 8 of `specs/monorepo-wiring-and-cleanup.md`
+      allows no vendor name anywhere. The banned list checks the old project names and six
+      payroll terms only. Other commercial data vendors are not machine-checked. The owner
+      decides whether to add vendor patterns to the list or to amend decision 8 to say that
+      vendors are not machine-checked. Size: quick-fix. Done when: the list and decision 8 agree.
+- [ ] Rule on banning the old consumer command name. Under decision 7, the final fix of plan 33
+      renamed each use of it in `specs/`. A use that named the command became `nfp-vintages`. A
+      use that named an old repository, bucket or file became plain words. It also reworded three home-directory paths that started
+      with a lowercase letter or a dot, and widened the W5 home-path pattern to catch them. No
+      banned term covers the old command name, so it can come back. The owner decides whether to
+      add it to the banned list. Size: quick-fix. Done when: the owner has ruled and the banned
+      list agrees with the ruling.

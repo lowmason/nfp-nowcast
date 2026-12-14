@@ -99,6 +99,62 @@ Notes:
 - Tasks 11 to 13 (names, paths and dates) and Task 12 (`CLAUDE.md` files) change files outside
   the golden inputs. They need no golden delta.
 
+## D5 result
+
+D5 asks that no module have 0% coverage. It first ran at commit `e2c9d79`, with
+`uv run pytest -q -m "not network" --cov=packages --cov-report=term-missing`. The run had 1,660
+passed, 71 skipped, 29 deselected and 0 failed tests. Total coverage was 91%. No module was at
+0%. The lowest module was `nfp_download/bls/qcew.py`, at 13%.
+The same command at commit `5b4a559` gave the same counts, the same total and the same lowest
+module.
+
+## Re-baselining
+
+The `code` level compares the tree with this baseline. Four steps fail on an intended change:
+
+- `outcomes` fails on a test id that `outcomes-default.tsv` does not hold, or on a changed outcome.
+- `golden` fails on any changed hash, for example new CLI help text.
+- W14 fails when a pair of `uv.lock.pairs` is no longer locked, for example after a version bump.
+- W8 fails when the collected test count plus the ledger's removed test rows is not
+  `BASELINE_TEST_COUNT` in `scripts/check.py`.
+
+Re-baseline only for a change that is on purpose, in the commit that makes the change. Never
+re-baseline to hide a difference that nobody can explain. The steps:
+
+1. Ledger. Add a row to `specs/monorepo-deletion-ledger.md` for each test id that the change
+   removes or moves. A removed test is `removed`, with the test id in Item. A moved test is
+   `moved`, with `old id → new id` in Item. `outcomes compare --moves` and W8 read these rows.
+2. Test count. Run `uv run pytest --collect-only -q -m "" -p no:cacheprovider --no-cov` and read
+   the collected count. Add the number of `removed` ledger rows whose Item holds `::`. Set
+   `BASELINE_TEST_COUNT` in `scripts/check.py` to that sum, and update its comment.
+3. Outcomes. Run
+   `uv run python scripts/check.py outcomes capture specs/monorepo-baseline/outcomes-default.tsv`.
+   No test may fail. The `code` level reads only this file. To keep the record complete, also run
+   `uv run python scripts/check.py outcomes capture specs/monorepo-baseline/outcomes-full.tsv --full`.
+   Update the table "Outcome counts of the two captures in this repository" and the row counts
+   under "Files".
+4. Snapshot fixture. If the snapshot format, `make_synthetic_data` or `model_inputs` changed,
+   first regenerate the committed fixture with the two steps in `CLAUDE.md`. `golden capture`
+   exits 1 while the export differs from the committed fixture.
+5. Goldens, on the baseline machine. Run
+   `uv run python scripts/check.py golden capture specs/monorepo-baseline/goldens.json` on the
+   machine of "Machine fingerprint". A capture on another machine writes that machine's
+   fingerprint, and the posterior is then compared only there. On another machine, capture to a
+   temporary file instead. Copy only the changed keys into `goldens.json`, and keep `posterior`
+   and `posterior/fingerprint` as they are. Update the key count under "Files".
+6. Lock pairs. After an intended change to `uv.lock`, rewrite `uv.lock.pairs` with the same parse
+   as W14:
+   `uv run python -c 'import tomllib; lock = tomllib.load(open("uv.lock", "rb")); print("\n".join(sorted({p["name"] + "==" + p["version"] for p in lock["package"] if "version" in p})))' > specs/monorepo-baseline/uv.lock.pairs`.
+   The new file also holds the check tools that came after the baseline. Update the line count
+   under "Files".
+7. Machine fingerprint. If the baseline machine's platform or jax version changed, recapture the
+   goldens there (step 5) and update "Machine fingerprint".
+8. Run `uv run python scripts/check.py code` and confirm that every step passes. Commit the
+   ledger rows, `scripts/check.py`, the files under `specs/monorepo-baseline/` and this file
+   together. The commit then takes the CI code path.
+
+Only step 5 and step 7 need the baseline machine.
+
 ## Fault demonstrations
 
 
@@ -474,9 +530,77 @@ code fail --only and --except cannot be used together
 code pass no step failed (skipped: D1 D2 D3 D6 D7)
 ```
 
+### W5 home path, widened
+
+W5 now counts a tilde path whose first character is a letter, a dot or an underscore. Before, it
+counted only an uppercase letter. Each run below used a scratch clone with the widened script and
+one planted fault. Each run used the local banned terms. The clone was reset after each run. Every
+run with a fault exited 1.
+
+Command for each run:
+
+```bash
+python3 scripts/check.py docs
+```
+
+**A hidden folder.** The fault: a line in `README.md` with a tilde path to a folder whose name
+starts with a dot.
+
+```text
+W5 fail README.md:95 home-path
+W5 fail 1 hits
+docs fail failed: W5
+```
+
+**A lowercase folder.** The fault: a line in `README.md` with a tilde path to a folder whose
+name starts with a lowercase letter. **An underscore folder.** The same fault with a folder whose
+name starts with an underscore. Both runs printed the same three lines as the hidden folder.
+
+**The allowed test value is narrow.** The fault: the tilde path in the allowed line of
+`packages/nfp-lookups/src/nfp_lookups/tests/test_paths.py` changed to another folder name. W5
+then fails it, because the allowance holds the exact line text only.
+
+```text
+W5 fail packages/nfp-lookups/src/nfp_lookups/tests/test_paths.py:49 home-path
+W5 fail 1 hits
+docs fail failed: W5
+```
+
+**The old pattern misses it.** The run: the script from before this change, with the
+hidden-folder fault. It printed `W5 pass 0 hits` and `docs pass all passed`.
+
+### CI path choice
+
+**Check inputs take the code path.** The shell body of the `changes` job ran outside the
+repository. A YAML parser copied the `run:` block of the `diff` step from `ci.yml` into a
+temporary script, so the run tested the committed text. The script ran with `bash` in a new
+temporary git repository. Each case changed one file on top of one base commit. The environment
+set `EVENT_NAME=push`, the base as `PUSH_BEFORE_SHA`, the new commit as `HEAD_SHA` and a temporary
+`GITHUB_OUTPUT`.
+
+| Changed file | Result |
+|---|---|
+| `specs/monorepo-baseline/goldens.json` | `code=true (check input changed: specs/monorepo-baseline/goldens.json)` |
+| `specs/x.md` | `code=false (only prose paths changed)` |
+| `CLAUDE.md` | `code=true (check input changed: CLAUDE.md)` |
+| `README.md` | `code=true (check input changed: README.md)` |
+
+The same script taken from the workflow before this change printed `code=false (only prose paths
+changed)` for the change to `goldens.json`.
+
 ## Banned-terms variable
 
 The W5 check reads its patterns from the repository variable `BANNED_TERMS` on CI, and from the
-gitignored `.banned-terms` file locally. The owner set the variable on 2026-12-14. It holds the
-old project names and the payroll-provider rule. A payroll provider name is banned only on a line
-that also says microdata. Public estimates may name a provider.
+gitignored `.banned-terms` file locally. The controller set the variable on 2026-12-14, at the
+owner's request and from the owner's list.
+
+What the list bans:
+
+- the old project names, on any line
+- six payroll terms: three generic terms and three company names.
+
+A line with one of the six payroll terms fails only when the same line
+also says microdata. Public estimates may name a provider.
+
+Decision 8 of the spec allows no vendor name anywhere. The list does not enforce that rule in
+full. Other commercial data vendors are not machine-checked, so a review must catch them.

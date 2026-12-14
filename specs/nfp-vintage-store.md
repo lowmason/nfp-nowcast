@@ -8,7 +8,7 @@
 | --- | --- |
 | **Status** | Synthesized from three external reviews of the methodology description; awaiting maintainer review, then roadmap derivation |
 | **Describes** | `specs/nfp-vintage-store-methodology.md` (components C1–C9). This spec is normative for the store; the description stays the explanatory record and is amended by R15 |
-| **Couples to** | `alt-[removed]-spec.md` (**MS**) and `alt-[removed]-revisions.md` (**MR**) in the [removed] repository (not imported here), the store's consumer. Where a critique point is a modeling decision those documents already made, it is recorded as resolved downstream, not re-decided here |
+| **Couples to** | the model specification (**MS**) and the model revisions document (**MR**) in the [removed] repository (not imported here), the store's consumer. Where a critique point is a modeling decision those documents already made, it is recorded as resolved downstream, not re-decided here |
 | **Scope band** | Point-in-time correctness of the store and the contract it hands the model. New modeling structure is out of scope |
 | **Disposition** | 39 merged points triaged: 32 accepted (25 become requirements, 4 of them carrying `(open)`; 6 resolved downstream; 1 already shipped), 2 agreements needing no action, 5 rejected; 0 needed user adjudication |
 
@@ -40,8 +40,8 @@ This spec synthesizes one description and three reviews:
   Findings were merged across reviews into deduplicated points **V1–V39**;
   requirements cite the merged point, and Appendix A.2 maps every merged point
   back to its origins.
-- **Model spec** — `alt-[removed]-spec.md` cited as **MS §n** and
-  `alt-[removed]-revisions.md` (both in the [removed] repository, not imported here) cited as **MR Rn**. These are the store's
+- **Model spec** — the model specification, cited as **MS §n**, and
+  the model revisions document (both in the [removed] repository, not imported here) cited as **MR Rn**. These are the store's
   consumer and were approved before this synthesis; they decide every point
   that is a modeling choice.
 
