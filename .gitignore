@@ -34,3 +34,7 @@ scratch.ipynb
 
 # Local Claude Code settings (personal; .claude/settings.json is shared)
 .claude/settings.local.json
+
+# Monorepo cleanup local paths and banned-terms list (never committed)
+.monorepo-local
+.banned-terms
