@@ -4,7 +4,7 @@
 - **Date:** 2026-09-28
 - **Deciders:** Lowell Mason (owner)
 - **Blast radius:** the merge roadmap's conventions and every stage entry from S2.2c on (each Exit
-  gains a promotion line); `scripts/promote_runner.sh` (ADR 0001); the runner worktree.
+  gains a promotion line); the runner promotion script (ADR 0001); the runner worktree.
 
 ## Context
 

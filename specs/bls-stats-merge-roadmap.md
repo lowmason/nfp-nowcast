@@ -64,26 +64,26 @@ stages that close each row.
 | M6 (fold-in) | missing | no "Merge (2026-09-22)" note; `specs/nfp-vintage-store.md:3-4` still routes to its own roadmap | S0 |
 | M6 (consumer R4–R6, R9–R15) | implemented-differently | `-1.0` sentinel (`nfp_ingest/first_print.py:79`), 15-day window (`:50`), interior-hole path (`nfp_ingest/vintage_store.py:146`), fixed schedule (`nfp_lookups/revision_schedules.py`) | schedule-dated, recency-ranked. S5.1–S5.6 |
 | M7 | implemented-differently | `nfp_lookups/schemas.py:128` (`ownership`), `:132` (`vintage_date`); 2-digit codes (`nfp_lookups/industry.py`) | S4.1, S4.2, S5.1, S5.3 |
-| M8 | implemented-differently | the consumer's rebuild path: `nfp_vintages/rebuild_store.py`, `nfp_vintages/rebuild_gates.py`, `nfp_ingest/ces_builder.py`, `nfp_ingest/ces_alfred.py`, `scripts/bootstrap_store.py`; no `bls-stats seed` | writes the legacy store, schedule-dated. S2.4, S3, S4.1 |
-| M9 | implemented-differently | Hive Parquet on the legacy object store (`nfp_lookups/paths.py:98-152`), canonical guard (`:71`), `scripts/mirror_store.py`, `scripts/_t8_promote.py`; the producer is on Delta | two stores. S1.3, S5.6, S6.2 |
+| M8 | implemented-differently | the consumer's rebuild path: `nfp_vintages/rebuild_store.py`, `nfp_vintages/rebuild_gates.py`, `nfp_ingest/ces_builder.py`, `nfp_ingest/ces_alfred.py`, the bootstrap-store script; no `bls-stats seed` | writes the legacy store, schedule-dated. S2.4, S3, S4.1 |
+| M9 | implemented-differently | Hive Parquet on the legacy object store (`nfp_lookups/paths.py:98-152`), canonical guard (`:71`), the mirror-store script, the T8 promote script; the producer is on Delta | two stores. S1.3, S5.6, S6.2 |
 | M10 | implemented-differently | dotenv loaded at `conftest.py:12`, `nfp_vintages/__main__.py:36` and bls `.project.env`; `AWS_ENDPOINT_URL` read at `nfp_lookups/paths.py:111,138,165`; `NFP_LEGACY_STORE_URI` read only at `nfp_vintages/tests/test_rebuild_gates.py:1698` and unset in `.env` | S0, S1.2, S6.2 |
 | M11 | implemented-differently | forward capture through `update` and `watch`; `status` computes its own calendar (`nfp_vintages/store_status.py:90,115`) | S0, S5.6; producer cycle via S1.3, S1.3b, S2.2b, S2.2c, S6.1 |
 | M12 | missing | legacy server up (`127.0.0.1:9000` health 200 on 2026-09-22); no export | the export must run while it is up. S0, S5.6, S6.2 |
 | M13 | implemented-differently | `conftest.py:70-99` blanks `AWS_*` and `NFP_STORE_URI` only; s3fs choke only (`:26-68`); no Delta or `boto3` choke, self-test, seam test or `addopts` (`pyproject.toml:102-110`); bls tests at the repository root, two basename collisions (`test_calendar.py`, `test_http.py`) | S0, S1.2, S4.1, S5.1 |
 | M14 | implemented-differently | `pyproject.toml:81` (`extend-exclude` lacks the probes path), `:84` (`select` matches); no `moto[server]`, `deltalake`, `boto3`, `fastexcel`, `curl_cffi` or root `LICENSE`; bls `select` lacks `W`, `C4` | S0, S1.3a |
-| M15 | missing | `scripts/gen_api_pages.py:20-22` (no `bls_stats`); V10's two names hit 18 and 20 files in its search scope | S0, S5.6 |
-| M16 | missing | the BLS spec, roadmap, reviews, deferred items and completed trees are still in bls; `specs/plans/19-alfred_ces_frontier_patch.md` is still active | S0 |
+| M15 | missing | the API-page generator script, lines 20-22 (no `bls_stats`); V10's two names hit 18 and 20 files in its search scope | S0, S5.6 |
+| M16 | missing | the BLS spec, roadmap, reviews, deferred items and completed trees are still in bls; plan 19 (the ALFRED CES frontier patch) is still active | S0 |
 
 **In code, not in the spec.** `BEA_API_KEY` and `CENSUS_API_KEY` are in `.env` and read by nothing
 in either repository; keep or drop them when S0 documents `.env` (M10 lists read variables only).
 The superseded roadmap's producer list rides with its stages.
 
-**Deferred items.** From `specs/deferred_items.md` (20-repo-split): the dead `specs/plans/0`
+**Deferred items.** From `specs/deferred_items.md` (20-repo-split): the dead plan-0
 pointers and this repository's half of the `AGENTS.md` mirror line fold into S0; the
 `schema_version` guard and snapshot-contract test strength fold into S5.4; the three
 alt-[removed] items (text frozen by the pure move, publication-contingent items, docs-toolchain
 pinning) are not staged here. The bls-stats items ride with the stages the superseded roadmap
-assigned them (Stages 2–5). `specs/plans/19-alfred_ces_frontier_patch.md` is not a stage: M16
+assigned them (Stages 2–5). plan 19 (the ALFRED CES frontier patch) is not a stage: M16
 retires it in S0.
 
 **Resolved at derivation (owner, 2026-09-22).** The superseded roadmap's stages run as the cycles
@@ -103,7 +103,7 @@ S1.1 records BLS V1 with a probe on the consumer's impersonating session. S1.3 o
 canary, which S6.2 re-runs. S0's other carry-forwards are cited at the stages that consume them.
 
 **Resolved at resume (owner, 2026-09-23, after S1.1).** "S1.1 findings" below is
-`specs/completed/bls-stats-merge-s1.1-findings.md`. Its §10 routes consequences to S1.3, S2.2,
+the S1.1 findings record. Its §10 routes consequences to S1.3, S2.2,
 S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it consumes.
 - Plan 22's deferred items fold in: probe retirement into S1.3, the V2 benchmark's retirement into
   S2.2, and pre-`T₀` by-size history into S2.4.
@@ -156,7 +156,7 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
   - **S3.** The producer's ALFRED client is keyed by BLS series ID (Appendix A, amended
     2026-09-23).
     - Under Req 27 a 429 fails fast, where the consumer copy backed off. S3 therefore paces its
-      own ALFRED volume (plan 24, Planned departure 1; `specs/completed/alfred_ces_vintages.md`
+      own ALFRED volume (plan 24, Planned departure 1; the finished ALFRED CES vintages spec
       §8).
     - The extraction rule is not in the client. It ports with M8.
   - **S5.6.** `bls_stats.core.fred.fetch_fred_series` matches the `nfp-download` copy: the same
@@ -245,7 +245,7 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
   - Their HEAD can therefore read `changed` while the GET reads `unchanged` or `restamp_only`,
     and no vintage follows.
   - S1.1 findings §5's single-`ETag` finding holds for the other 31 gzip-served artifacts.
-- **The S1.3 spec's Handoff** (`specs/completed/bls-stats-merge-s1.3.md`, "Handoff to later
+- **The S1.3 spec's Handoff** (the S1.3 spec, "Handoff to later
   stages") is cited from each stage it names.
 - **Plan 25's deferred items fold in:**
   - the ledger compaction into S2.2;
@@ -280,7 +280,7 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
   - `state/` survives only for `backfill` and `gaps` on as-built roots: `vintage/ledger.py`,
     `filter_published`, `CALENDAR_SCHEMA` and `VintageStore`'s `state/` reads.
   - Both commands still exit 2 at a capture root until S2.2.
-- **The S1.3b spec's Handoff** (`specs/completed/bls-stats-merge-s1.3b.md`, "Handoff to later
+- **The S1.3b spec's Handoff** (the S1.3b spec, "Handoff to later
   stages") is cited from each stage it names. Three consequences it does not name:
   - S2.3 retires `releases/profiles.py`, whose `expand` has had no caller since S1.3b (S1.3b spec
     C1 and Out of scope).
@@ -304,7 +304,7 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
 - **The real root after S2.1**, read at this resume: `ledger/` holds `fetch_log`, `file_vintage`,
   `ingest_ledger` and `release_calendar`, and no findings table, so S2.1 wrote nothing there
   (plan 27, Owner default 4). The runner is still at `b50a254`, and the agent's last exit was 0.
-- **Plan 27's Handoff** (`specs/plans/completed/27-bls-stats-merge-s2.1.md`, "Handoff to later
+- **Plan 27's Handoff** (plan 27, "Handoff to later
   stages") is cited from each stage it names: S2.2, S2.4, S3 and the S4 stages.
   - Its S2.4 line names V13 and V14. V13 is the merge spec's. BLS V14 stays Stage 8's, and so
     S4.2's (plan 27, Owner default 11).
@@ -421,8 +421,8 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
   at `b50a254`, and the agent's last exit was 0. The first scheduled three-command cycle (2026-09-25,
   11:00 ET) had not yet run.
 - **Two Handoffs** are cited from each stage they name: plan 28's
-  (`specs/plans/completed/28-bls-stats-merge-s2.2.md`) and the S2.2 spec's
-  (`specs/completed/bls-stats-merge-s2.2.md`), each "Handoff to later stages". Between them they
+  (plan 28) and the S2.2 spec's
+  (the S2.2 spec), each "Handoff to later stages". Between them they
   name S2.2b, S2.3, S3, S4.1 and S6.2. Their calls and refusals are not restated here.
 - **`015ecf4` carries more than plan 28.** It also merged the /deferred pass (2026-09-25): five
   quick fixes, and the fixes of their review.
@@ -545,8 +545,8 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
   when it cloned the root (Task 12 Step 2). It has no `store/`, `ledger/release_event` or
   `ledger/finding`, and the runner is at `b50a254`.
 - **Two Handoffs** are cited from each stage they name: plan 29's
-  (`specs/plans/completed/29-bls-stats-merge-s2.2b.md`) and the S2.2b spec's
-  (`specs/completed/bls-stats-merge-s2.2b.md`), each "Handoff to later stages". Between them they
+  (plan 29) and the S2.2b spec's
+  (the S2.2b spec), each "Handoff to later stages". Between them they
   name S2.2c, S2.3, S4.1, S4.2, S5, S6.1 and S6.2; the S4.2 bullet goes to S3 and S5's to S5.6
   (below). Their procedures and numbers are not restated here.
 - **N2's and N3's findings are S2.3's.** S2.2b's binding makes N2 hold by construction and takes
@@ -729,7 +729,7 @@ bridge) and `golden/a3` (retired at S5.3).
 - [x] Stage S0: Repository move and workspace integration
       Objective: Fold bls-stats into the workspace as `packages/bls-stats` and retire the legacy object store behind a read-only bridge, with no other behaviour change.
       Spec: Rollout note (S0 row; Git discipline); M1 (membership), M2, M3 (`update`, `watch`, `indicators`), M5 and M6 (fold-in notes), M10 with P10, M12 (export, bridge, stop), M13 (less the seam test), M14, M15, M16; P11 (markers, `doctor` double); Appendix A (bls-stats on entry; `paths.py` S0 part)
-      Gap closed: M2, M5, M6 (fold-in), M16, P9, P10; M1, M3, M10, M11, M12, M13, M14, M15 and P11 in part; deferred: dead `specs/plans/0` pointers, `AGENTS.md` mirror line (this repository)
+      Gap closed: M2, M5, M6 (fold-in), M16, P9, P10; M1, M3, M10, M11, M12, M13, M14, M15 and P11 in part; deferred: dead plan-0 pointers, `AGENTS.md` mirror line (this repository)
       Consumes: bls-stats `main` at `4366a0a`, clean; the legacy server up until V12 passes; read access to alt-[removed]
       Produces: `packages/bls-stats` with its history and relocated tests; the moved specs with dated P1–P12 and M6 notes, plan 19 retired; the M12 export inventoried locally, its `store` prefix the read-only bridge at `NFP_LEGACY_STORE_URI` with `store-prev` beside it and the golden overrides on the export; `.env` per M10, with no `AWS_ENDPOINT_URL` and `NFP_STORE_URI` at the interim local root, so no `s3://alt-nfp/…` URI reaches real AWS; the legacy server stopped
       Exit: V1, V2, V3, V10, V12 (V12 before the legacy server stops); every P1–P12 and M6 fold-in note present at the requirement it amends, and the moved specs at their `bls-stats-` paths (M5, M6, M16); V11 only after the owner's go-ahead to push

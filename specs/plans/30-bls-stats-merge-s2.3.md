@@ -4,7 +4,7 @@
 
 > Roadmap: specs/nfp-nowcast-roadmap.md, Stage S2.3 — on plan completion, tick the stage and re-validate later stages against what shipped.
 
-> 2026-12-13 (owner): the MkDocs site is removed: `docs/`, `mkdocs.yml`, the docs workflow and `scripts/gen_api_pages.py` are gone. Skip every step that edits `docs/` or runs `mkdocs build`. `interrogate` at 100% stays, as a local check (`uv run interrogate -c pyproject.toml packages`).
+> 2026-12-13 (owner): the MkDocs site is removed: `docs/`, `mkdocs.yml`, the docs workflow and the API-page generator script are gone. Skip every step that edits `docs/` or runs `mkdocs build`. `interrogate` at 100% stays, as a local check (`uv run interrogate -c pyproject.toml packages`).
 
 **Goal:** Run Stage 6 over observed and seed events, inside the routine S2.2b built, tested on
 fixture stores and probed on a scratch clone of the real root, writing nothing to the real root:
@@ -82,7 +82,7 @@ move to S2.3b, through derive-roadmap. It was not needed at planning.
   Handoff to later stages and the Rollout note.
 - `specs/bls-stats-merge-roadmap.md`: the S2.3 entry; the resume blocks after S2.2b and at S2.3's
   scope check (2026-09-25); the 14-task rule, the Conventions (V1's kit) and the Stage-spec stamp.
-- `specs/plans/completed/29-bls-stats-merge-s2.2b.md`, its Handoff: the seam, binding's kinds,
+- plan 29, its Handoff: the seam, binding's kinds,
   JOLTS's state series, CES's CPI-day vintages and the 14 GiB budget.
 - `specs/bls-stats-merge.md`: P1, P4, P8 and M13.
 - `specs/bls-stats-spec.md`: Reqs 10, 13, 15, 16 and 28; F4; V2, V10, V11 and V13.
@@ -7364,12 +7364,12 @@ Expected:
 
 ```bash
 cat >> data/s0-baseline/allowed_removals.txt <<'EOF'
-packages/bls-stats/src/bls_stats/tests/releases/test_profiles.py::test_benchmark_counter_uses_prior_counts  # S2.3 C13: releases/profiles.py retired; benchmark counts a routine release's window cells, tested in tests/native/test_native_counters.py (plan 30)
-packages/bls-stats/src/bls_stats/tests/releases/test_profiles.py::test_ces_benchmark_release_one_row_per_ref_date  # S2.3 C13: releases/profiles.py retired; a benchmark release's window is native.footprint's, tested in tests/native/test_native_footprint.py (plan 30)
-packages/bls-stats/src/bls_stats/tests/releases/test_profiles.py::test_ces_routine_release_three_slots  # S2.3 C13: releases/profiles.py retired; CES's three routine stages are native.footprint's (plan 30)
-packages/bls-stats/src/bls_stats/tests/releases/test_profiles.py::test_jolts_ref_dates_use_last_business_day  # S2.3 C13: releases/profiles.py retired; JOLTS's ref_date rule is tested in tests/core/test_periods.py::test_ref_date_rules (plan 30)
-packages/bls-stats/src/bls_stats/tests/releases/test_profiles.py::test_qcew_q1_benchmark_pulls_prior_year  # S2.3 C13: releases/profiles.py retired; QCEW has no annual event, and its Q1 release stages the prior year (native.footprint; plan 30)
-packages/bls-stats/src/bls_stats/tests/releases/test_profiles.py::test_qcew_year_to_date_routine  # S2.3 C13: releases/profiles.py retired; QCEW's year to date is native.footprint's (plan 30)
+<profiles-test-file>::test_benchmark_counter_uses_prior_counts  # S2.3 C13: releases/profiles.py retired; benchmark counts a routine release's window cells, tested in tests/native/test_native_counters.py (plan 30)
+<profiles-test-file>::test_ces_benchmark_release_one_row_per_ref_date  # S2.3 C13: releases/profiles.py retired; a benchmark release's window is native.footprint's, tested in tests/native/test_native_footprint.py (plan 30)
+<profiles-test-file>::test_ces_routine_release_three_slots  # S2.3 C13: releases/profiles.py retired; CES's three routine stages are native.footprint's (plan 30)
+<profiles-test-file>::test_jolts_ref_dates_use_last_business_day  # S2.3 C13: releases/profiles.py retired; JOLTS's ref_date rule is tested in tests/core/test_periods.py::test_ref_date_rules (plan 30)
+<profiles-test-file>::test_qcew_q1_benchmark_pulls_prior_year  # S2.3 C13: releases/profiles.py retired; QCEW has no annual event, and its Q1 release stages the prior year (native.footprint; plan 30)
+<profiles-test-file>::test_qcew_year_to_date_routine  # S2.3 C13: releases/profiles.py retired; QCEW's year to date is native.footprint's (plan 30)
 packages/bls-stats/src/bls_stats/tests/test_registry.py::test_profiles_match_spec_table  # S2.3 C13: registry.RevisionProfile and ProgramSpec.profile retired; the reaches are native.footprint's (plan 30)
 EOF
 wc -l < data/s0-baseline/allowed_removals.txt
@@ -9249,7 +9249,7 @@ Run these after Task 12, in this order, on the branch.
    - Add these lines under its ROUTING line, with `<rule>` the state rule Task 11 set:
 
      ```markdown
-           > Stage S2.3: COMPLETE (<D>) — implemented by plan 30 (specs/plans/completed/30-bls-stats-merge-s2.3.md). V11's probe is plan 30, Task 11, and the BLS spec's V11 (A5): the JOLTS state family takes the <rule> rule. Its Handoff section names what S2.2c, S2.3b and S6.1 consume: the seam's `classify`, the permanent counters S2.2c writes, and C11's CES half if Task 11 handed it over.
+           > Stage S2.3: COMPLETE (<D>) — implemented by plan 30 (specs/plans/30-bls-stats-merge-s2.3.md). V11's probe is plan 30, Task 11, and the BLS spec's V11 (A5): the JOLTS state family takes the <rule> rule. Its Handoff section names what S2.2c, S2.3b and S6.1 consume: the seam's `classify`, the permanent counters S2.2c writes, and C11's CES half if Task 11 handed it over.
            > Next: resume the roadmap.
      ```
 
@@ -9266,14 +9266,14 @@ Run these after Task 12, in this order, on the branch.
    - Then retire the plan and the stage spec together (Exit 9):
      - Mark the spec complete at top: insert, above its `**Status: APPROVED (owner,
        2026-09-25).**` line,
-       `**Status: COMPLETE (<D>)** — implemented by plan 30 (specs/plans/completed/30-bls-stats-merge-s2.3.md).`
+       `**Status: COMPLETE (<D>)** — implemented by plan 30 (specs/plans/30-bls-stats-merge-s2.3.md).`
        and a blank line.
      - Then move both, stage the spec's new lines, which `git mv` leaves unstaged, and commit:
 
        ```bash
        git mv specs/plans/30-bls-stats-merge-s2.3.md specs/plans/completed/
        git mv specs/bls-stats-merge-s2.3.md specs/completed/
-       git add specs/completed/bls-stats-merge-s2.3.md
+       git add specs/bls-stats-merge-s2.3.md
        git commit -m "chore(specs): retire plan 30"
        ```
 

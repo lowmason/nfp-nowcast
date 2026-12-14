@@ -77,7 +77,7 @@ The work fails, even if the tests pass, if any of these happen:
 ## Constraints
 
 - **The live root has one writer, the runner.** It is pinned at `b50a254`, and it sweeps all
-  four programs each day at 11:00 ET. It changes code only through `scripts/promote_runner.sh`
+  four programs each day at 11:00 ET. It changes code only through the runner promotion script
   (plan 32, ADR 0002).
 - **The archive cannot be backfilled.** A missed BLS release cannot be re-captured later.
   Before the removal, BED is captured as normal.

@@ -1,7 +1,7 @@
 """Reconstruct CES private and total-covered series from QCEW bulk data (store_rebuild T2/T3).
 
 Maps QCEW national employment to the CES industry hierarchy
-(``specs/ces_qcew_industry.md``), explodes the quarterly
+(the CES-QCEW industry spec), explodes the quarterly
 ``month{1,2,3}_emplvl`` columns to monthly rows in CES-comparable thousands, and
 emits ``VINTAGE_STORE_SCHEMA``-shaped rows (``source='qcew'``, ``benchmark_revision=0``).
 

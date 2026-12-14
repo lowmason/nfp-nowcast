@@ -21,7 +21,7 @@ Transforms raw downloaded data into analysis-ready panels. Provides:
   target_month)` (the wedge ModelData dict + announcement-date lookahead guard via
   `nfp_lookups.government.get_known_interventions_as_of`), and `read_government_signal`
   (diagnostic reader). Feeds the standalone `[removed].wedge` model (`packages/[removed]`); **not** part of
-  the A2 `build_model_data` firewall. Spec: `specs/completed/government_wedge.md`.
+  the A2 `build_model_data` firewall. Spec: the government-wedge spec.
 
 ## Tech Stack
 

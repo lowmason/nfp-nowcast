@@ -5,7 +5,7 @@ reference) via ``scripts/generate_golden_masters.py`` and live in the legacy
 store export's ``golden/a1/`` (``NFP_GOLDEN_URI``; specs/bls-stats-merge.md M12)
 (only the manifest is committed). The data
 layer here must reproduce every censored panel value-identically; one horizon is
-pinned as an expected failure. See ``specs/plans/completed/3-golden_masters.md``.
+pinned as an expected failure. See plan 3 (golden masters).
 """
 
 import json

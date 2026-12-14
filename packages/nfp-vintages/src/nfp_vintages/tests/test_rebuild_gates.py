@@ -1,6 +1,6 @@
 """Unit + real-store tests for the four §10 store-rebuild acceptance gates.
 
-Mirrors the idioms of ``packages/nfp-ingest/tests/test_store_coverage.py``:
+Mirrors the idioms of ``packages/nfp-ingest/src/nfp_ingest/tests/test_store_coverage.py``:
 ``_check_*``-style gap collectors, ``assert not gaps, "\\n".join(gaps)``, a
 the root ``legacy_bridge`` fixture, ``@pytest.mark.real_store`` wrappers,
 and cached store loads.

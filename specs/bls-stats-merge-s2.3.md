@@ -30,14 +30,14 @@ Evidence and context:
 - `specs/bls-stats-merge-roadmap.md`: the S2.3 entry, and the resume blocks after S2.2b and at
   S2.3's scope check (both 2026-09-25).
 - `specs/bls-stats-spec-roadmap.md`: Stage 6 and its five open questions.
-- The Handoffs of `specs/completed/bls-stats-merge-s2.2b.md` and
-  `specs/plans/completed/29-bls-stats-merge-s2.2b.md`: the seam, binding's kinds, JOLTS's state
+- The Handoffs of the S2.2b spec and
+  plan 29: the seam, binding's kinds, JOLTS's state
   series, CES's CPI-day vintages and the 14 GiB budget. Those of
-  `specs/completed/bls-stats-merge-s2.2.md` and plan 28.
-- `specs/completed/bls-stats-specs-ideal.md` §5.2–5.3 (the delta-rule table, the footprint's
+  the S2.2 spec and plan 28.
+- the ideal-spec record §5.2–5.3 (the delta-rule table, the footprint's
   shape, the duality property) and §12.9 (the breaker's purpose);
-  `specs/completed/bls-stats-spec-asbuilt.md` §6.2–6.4 (the counters' semantics);
-  `specs/completed/bls-stats-spec-review.md`, invariant 16.
+  the as-built BLS spec §6.2–6.4 (the counters' semantics);
+  the merged spec review, invariant 16.
 - `specs/deferred_items.md`: plan 29's M4.
 - The real root, read at brainstorming (Findings).
 

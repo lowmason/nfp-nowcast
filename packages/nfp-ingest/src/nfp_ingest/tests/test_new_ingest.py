@@ -240,7 +240,7 @@ class TestLatestCesVintageDates:
 
         Regression for the same column-wise shadowing fixed in
         ``tagger.latest_vintage_lookup`` and documented in
-        ``specs/ces_growth_convention.md`` §4(c): keying only on ``ref_date``
+        the CES growth-convention spec §4(c): keying only on ``ref_date``
         let the later-stamped benchmark row drop the rev-1 print.
 
         Note: this is about the vintage-DATES rows, which both survive here.
@@ -310,7 +310,7 @@ class TestFetchCesReleasesBenchmark:
 
     Fix: drop the ``(rev=1, bmr=0)`` row for any ref_date that also has a
     ``bmr>=1`` reprint, emitting the reprint track only (per
-    ``specs/ces_growth_convention.md`` §5 that slot is empty-with-fallback at
+    the CES growth-convention spec §5 that slot is empty-with-fallback at
     benchmark months). The fix must NOT over-reach onto ``(rev=2, bmr=0)``
     finals carried by older benchmarked months.
     """

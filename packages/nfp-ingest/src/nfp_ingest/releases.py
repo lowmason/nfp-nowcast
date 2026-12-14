@@ -67,7 +67,7 @@ def _latest_ces_vintage_dates() -> pl.DataFrame:
     ordinary second print ``(revision=1, benchmark_revision=0)`` and the
     benchmark reprint ``(revision=2, benchmark_revision=1)``. The benchmark
     row has the later ``vintage_date`` and shadows the rev-1 print, the data
-    loss documented in ``specs/ces_growth_convention.md`` §4(c). Treating each
+    loss documented in the CES growth-convention spec §4(c). Treating each
     ``benchmark_revision`` track separately emits **both** rows, so a
     benchmarked ref_date appears on more than one row.
     """

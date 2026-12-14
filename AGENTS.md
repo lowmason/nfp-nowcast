@@ -19,7 +19,7 @@ truth**.
 
 - Parity is a port-fidelity floor, not a correctness certificate.
 - Correctness is validated against **external ground truth**: published BLS and ALFRED
-  real-time vintages. See `specs/completed/0-port_and_staged_plan.md`.
+  real-time vintages. See the finished port and staged plan.
 
 Where to find things:
 - roadmaps: `specs/nfp-nowcast-roadmap.md` (the nowcast) and `specs/bls-stats-merge-roadmap.md`
@@ -181,7 +181,7 @@ before adding public API.
     `specs/plans/` to `specs/plans/completed/`.
   - Files that came from bls-stats carry a `bls-stats-` prefix. Its numbered plans are
     `specs/plans/completed/bls-stats-<n>-…`.
-  - Superseded pre-port material (old todos) lives in `specs/completed/todos/`.
+  - Superseded pre-port material (old todos) is not kept in this repository.
 - **The old repo**, a separate earlier repository, is the frozen **port reference**. It is not
   part of this repository. Never modify it. But it is a buggy WIP, **not an oracle**:
   - Validate against external ground truth: published BLS and ALFRED.

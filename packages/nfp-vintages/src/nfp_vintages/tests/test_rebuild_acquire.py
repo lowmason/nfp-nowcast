@@ -595,7 +595,7 @@ class TestSizeRawToNative:
 class TestAcquireLevelsNetwork:
     """Fetch ONE real QCEW area slice and validate basic shape.
 
-    Run with: ``pytest -m network packages/nfp-vintages/tests/test_rebuild_acquire.py``
+    Run with: ``pytest -m network packages/nfp-vintages/src/nfp_vintages/tests/test_rebuild_acquire.py``
     """
 
     def test_single_slice_non_empty(self):
@@ -664,7 +664,7 @@ class TestAcquireLevelsNetwork:
 class TestAcquireSizeNetwork:
     """Fetch ONE real QCEW size slice and validate basic shape + disclosure logging.
 
-    Run with: ``pytest -m network packages/nfp-vintages/tests/test_rebuild_acquire.py``
+    Run with: ``pytest -m network packages/nfp-vintages/src/nfp_vintages/tests/test_rebuild_acquire.py``
     """
 
     def test_single_size_slice_non_empty(self):

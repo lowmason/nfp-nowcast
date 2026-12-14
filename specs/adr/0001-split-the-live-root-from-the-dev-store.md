@@ -42,14 +42,14 @@ As of 2026-09-28.
 ## Decision
 
 We will give the development checkout its own store. The repository-root `.env` names
-`data/dev-store`, a copy-on-write clone of the live root that `scripts/refresh_dev_store.sh`
+`data/dev-store`, a copy-on-write clone of the live root that the dev-store refresh script
 recreates on demand (clone to a sibling, then two renames, the old clone aside and the new one
 into place, so the path never holds a half-made clone, though for an instant it holds none;
 print the clone's newest `first_observed_at`; refuse to run inside the agent's slot or while a
 cycle runs). The code's default is unchanged, `data/store` under `NFP_BASE_DIR`, which in the
 main checkout, and through a worktree's `data/store` link, is still the live root, so no
 development checkout relies on it. Otherwise the live root is named only by the runner's own
-`.env`, a copy rather than a symlink, and by `scripts/promote_runner.sh`, which sets
+`.env`, a copy rather than a symlink, and by the runner promotion script, which sets
 `NFP_STORE_URI` explicitly, pauses the agent, runs a stage's live steps, moves the runner
 worktree and resumes. A worktree that must write clones its own dev store. S2.2c's plan makes
 the split its first task and its runner move the first promotion.

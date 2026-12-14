@@ -3,7 +3,7 @@
 Implements the spec §5 extraction (1st/2nd/3rd appearance as-published, no
 value-dedup, real-time guard) and shapes ``VINTAGE_STORE_SCHEMA`` rows whose
 ``vintage_date`` comes from the existing release calendar (values from ALFRED,
-dates from the schedule). Spec: ``specs/alfred_ces_vintages.md``.
+dates from the schedule). Spec: the ALFRED CES vintages spec.
 """
 from __future__ import annotations
 

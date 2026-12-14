@@ -10,7 +10,7 @@
 | **Status** | Design approved section by section in brainstorming (2026-09-22); self-reviewed through four passes of five adversarially verified lenses the same day, the last a contradiction-only pass with a lifecycle walk; written spec reviewed and **approved by the owner 2026-09-22**; roadmap derived 2026-09-22 (`specs/bls-stats-merge-roadmap.md`) and its partition **approved by the owner 2026-09-22**; stage S0 complete 2026-09-22 (plan 21); stage status is kept in the roadmap |
 | **Scope** | Fold the `lowmason/bls-stats` repository into this workspace as `packages/bls-stats`, make it the single BLS capture, observation-store, seed and CES-coded layer, and make the `nfp-*` packages its consumers. One store, one download path, one industry recoder |
 | **Amends** | `specs/bls-stats-spec.md` (**BLS**, owner-reviewed 2026-09-21; cited as BLS Req n) and `specs/nfp-vintage-store.md` (**NFP**, awaiting review; cited as NFP Rn). Both keep their identity; this spec changes them only through the amendment lists in Reqs M5, M6 and M16 |
-| **Baseline** | bls-stats `main` at `4366a0a` (2026-09-22; `4ff11b1` when this spec was drafted, advanced by M2's clean-tree commit, which deletes `TODO.md` and touches nothing else — the suite and stage claims are unchanged: offline suite 149 passed, 2 skipped; no roadmap stage started). the data source repository `main` at `fb46029` (893 tests collected by `pytest --collect-only -q`: lookups 169, download 109, ingest 335, vintages 280; 868 selected with `-m "not network"`; one active plan, `specs/plans/19-alfred_ces_frontier_patch.md`, whose code is merged but never applied) |
+| **Baseline** | bls-stats `main` at `4366a0a` (2026-09-22; `4ff11b1` when this spec was drafted, advanced by M2's clean-tree commit, which deletes `TODO.md` and touches nothing else — the suite and stage claims are unchanged: offline suite 149 passed, 2 skipped; no roadmap stage started). the data source repository `main` at `fb46029` (893 tests collected by `pytest --collect-only -q`: lookups 169, download 109, ingest 335, vintages 280; 868 selected with `-m "not network"`; one active plan, plan 19 (the ALFRED CES frontier patch), whose code is merged but never applied) |
 
 ## Design provenance
 
@@ -32,7 +32,7 @@ Locators:
   `specs/bls-stats-spec.md`, at that path after stage S0 and in the bls-stats repository today.
   **BLS F#** is an owner follow-up decision F1–F10 in that spec's Rollout note → Owner decisions,
   not its C/F/G review locator. Its as-built predecessor (**AB**) is
-  `specs/completed/bls-stats-spec-asbuilt.md` after the move (renamed on the move so the path stays
+  the as-built BLS spec after the move (renamed on the move so the path stays
   free for the current spec's own retirement).
 - **NFP Rn**, **NFP Verification n**, **NFP Rollout note**, **NFP Indicators** —
   `specs/nfp-vintage-store.md`. **NFP Vn** is a merged critique point of that spec's Appendix A.2,
@@ -43,7 +43,7 @@ Locators:
 - **Owner decisions (2026-09-22)** — Appendix B. Each is tagged inline as `(owner, D#)`.
 - **Golden A1, A2, A3** — the port's tier A1, A2 and A3 golden fixtures, held today under the
   legacy store's `golden/` prefixes (M12). Not to be confused with the amendments, which are P1–P12.
-- **ALFRED design** — `specs/completed/alfred_ces_vintages.md`, the record of the consumer's
+- **ALFRED design** — the finished ALFRED CES vintages spec, the record of the consumer's
   ALFRED frontier work, whose extraction rule M8 carries unchanged.
 - A bare **V#** is one of this spec's own verification bullets; the producer's are always written
   **BLS V#**.
@@ -286,7 +286,7 @@ from them like any other rows (P6).
 | Archived preliminary-benchmark announcement pages (web-archive captures of BLS's preliminary-benchmark page, one per year) | `ces` | every capture from the earliest available; lands in S4 with P8 | one `announcement` event per capture (P8); the instant is the end of the page's dateline day in `America/New_York`, flagged `calendar_fallback`; writes `ledger/benchmark_announcement` rows only | — |
 
 *Amended 2026-09-27 at merge stage S2.4 (plan 31; owner, 2026-09-27):* V13's record
-(`specs/completed/bls-stats-merge-s2.4-findings.md`) sets the QCEW rows. The revisions CSV's grain
+(the S2.4 findings record) sets the QCEW rows. The revisions CSV's grain
 is BLS V3's, 52 total-covered `unit_key`s, and its cells are `exact` from 2017 Q1. The singlefiles
 are dated before 2012 by their news releases, read as the same-day full-data date. The Q1 by-size
 files ride the singlefile source's events that carry their Q1. A row an event takes from a file last
@@ -514,7 +514,7 @@ The Wayback captures are recorded, not a source (D4).
 |---|---|---|---|
 | ruff | `select` | `E,W,F,I,B,C4,UP` | the producer's open `C4` findings are fixed on entry |
 | ruff | `line-length` | 100 | |
-| ruff | `extend-exclude` | `["docs", "specs/completed/bls-stats-stage1-probes"]` | |
+| ruff | `extend-exclude` | `["docs", <the stage 1 probes folder>]` | |
 | black | `line-length` | 100 | |
 | interrogate | `fail-under` | 100 over `packages/` | applies to `packages/bls-stats` from the first docs deploy |
 | workspace lock | adds | `deltalake`, `boto3`, `fastexcel` | |
@@ -554,10 +554,10 @@ the lock with it (BLS Req 2), as did the dev group's `xlsxwriter` (plan 21 Devia
 - In stage S0: `specs/bls-stats-spec.md`, `specs/bls-stats-spec-roadmap.md`, the three raw spec
   reviews `specs/bls-stats-spec-review-*.md`, `specs/deferred_items.md`, and the
   `specs/completed/` and `specs/plans/completed/` trees of bls-stats move into this repository's
-  `specs/` tree. Every moved file or directory keeps or gains the `bls-stats-` prefix (for example
-  `specs/completed/audit_5-7-26.md` becomes `specs/completed/bls-stats-audit_5-7-26.md`,
-  `specs/completed/stage1-probes/` becomes `specs/completed/bls-stats-stage1-probes/`, and the
-  as-built spec becomes `specs/completed/bls-stats-spec-asbuilt.md`); numbered plans become
+  `specs/` tree. Every moved file or directory keeps or gains the `bls-stats-` prefix (for example,
+  in the completed folder, `audit_5-7-26.md` becomes `bls-stats-audit_5-7-26.md`,
+  the `stage1-probes` folder becomes `bls-stats-stage1-probes`, and the as-built spec becomes
+  `bls-stats-spec-asbuilt.md`); numbered plans become
   `specs/plans/completed/bls-stats-<n>-….md` so this repository's numbered plan sequence is
   untouched. The two `deferred_items.md` files merge under dated section headings; the raw reviews
   go to `specs/completed/`. Every path cited inside a moved file (the BLS spec's AB and C/F/G
@@ -568,7 +568,7 @@ the lock with it (BLS Req 2), as did the dev group's `xlsxwriter` (plan 21 Devia
   provenance line is re-pointed at the imported archive branch (M2); its stage definitions remain
   the reference for "Stage n" in this spec's Rollout note. NFP's header instruction to derive its
   own roadmap is replaced by a pointer to this spec.
-- `specs/plans/19-alfred_ces_frontier_patch.md` retires to `specs/plans/completed/` with the note:
+- plan 19 (the ALFRED CES frontier patch) retires to `specs/plans/completed/` with the note:
   code merged, never applied to the store, superseded by M8's ALFRED frontier source.
 - The stage-spec stamp convention of the superseded roadmap carries over to the new roadmap.
 
@@ -647,7 +647,7 @@ the lock with it (BLS Req 2), as did the dev group's `xlsxwriter` (plan 21 Devia
       grain record and the M8 archive search are recorded per quarter as exact-recoverable or not
       (NFP Verification 1), and the M8 inputs table is amended to what they found before the S3
       stage spec is written.
-      *Discharged 2026-09-27 (S2.4, plan 31): `specs/completed/bls-stats-merge-s2.4-findings.md` §8
+      *Discharged 2026-09-27 (S2.4, plan 31): the S2.4 findings record §8
       records every quarter from 2003 Q1 at three grains, and M8's inputs table is amended.*
 - [ ] **V14 — Ordinal and shutdown replay** (M6 R6; S5). October and November 2025 both carry
       `print_ordinal` 0 under the 2025-12-16 event and the headline pairing reproduces both
@@ -759,7 +759,7 @@ into `bls-stats`; code moves where noted), **retire** (superseded, nothing carri
 |---|---|---|
 | `tests/releases/test_calendar.py` | rename | `test_release_calendar.py` (basename collides with a consumer test module) |
 | `tests/core/test_http.py` | rename | `test_core_http.py` (same) |
-| `scripts/capture_fixtures.py` | move | beside the relocated tests, fixture path resolved from the package root |
+| the fixture-capture script | move | beside the relocated tests, fixture path resolved from the package root |
 | `LICENSE`, `uv.lock`, `mkdocs.yml`, `.gitignore` | delete | the root carries each (M2, M14) |
 
 ### nfp-lookups

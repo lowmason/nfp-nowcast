@@ -6,7 +6,7 @@
 
 > 2026-12-13 (owner approved this note): nfp-nowcast is to be the repository of record, so the runner moves to an nfp-nowcast checkout, not the one of the data source repository. This plan's absolute paths and names are now placeholders: `<checkout>` (the main checkout), `<runner-dir>` (the runner checkout), `<agent-label>` (the sweep launchd label), `<log-file>` (the sweep log), `<agent-plist>` (the full path of the agent's plist) and `<agent-plist-name>` (its file name). Before running any command, fill them in for the real checkout and runner. The `alt-nfp` CLI is now `nfp-vintages`.
 
-> 2026-12-13 (owner): the MkDocs site is removed: `docs/`, `mkdocs.yml`, the docs workflow and `scripts/gen_api_pages.py` are gone. Skip every step that edits `docs/` or runs `mkdocs build`. `interrogate` at 100% stays, as a local check (`uv run interrogate -c pyproject.toml packages`).
+> 2026-12-13 (owner): the MkDocs site is removed: `docs/`, `mkdocs.yml`, the docs workflow and the API-page generator script are gone. Skip every step that edits `docs/` or runs `mkdocs build`. `interrogate` at 100% stays, as a local check (`uv run interrogate -c pyproject.toml packages`).
 
 **Goal:** Split the live root from the development store (ADR 0001). Then run S2.2b's live
 procedure on the live root as S2.2c's promotion (ADR 0002):
@@ -32,7 +32,7 @@ Its outcome is a named input (below), which Task 4 reads, not a value this plan 
 
 **Architecture:** Four parts.
 1. **The branch** (Tasks 0–3, 5 and 6), in `<checkout>/.claude/worktrees/s2.2c-live`:
-   - the split's two scripts, `scripts/refresh_dev_store.sh` and `scripts/promote_runner.sh`,
+   - the split's two scripts, the dev-store refresh script and the runner promotion script,
      test-first;
    - the `real_store` tests that read `ledger/release_event`, which the Exit requires and M13
      and the root `pyproject.toml`'s marker text say this stage adds;
@@ -76,7 +76,7 @@ clones), `launchctl` and `plutil`. The runner is a detached worktree with its ow
   before the move); the 14-task rule and the Stage-spec stamp.
 - `specs/adr/0001-split-the-live-root-from-the-dev-store.md` and
   `specs/adr/0002-promote-the-runner-at-every-stage-exit.md` (the owner's; Owner decisions).
-- `specs/completed/bls-stats-merge-s2.2b.md`:
+- the S2.2b spec:
   - C4, whose exit codes the live commands share;
   - C5, the seed and `backfill`;
   - C6, `reparse`;
@@ -86,7 +86,7 @@ clones), `launchctl` and `plutil`. The runner is a detached worktree with its ow
   - C18, the rehearsal steps this plan's rehearsal mirrors (Planned departure 7);
   - Handoff, the live procedure;
   - Rollout note.
-- Plan 29 (`specs/plans/completed/29-bls-stats-merge-s2.2b.md`): the Handoff; Task 12's rehearsal
+- Plan 29: the Handoff; Task 12's rehearsal
   record (the numbers to compare against); Task 13's review fixes.
 - The S2.3 spec and plan 30, at their `completed/` paths once plan 30 retires: the Handoff (the
   permanent counters, declaring is once, the state rule, the way out, C11's CES half) and Task
@@ -135,10 +135,10 @@ The owner's answers at planning (2026-09-28), all the recommended options:
 **ADRs 0001 and 0002** (owner, 2026-09-28; Proposed at planning, Accepted with this plan, I6):
 - **0001, the split.**
   - The repository-root `.env` names `data/dev-store`, a copy-on-write clone of the live root.
-    `scripts/refresh_dev_store.sh` recreates it: it clones to a sibling, renames, prints the
+    the dev-store refresh script recreates it: it clones to a sibling, renames, prints the
     newest `first_observed_at`, and refuses inside the agent's slot.
   - The live root is named only by the runner's own `.env`, a copy rather than a link, and by
-    `scripts/promote_runner.sh`. That script sets `NFP_STORE_URI` explicitly, pauses the agent,
+    the runner promotion script. That script sets `NFP_STORE_URI` explicitly, pauses the agent,
     runs a stage's live steps, moves the runner and resumes.
   - A worktree that must write clones its own dev store.
   - "S2.2c's plan makes the split its first task and its runner move the first promotion."
@@ -192,8 +192,8 @@ record it; no step assumes a value.
   CES half goes to S2.2c (Handoff)`. Its 2026-09-28 record predicts it did. If so, the follow-up
   after Completion runs the check; if not, there is no follow-up.
 - **I4, plan 30 retired:**
-  - `specs/plans/completed/30-bls-stats-merge-s2.3.md` and
-    `specs/completed/bls-stats-merge-s2.3.md` exist on `main`;
+  - `specs/plans/30-bls-stats-merge-s2.3.md` and
+    `specs/bls-stats-merge-s2.3.md` exist on `main`;
   - the roadmap's S2.3 entry is ticked.
 - **I5, JOLTS's 2026-09-29 vintage:** captured by the runner, as plan 30's Task 11 Step 1 records.
   Plan 30 cannot complete without it (C10), and this plan's `parsed` check (Conventions) asserts
@@ -996,19 +996,19 @@ Expected: `M specs/plans/32-bls-stats-merge-s2.2c.md` only.
 ### Task 1: The split's two scripts
 
 **Files:**
-- Create: `scripts/refresh_dev_store.sh` and `scripts/promote_runner.sh`, both executable.
-- Create: `packages/bls-stats/src/bls_stats/tests/test_live_root_scripts.py`.
+- Create: the dev-store refresh script and the runner promotion script, both executable.
+- Create: the live-root scripts test file.
 
 **Interfaces:**
 - Consumes: `bls_stats.capture.layout`'s `FILE_VINTAGE` and `location`, and
   `bls_stats.capture.ledger.read_table`, inside `refresh_dev_store.sh`'s reader.
 - Produces:
-  - **`scripts/refresh_dev_store.sh [DEST]`.**
+  - **The dev-store refresh script, with `[DEST]`.**
     - On success it exits `0` after two lines: `newest capture: <instant>`, then `dev store:
       <DEST>, <size>, cloned from <live root>`.
     - On a refusal it exits `2` with one `STOP: …` line on stderr.
     - With no argument, `DEST` is the checkout's own `data/dev-store`.
-  - **`scripts/promote_runner.sh STEP`,** where `STEP` is one of:
+  - **The runner promotion script, with `STEP`,** where `STEP` is one of:
     - `status`;
     - `root`, which prints the live root and nothing else;
     - `pause`;
@@ -1028,10 +1028,10 @@ test's red is the scripts' absence.
 
 - [ ] **Step 1: Write the test module**
 
-Create `packages/bls-stats/src/bls_stats/tests/test_live_root_scripts.py`:
+Create the live-root scripts test file:
 
 ```python
-"""The live root's two scripts: `scripts/refresh_dev_store.sh` and `scripts/promote_runner.sh`
+"""The live root's two scripts: the dev-store refresh script and the runner promotion script
 (ADRs 0001 and 0002; merge stage S2.2c).
 
 Each test copies both scripts into a temporary repository and runs the copy under `/bin/bash`,
@@ -1276,13 +1276,13 @@ def test_promote_run_hands_bls_stats_the_live_root(world: dict[str, Path]) -> No
 
 ```bash
 cd <checkout>/.claude/worktrees/s2.2c-live
-uv run --offline python -m pytest packages/bls-stats/src/bls_stats/tests/test_live_root_scripts.py -q --no-cov -p no:cacheprovider 2>&1 | tail -1
+uv run --offline python -m pytest <live-root-scripts-test> -q --no-cov -p no:cacheprovider 2>&1 | tail -1
 ```
 
 Expected: `24 errors`, each a `FileNotFoundError` for `…/scripts/refresh_dev_store.sh` in the
 fixture.
 
-- [ ] **Step 3: Write `scripts/refresh_dev_store.sh`**
+- [ ] **Step 3: Write the dev-store refresh script**
 
 ```bash
 #!/bin/bash
@@ -1351,7 +1351,7 @@ EOF
 echo "dev store: $dest, $(du -sh "$dest" | cut -f1), cloned from $live"
 ```
 
-- [ ] **Step 4: Write `scripts/promote_runner.sh`**
+- [ ] **Step 4: Write the runner promotion script**
 
 ```bash
 #!/bin/bash
@@ -1467,9 +1467,9 @@ esac
 
 ```bash
 cd <checkout>/.claude/worktrees/s2.2c-live
-chmod +x scripts/refresh_dev_store.sh scripts/promote_runner.sh
-bash -n scripts/refresh_dev_store.sh && bash -n scripts/promote_runner.sh && echo "shell: ok"
-uv run --offline python -m pytest packages/bls-stats/src/bls_stats/tests/test_live_root_scripts.py -q --no-cov -p no:cacheprovider 2>&1 | tail -1
+chmod +x <refresh-dev-store-script> <promote-runner-script>
+bash -n <refresh-dev-store-script> && bash -n <promote-runner-script> && echo "shell: ok"
+uv run --offline python -m pytest <live-root-scripts-test> -q --no-cov -p no:cacheprovider 2>&1 | tail -1
 ```
 
 Expected: `shell: ok`, then `24 passed`.
@@ -1480,7 +1480,7 @@ Check the window, since the producer suite's `real_store` items read the live ro
 
 ```bash
 cd <checkout>/.claude/worktrees/s2.2c-live
-uv run --offline ruff check . && uv run --offline black --check -q packages/bls-stats/src/bls_stats/tests/test_live_root_scripts.py && echo "black: ok"
+uv run --offline ruff check . && uv run --offline black --check -q <live-root-scripts-test> && echo "black: ok"
 uv run --offline python -m pytest packages/bls-stats -q --no-cov -p no:cacheprovider 2>&1 | tail -1
 ```
 
@@ -1491,9 +1491,9 @@ Expected: `All checks passed!`, `black: ok`, and the "After Task 1" row: `<B0p+2
 
 ```bash
 cd <checkout>/.claude/worktrees/s2.2c-live
-git add scripts/refresh_dev_store.sh scripts/promote_runner.sh packages/bls-stats/src/bls_stats/tests/test_live_root_scripts.py
+git add <refresh-dev-store-script> <promote-runner-script> <live-root-scripts-test>
 git diff --cached --name-status
-git ls-files -s scripts/refresh_dev_store.sh scripts/promote_runner.sh | cut -c1-6
+git ls-files -s <refresh-dev-store-script> <promote-runner-script> | cut -c1-6
 git commit -m "Add the dev-store and promotion scripts, with their tests (plan 32, Task 1)"
 ```
 
@@ -1510,7 +1510,7 @@ Expected: `A` for the three files, and `100755` twice.
   constants `PLAN_25_T0` and `PLAN_25_SIZES` after `RUN`).
 - Modify: `packages/bls-stats/src/bls_stats/tests/native/test_native_bind.py` (the import at line
   30; the local `PLAN_25_T0` at lines 407–412 and the literal sizes at 420–425 removed).
-- Create: `packages/bls-stats/src/bls_stats/tests/native/test_native_live.py`.
+- Create: the native live test file.
 
 **Interfaces:**
 - Consumes (all on `main` today):
@@ -1695,14 +1695,14 @@ root's `file_vintage`: run it outside 10:45–11:30 ET).
 
 - [ ] **Step 4: Write the module**
 
-Create `packages/bls-stats/src/bls_stats/tests/native/test_native_live.py`:
+Create the native live test file:
 
 ```python
 """The live root after S2.2c's seed commit (merge stage S2.2c; S2.2b spec, C18 and Handoff).
 
 Marked `real_store`: each test reads the root `NFP_STORE_URI` names, and writes nothing. In a
 development checkout that is the dev store, a clone of the live root that
-`scripts/refresh_dev_store.sh` recreates (ADR 0001): refresh it first. Each test skips until the
+the dev-store refresh script recreates (ADR 0001): refresh it first. Each test skips until the
 root holds `ledger/release_event`, which S2.2c's seed commit creates (`seeded_live_root`; M13 as
 amended at merge stage S2.1). The two counter tests read every live row of `store/observation`,
 one program at a time on Polars' streaming engine, and the `as_of` test reads CES's seed, so
@@ -1905,7 +1905,7 @@ Check the window: before Task 4 the `.env` names the live root. Then:
 
 ```bash
 cd <checkout>/.claude/worktrees/s2.2c-live
-uv run --offline python -m pytest packages/bls-stats/src/bls_stats/tests/native/test_native_live.py -m "not network" -rs -q --no-cov -p no:cacheprovider 2>&1 | tail -3
+uv run --offline python -m pytest <native-live-test> -m "not network" -rs -q --no-cov -p no:cacheprovider 2>&1 | tail -3
 ```
 
 Expected: `SKIPPED [7] …native_doubles.py:<line>: <checkout>/data/store
@@ -2085,9 +2085,9 @@ SPLIT = [
         " calendar, gaps, store, findings, doctor\n",
         "uv run bls-stats --help                   # producer CLI: sweep, ingest, backfill, reparse,"
         " calendar, gaps, store, findings, doctor\n"
-        "scripts/refresh_dev_store.sh              # re-clone data/dev-store from the live root"
+        "<refresh-dev-store-script>              # re-clone data/dev-store from the live root"
         " (ADR 0001)\n"
-        "scripts/promote_runner.sh status          # the runner's promotion, one step per call"
+        "<promote-runner-script> status          # the runner's promotion, one step per call"
         " (ADR 0002)\n",
     ),
     (
@@ -2104,10 +2104,10 @@ SPLIT = [
         " interim local root now, an AWS S3 bucket after the S6 cut-over. |\n",
         "  | `NFP_STORE_URI` | producer | `data/store` under `NFP_BASE_DIR`; the repository `.env` sets"
         " `data/dev-store` | The producer store. Development reads and writes `data/dev-store`, a"
-        " clone of the live root that `scripts/refresh_dev_store.sh` recreates. The live root, the"
+        " clone of the live root that the dev-store refresh script recreates. The live root, the"
         " interim local `data/store` now and an AWS S3 bucket after the S6 cut-over, is named only in"
         " the runner's own `.env`; a write to it outside the agent's cycle runs with the agent paused"
-        " by `scripts/promote_runner.sh` (ADRs 0001 and 0002). |\n",
+        " by the runner promotion script (ADRs 0001 and 0002). |\n",
     ),
     (
         MERGE,
@@ -2117,9 +2117,9 @@ SPLIT = [
         f"{AMENDED} the\n"
         "default of `NFP_STORE_URI` is unchanged, and no development checkout relies on it. The\n"
         "repository-root `.env` sets `data/dev-store` under `NFP_BASE_DIR`, a copy-on-write clone of\n"
-        "the live root that `scripts/refresh_dev_store.sh` recreates. The live root, `data/store`\n"
+        "the live root that the dev-store refresh script recreates. The live root, `data/store`\n"
         "under the main checkout until S6.2, is named only in the runner worktree's own `.env`, a\n"
-        "copy rather than a link, which that script and `scripts/promote_runner.sh` read; a write to\n"
+        "copy rather than a link, which that script and the runner promotion script read; a write to\n"
         "it outside the agent's cycle runs with the agent paused\n"
         "(`specs/adr/0001-split-the-live-root-from-the-dev-store.md` and\n"
         "`specs/adr/0002-promote-the-runner-at-every-stage-exit.md`).\n"
@@ -2145,7 +2145,7 @@ SPLIT = [
         "  merge, so a development branch never runs against the real archive:\n"
         "  `git -C <runner-dir> checkout --detach <commit>`, then the `uv sync` above.\n",
         "- `<commit>` is the `main` commit the runner runs. Each stage's Exit moves it to the stage's\n"
-        "  merge with `scripts/promote_runner.sh`, one step per call (ADR 0002): `pause` boots the\n"
+        "  merge with the runner promotion script, one step per call (ADR 0002): `pause` boots the\n"
         "  agent out; `run` runs the stage's live steps, if it has any, from the main checkout at that\n"
         "  merge; `move <commit>` checks the runner out there and runs the `uv sync` above, offline;\n"
         "  `doctor` runs the runner's `bls-stats doctor`; `resume` bootstraps the agent. The next\n"
@@ -2159,7 +2159,7 @@ SPLIT = [
         "  there only with `NFP_STORE_URI` pointed at a scratch path in the same command.\n",
         "- The runner is the real root's only writer, one command at a time (BLS Req 7a), and its own\n"
         "  `.env` is the one file that names the live root. The development checkout's `.env` names\n"
-        "  `data/dev-store`, a copy-on-write clone of the live root that `scripts/refresh_dev_store.sh`\n"
+        "  `data/dev-store`, a copy-on-write clone of the live root that the dev-store refresh script\n"
         "  recreates, so every command there reads and writes the clone (ADR 0001). The script refuses\n"
         "  to clone inside the agent's slot, and prints the clone's newest capture, so a stale clone\n"
         "  shows.\n",
@@ -2191,7 +2191,7 @@ SPLIT = [
         "  single-writer rule. Run a capture command here only with `NFP_STORE_URI` at a scratch path in\n"
         "  the same command; a sweep there still downloads about 7.1 GB.\n",
         "  checkout: this checkout's `.env` names `data/dev-store`, a clone of the live root that\n"
-        "  `scripts/refresh_dev_store.sh` recreates, and only the runner's own `.env` names the live\n"
+        "  the dev-store refresh script recreates, and only the runner's own `.env` names the live\n"
         "  root (ADR 0001). A sweep here still downloads about 7.1 GB.\n",
     ),
 ]
@@ -2253,10 +2253,10 @@ FLIP = [
         "  to clone inside the agent's slot, and prints the clone's newest capture, so a stale clone\n"
         "  shows.\n"
         "- `reparse` and `findings ack|resolve` run against the live root by hand, with the agent\n"
-        "  paused: `scripts/promote_runner.sh pause`, then the runner's own\n"
+        "  paused: `<promote-runner-script> pause`, then the runner's own\n"
         "  `<runner-dir>/.venv/bin/bls-stats`, then\n"
-        "  `scripts/promote_runner.sh resume`. Stage S2.2c seeded the live root once, running\n"
-        "  `backfill` and `reparse` through `scripts/promote_runner.sh run` from `main` at the commit\n"
+        "  `<promote-runner-script> resume`. Stage S2.2c seeded the live root once, running\n"
+        "  `backfill` and `reparse` through `<promote-runner-script> run` from `main` at the commit\n"
         "  the runner then moved to.\n",
     ),
     (
@@ -2335,7 +2335,7 @@ FLIP = [
         "    ([Scheduling the daily cycle](cli.md#scheduling-the-daily-cycle)). Until then, run any\n"
         "    `bls-stats` write here only with `NFP_STORE_URI` at a scratch path in the same command.\n",
         "    This sequence is proven on fixtures and rehearsed on a scratch clone of the real root, and\n"
-        "    stage S2.2c ran it on the real root through `scripts/promote_runner.sh`\n"
+        "    stage S2.2c ran it on the real root through the runner promotion script\n"
         "    ([Scheduling the daily cycle](cli.md#scheduling-the-daily-cycle)). Only the runner writes\n"
         "    the real root; here `.env` names `data/dev-store`, a clone of it.\n",
     ),
@@ -2370,7 +2370,7 @@ FLIP = [
         "    is halted; `2` when it cannot start: not a capture root, a ledger table that does not read,\n"
         "    or a named program with no capture.\n",
         "    left behind. It writes the store: stage S2.2c ran it against the real root, through\n"
-        "    `scripts/promote_runner.sh`. Exit code: `0` when every named program is seeded; `1` when a\n"
+        "    the runner promotion script. Exit code: `0` when every named program is seeded; `1` when a\n"
         "    seed vintage failed or a program is halted; `2` when it cannot start: not a capture root, a\n"
         "    ledger table that does not read, or a named program with no capture.\n",
     ),
@@ -2930,7 +2930,7 @@ Sunday.
 - [ ] **Step 10: Re-read the live root with plan 30's guard**
 
 Run plan 30's real-root guard for the last time, from the main checkout. It is in the Conventions
-of `specs/plans/completed/30-bls-stats-merge-s2.3.md`. It reads `data/store` by its path, not
+of `specs/plans/30-bls-stats-merge-s2.3.md`. It reads `data/store` by its path, not
 through `.env`, so the split leaves it valid, and its `b50a254` and "all pending" asserts still
 hold here. Expected: `real root untouched by S2.3: <n> vintages, all pending, no event ids, no
 parse errors; runner at b50a254`. The live seed inverts every assert, so this plan never runs it
@@ -3380,7 +3380,7 @@ Expected: `newest capture: <instant>` and `dev store: <checkout>/data/dev-store,
 
 ```bash
 cd <checkout>
-uv run --offline python -m pytest packages/bls-stats/src/bls_stats/tests/native/test_native_live.py -m "not network" -q --no-cov -p no:cacheprovider 2>&1 | tail -1
+uv run --offline python -m pytest <native-live-test> -m "not network" -q --no-cov -p no:cacheprovider 2>&1 | tail -1
 ```
 
 Run it with a 600000 ms timeout. Expected: `7 passed`, which is Exit (e) (Planned departure 9).
@@ -3473,7 +3473,7 @@ record them, which closes owner default 10's deferred item early.
 ```bash
 M=<checkout>
 $M/scripts/refresh_dev_store.sh
-cd $M && uv run --offline python -m pytest packages/bls-stats/src/bls_stats/tests/native/test_native_live.py -m "not network" -q --no-cov -p no:cacheprovider 2>&1 | tail -1
+cd $M && uv run --offline python -m pytest <native-live-test> -m "not network" -q --no-cov -p no:cacheprovider 2>&1 | tail -1
 ```
 
 Run it with a 600000 ms timeout. Expected: the script's two lines, with a newest capture from the
@@ -3540,7 +3540,7 @@ Run these after Task 11, in this order, on `main`.
                rehearsal's clone (Task 6 Step 9). Size: quick-fix. Done when: the first Sunday
                cycle's log shows `store maintain exit 0` with a `<table>: compacted` line per
                table, and a `> Record` of it is appended to
-               `specs/plans/completed/32-bls-stats-merge-s2.2c.md`, Task 11.
+               `specs/plans/32-bls-stats-merge-s2.2c.md`, Task 11.
          ```
 
        - Add this item when I3 handed C11's CES half over:
@@ -3550,7 +3550,7 @@ Run these after Task 11, in this order, on `main`.
                Task 11 found no routine CES event and handed the check to S2.2c; the first is
                2026-10-02's, which the promoted runner's daily parse takes. Size: quick-fix.
                Done when: the follow-up in
-               `specs/plans/completed/32-bls-stats-merge-s2.2c.md` has run on a dev store
+               `specs/plans/32-bls-stats-merge-s2.2c.md` has run on a dev store
                refreshed after that cycle, and its `> Record` is appended there.
          ```
 
@@ -3579,7 +3579,7 @@ Run these after Task 11, in this order, on `main`.
      ```markdown
 
      *Amended <D> by merge stage S2.2c (plan 32):* stage S2.2c ran `backfill` and `reparse
-     --pending` on the real root through `scripts/promote_runner.sh` from `main` at `<X>`, then
+     --pending` on the real root through the runner promotion script from `main` at `<X>`, then
      promoted the runner there, so the interim rule above has ended. The single-writer rule
      stands: only the runner writes the real root (Req 7a; `docs/bls-stats/cli.md`), and a write
      outside its cycle runs with the agent paused. A development checkout's `.env` names
@@ -3592,7 +3592,7 @@ Run these after Task 11, in this order, on `main`.
    - Add these lines under its ROUTING line:
 
      ```markdown
-           > Stage S2.2c: COMPLETE (<D>) — implemented by plan 32 (specs/plans/completed/32-bls-stats-merge-s2.2c.md). Task 4 split the live root from the dev store (ADR 0001); the rehearsal is Task 6; the live seed and parse Tasks 8–9, and the first promotion (ADR 0002) Tasks 8–11, with the runner at `<X>`; the first scheduled cycle's record Task 11 (the Exit's last clause). C11's CES half is a follow-up there, gating the record only. Its Handoff section names what later stages consume: the seeded root and its permanent counters, the promotion at every Exit, the dev store, the way out, and the rollback clone's lifetime.
+           > Stage S2.2c: COMPLETE (<D>) — implemented by plan 32 (specs/plans/32-bls-stats-merge-s2.2c.md). Task 4 split the live root from the dev store (ADR 0001); the rehearsal is Task 6; the live seed and parse Tasks 8–9, and the first promotion (ADR 0002) Tasks 8–11, with the runner at `<X>`; the first scheduled cycle's record Task 11 (the Exit's last clause). C11's CES half is a follow-up there, gating the record only. Its Handoff section names what later stages consume: the seeded root and its permanent counters, the promotion at every Exit, the dev store, the way out, and the rollback clone's lifetime.
            > Next: resume the roadmap; the resume adds ADR 0002's promotion line and Exit rule to the conventions.
      ```
 
@@ -3629,7 +3629,7 @@ Run these after Task 11, in this order, on `main`.
 
 Run this only when I3 says plan 30 handed C11's CES half to S2.2c. It runs after Completion, on
 `main`, after 2026-10-02's 11:00 ET cycle and after 11:30 ET. Record it in the retired plan,
-`specs/plans/completed/32-bls-stats-merge-s2.2c.md`, under this heading. ADR 0002: it gates the
+`specs/plans/32-bls-stats-merge-s2.2c.md`, under this heading. ADR 0002: it gates the
 stage's record, not its merge or its Completion. It reads only the dev store, refreshed first.
 
 - [ ] **Step 1: Refresh the dev store**
@@ -3732,7 +3732,7 @@ on the live root" with `→ done <D>`. Then:
 
 ```bash
 cd <checkout>
-git add specs/plans/completed/32-bls-stats-merge-s2.2c.md specs/deferred_items.md
+git add specs/plans/32-bls-stats-merge-s2.2c.md specs/deferred_items.md
 git diff --cached --name-status
 git commit -m "Record C11's CES half after the promoted runner's first CES parse (plan 32, follow-up)"
 ```

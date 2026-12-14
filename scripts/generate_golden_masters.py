@@ -7,7 +7,7 @@ Usage::
 Builds the censored CES+QCEW panels (one per as-of date) using the **old**
 repo's code and local store, then writes parquets + ``a1_manifest.json`` into the staging dir given as
 argv[1]. Read-only with respect to the old repo. See
-``specs/plans/completed/3-golden_masters.md``.
+plan 3 (golden masters).
 """
 
 import hashlib
