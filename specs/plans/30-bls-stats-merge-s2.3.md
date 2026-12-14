@@ -8471,7 +8471,7 @@ not classify `routine` at 2026 M08.
   `data/s2.3/probe/v11.json`: `record`, `rule`, `reasons`, and C11's `jolts` and `ces` checks,
   which A5 reads; `footprint.JOLTS_STATE_RULE` set.
 
-- [ ] **Step 1: Check the window, the agent, the runner and the captures**
+- [x] **Step 1: Check the window, the agent, the runner and the captures**
 
 ```bash
 TZ=America/New_York date '+%F %T %Z'
@@ -8533,7 +8533,9 @@ captured`, go on: C11's CES half goes to S2.2c, and Step 6 says so.
 > `ces/ce.data.0.AllCESSeries: not yet captured` (CES's release is 2026-10-02), so C11's CES half
 > goes to S2.2c.
 
-- [ ] **Step 2: Clone the real root, and compare the counts**
+> Record (2026-12-14, 15:14 EST), the resumed attempt: `2026-12-14 15:14:55 EST` (outside 10:45–11:30 ET); `-	0	<agent-label>` (no cycle running); `b50a254`; `jolts/jt.data.1.AllItems: captured at 2026-09-29 15:00 UTC`; `ces/ce.data.0.AllCESSeries: captured at 2026-10-02 15:00 UTC`. Both captures are at or after their release instants, so the STOP above is cleared. The store held 4 JOLTS and 5 CES vintages after `T₀`.
+
+- [x] **Step 2: Clone the real root, and compare the counts**
 
 ```bash
 C=$PWD/data/s2.3/probe/store
@@ -8556,7 +8558,10 @@ symlink would not. Expected: two equal lines, the real root's then the clone's, 
 93, fetch_log 825, ingest_ledger 48, release_calendar 764`; the runner grows them.
 `STOP: … exists` means an earlier attempt left its clone: ask the owner before removing it.
 
-- [ ] **Step 3: Confirm the root the commands resolve**
+> Record (2026-12-14): the real root is the runner's store, `<runner root>`; it and its clone both read `file_vintage 128, fetch_log 7087, ingest_ledger 56, release_calendar 1029`. Step 3's line: `store_uri <repository>/data/s2.3/probe/store`.
+> Deviation (2026-12-14): `.env` does not set `NFP_STORE_URI`, so the plan's `data/store` reads `<runner root>`, and the clone's source is that path (no symlink). Task 11 runs in the worktree on `claude/cool-driscoll-d99e20`, not `main` (owner).
+
+- [x] **Step 3: Confirm the root the commands resolve**
 
 ```bash
 C=$PWD/data/s2.3/probe/store
@@ -8568,7 +8573,7 @@ It loads `.env` as the CLI's entry callback does, then reads the settings, with 
 root, and `load_dotenv` does not override a variable the command sets. A line naming `data/store`
 is a STOP: nothing may write until the commands resolve the clone.
 
-- [ ] **Step 4: Seed JOLTS and CES in the clone, each in its own process**
+- [x] **Step 4: Seed JOLTS and CES in the clone, each in its own process**
 
 ```bash
 C=$PWD/data/s2.3/probe/store
@@ -8598,7 +8603,9 @@ ces: parsed 8, skipped 0, failed 0, held 0, halted 0
 The seed is plan 25's run, so these counts do not move. At planning the peaks were 2.39 and
 2.44 GiB, in about 2 s each.
 
-- [ ] **Step 5: Re-parse their pending vintages, each in its own process**
+> Record (2026-12-14): `backfill-jolts	exit 0	peak 2.37 GiB	4.77 s`, `jolts: parsed 11, skipped 0, failed 0, held 0, halted 0`; `backfill-ces	exit 0	peak 2.37 GiB	4.86 s`, `ces: parsed 8, skipped 0, failed 0, held 0, halted 0`.
+
+- [x] **Step 5: Re-parse their pending vintages, each in its own process**
 
 ```bash
 C=$PWD/data/s2.3/probe/store
@@ -8623,7 +8630,10 @@ above 0 is a STOP: give the owner each such vintage with its `parse_error` from
 `ledger/file_vintage` and its findings (`NFP_STORE_URI="$C" uv run --offline bls-stats findings
 list --program <program>`).
 
-- [ ] **Step 6: Run the probe (C10) and the check (C11)**
+> Record (2026-12-14): `reparse-jolts	exit 0	peak 1.84 GiB	3.89 s`, `jolts: parsed 7, skipped 0, failed 0, held 0, halted 0`; `reparse-ces	exit 0	peak 1.96 GiB	7.77 s`, `ces: parsed 10, skipped 2, failed 0, held 0, halted 0`.
+> Deviation (2026-12-14): the runner had captured 4 JOLTS and 5 CES vintages after `T₀`, not one each, so `--pending` parsed them in order. The probe's "first `routine` event" is still the 2026-09-29 JOLTS and 2026-10-02 CES vintage. Every vintage parsed; none failed, held or halted.
+
+- [x] **Step 6: Run the probe (C10) and the check (C11)**
 
 ```bash
 C=$PWD/data/s2.3/probe/store
@@ -8787,7 +8797,17 @@ is a lower bound (C11), and the record keeps them. The real JOLTS file of 2026-0
 rows through 2025 M12 against national's 2026 M07, so the interim rule stands unless the
 2026-09-29 file closes that gap.
 
-- [ ] **Step 7: Set the state rule the probe found (C10)**
+> Record (2026-12-14): the probe's output, whole:
+> ```text
+> V11 record: at the 2026-09-29 release, whose declared `t_max` is 2026 M08, the national rows' newest period is 2026 M08 (SA) and 2026 M08 (NSA), and the state rows' 2025 M12 (SA) and 2025 M12 (NSA). The state periods it changed: SA none; NSA none.
+> rule: interim (SA: the state rows' newest period, 2025 M12, is not national's; NSA: the state rows' newest period, 2025 M12, is not national's)
+> jolts: routine event at 2026-09-29 14:00 UTC, declared 2026 M08 (2026-08-31); 0 cells observed outside the expected footprint
+> ces: routine event at 2026-10-02 12:30 UTC, declared 2026 M09 (2026-09-12); 0 cells observed outside the expected footprint
+> wrote data/s2.3/probe/v11.json
+> ```
+> JOLTS classified `routine` at 2026 M08, so no STOP; the interim rule stands.
+
+- [x] **Step 7: Set the state rule the probe found (C10)**
 
 `JOLTS_STATE_RULE` is `native/footprint.py`'s module default; no test pins it, and the suite
 passes under either rule (checked at planning). Make the one edit that matches Step 6's `rule:`
@@ -8847,13 +8867,18 @@ git add <the-vintage-model-doc-page>
 Expected: `808 passed, 7 deselected`, the same count under either rule, and the gate's
 other lines. Under the interim rule the second `git add` stages nothing.
 
-- [ ] **Step 8: Re-read the real root**
+> Record (2026-12-14): rule `interim`; `JOLTS_STATE_RULE` stays `"interim"`, with its docstring edited. Producer gate: `834 passed, 4 skipped, 7 deselected`, ruff clean.
+> Deviation (2026-12-14): the plan's `808`/`838` counts predate the removal of the model package and the re-baseline. The 4 skips are the `real_store` tests, which self-skip because `.env` sets no `NFP_STORE_URI`. `black` is not in the workspace, so `ruff format --check` ran instead and passed.
+
+- [x] **Step 8: Re-read the real root**
 
 Run the real-root guard (Conventions). Expected: its line, with `<n>` ≥ 93 and the runner at
 `b50a254`. The runner at `b50a254` writes no table S2.3's code writes, so the check holds across
 the cycles it ran meanwhile. Anything else is a STOP.
 
-- [ ] **Step 9: Apply A0, A2, A5 and A6, A5 with the probe's record**
+> Record (2026-12-14): `real root untouched by S2.3: 128 vintages, all pending, no event ids, no parse errors; runner at b50a254`.
+
+- [x] **Step 9: Apply A0, A2, A5 and A6, A5 with the probe's record**
 
 Produce the four amendments with this script, which reads Step 6's `v11.json`:
 
@@ -8969,7 +8994,7 @@ does not occur exactly once fails the script's assert before it writes: STOP and
 > S2.4's paragraph's last two lines, which occur exactly once; `2 files changed, 31 insertions(+)`
 > is unchanged.
 
-- [ ] **Step 10: Write the records**
+- [x] **Step 10: Write the records**
 
 Write the records into this plan, as `> Record (<D>): …` lines under the steps they belong to:
 - Step 1's five lines;
@@ -8981,7 +9006,7 @@ Write the records into this plan, as `> Record (<D>): …` lines under the steps
 
 The clone stays in place for the owner to remove.
 
-- [ ] **Step 11: Commit**
+- [x] **Step 11: Commit**
 
 ```bash
 git add specs/bls-stats-spec.md specs/bls-stats-spec-roadmap.md specs/plans/30-bls-stats-merge-s2.3.md

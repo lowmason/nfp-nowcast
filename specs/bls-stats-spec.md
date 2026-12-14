@@ -68,6 +68,12 @@ the S2.4 findings record): Req 17's open items answered and V3
 discharged (the revisions CSV's grain, attribution and dates); Req 25's single-column eras given
 their meaning.
 
+**Updated 2026-12-14 by merge stage S2.3** (plan 30): Stage 6 over observed and seed events:
+Req 10 (the declared `t_max_*`, the kinds and the three footprint columns), Req 13 (`footprint`,
+`prints_of` and the counters), Req 15 (the rules' conditions, and the way out of the Req 13
+blocks), Req 16 (the breaker's denominator), Req 28 (the duality property) and V11 (the state
+family's routine half). Answered: Stage 6's five open questions.
+
 bls-stats narrows from eight BLS programs to four: QCEW, CES national, JOLTS and BED. It gains the
 capability the repo exists for: **CES-coded panels of QCEW, JOLTS and BED**, with CES national as
 the anchor. The panels are keyed on CES's own 8-digit industry codes, carry size classes, and cover
@@ -1150,6 +1156,29 @@ release that wrote it (AB §6.2 semantics).
 
 **No cross-program cascade** (invariant 10; R §2.D4). A CES benchmark never rewrites JOLTS rows,
 and a QCEW correction never rewrites BED rows. Each program changes only on its own release.
+
+*Amended 2026-12-14 by merge stage S2.3 (plan 30), answering Stage 6's five open questions
+(owner):*
+- `footprint` stages, per (geography family, seasonality, period), a `revision` counted back from
+  `t_max`, and a `window` flag on an annual event's cells beyond the routine reach.
+  - The terminal revision is the last routine stage: CES 2, JOLTS 1, BED 0, and QCEW per
+    quarter (Q1 4, Q2 3, Q3 2, Q4 1). An annual event's window cells take it.
+  - JOLTS's older SA cells, which concurrent adjustment may move, are tolerated but not staged.
+- QCEW's fifth print is (`revision` 4, `benchmark` 0). QCEW has no annual event, and "final" is
+  the terminal revision (invariant 16). BED's Q1 event is a `benchmark`.
+- Counters apply the same way to seed and `out_of_cycle` rows.
+  - A row takes its cell's stage in the routine footprint at its event's `t_max_*`: the terminal
+    revision beyond the reach, and 0 beyond `t_max_*`.
+  - `benchmark` counts, per (period, seasonality), the program's `routine` benchmark events up to
+    the row's whose `expected_footprint` marks the cell `window`. A seed row is 0, and the count
+    starts at `T₀`. P1's program-wide count on archive rows is stage S2.3b's.
+- `prints_of(program, family, seasonality, period)` is `footprint`'s structural inverse, computed
+  by its own arithmetic. The duality property is an exhaustive sweep over 2015–2030.
+  `prints_as_of` is stage S2.3b's.
+- The JOLTS state family follows V11 (its routine half, recorded 2026-12-14). It declares no
+  annual event until a post-`T₀` M01 release is observed.
+- `registry.RevisionProfile` and `releases/profiles.py` are retired. The reaches are authored in
+  `bls_stats.native.footprint`.
 
 **Req 14 — Seed, provenance and as-of reads** (I §3, §10.1, §11.1, §11.2, N1; AB §6.4, §6.5, §10;
 T28, T51; T52 rejected).
@@ -2425,6 +2454,7 @@ workstation, discharge their earlier groups.
 - [ ] **V11 — JOLTS state footprint and classification** (Req 13). The first post-`T₀` annual state
       release is diffed against the prior state vintage. Its observed footprint, cadence and
       classification replace the `t_max` lower bound. Interim: warn.
+      *Routine half recorded 2026-12-14 by merge stage S2.3 (plan 30):* at the 2026-09-29 release, whose declared `t_max` is 2026 M08, the national rows' newest period is 2026 M08 (SA) and 2026 M08 (NSA), and the state rows' 2025 M12 (SA) and 2025 M12 (NSA). The state periods it changed: SA none; NSA none. The state family keeps the interim rule. The annual half waits for the first post-`T₀` M01 release.
 - [ ] **V13 — Mass-change threshold** (Reqs 15, 16). A year of observed routine footprints per
       (program, geography family) yields a threshold and its would-have-fired count on routine
       releases. The threshold, the QCEW revision-magnitude bounds, and the warn → block promotion

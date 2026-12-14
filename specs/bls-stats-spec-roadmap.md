@@ -110,6 +110,7 @@ Each question is resolved in the spec cycle of the stage named, and the answer a
   - `prints_of` is undefined.
   - Where invariant 16's "final" label lives.
   - The breaker's denominator (Req 16; blocks V13).
+  - *Answered 2026-12-14 by merge stage S2.3 (plan 30): all five, in `specs/bls-stats-spec.md` Req 13 (QCEW's fifth print, the seed's counters and where the count starts, `prints_of`, the final label) and Req 16 (the denominator).*
 - **Stage 7:**
   - Native vs CES-coded inputs: Req 21 says "never CES-coded cells", but Req 22 sums CES-coded state rows.
   - `99000000` vs the roster rule (Req 19).
