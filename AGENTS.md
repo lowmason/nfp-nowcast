@@ -73,6 +73,8 @@ uv sync                                   # install workspace + dev group
 uv run pytest -m "not network" --no-cov   # full local suite (MCMC smoke included)
 uv run pytest --no-cov                    # fast suite: addopts deselects network and slow
 uv run ruff check .                       # lint (line 100; E,W,F,I,B,C4,UP)
+python3 scripts/check.py docs             # docs checks: banned terms, CLAUDE.md hierarchy, paths
+uv run python scripts/check.py code       # code checks: wiring, tests, dead code
 uv run interrogate -c pyproject.toml packages  # docstring coverage (100% required)
 uv run python scripts/export_snapshot_fixture.py /tmp/snapshot_contract  # regenerate the [removed] contract fixture
 uv run bls-stats --help                   # producer CLI: sweep, ingest, backfill, reparse, calendar, gaps, store, findings, doctor
@@ -103,8 +105,10 @@ When the snapshot format, `make_synthetic_data`, or what `model_inputs` returns 
 The exporter computes the expected half with the installed `[removed]`, which is the workspace
 copy.
 
-**No push/PR CI.** The GitHub Actions CI was removed (PR #12), so ruff, the test suite and the
-docstring-coverage check are **local-only**: run them before pushing.
+**CI.** One workflow runs on each pull request. A change that touches only prose takes the quick
+docs path. Run the same checks before you push:
+- `python3 scripts/check.py docs` (git and a system Python only);
+- `uv run python scripts/check.py code`.
 
 **Gotcha:** the local suite does **not** run `interrogate`. A new public symbol shipped without a
 docstring passes the tests and fails the 100% coverage check. Run the `interrogate` command above
@@ -126,7 +130,7 @@ before adding public API.
   | Variable | Read by | Default | What |
   |---|---|---|---|
   | `NFP_STORE_URI` | producer | `data/store` under `NFP_BASE_DIR` | The producer store: the interim local root now, an AWS S3 bucket after the S6 cut-over. |
-  | `NFP_LEGACY_STORE_URI` | consumer: the legacy reader, `nfp-vintages status` and `snapshot`, and the legacy `real_store` tests | none; unset raises `StoreIsolationError` | The read-only **bridge**: the exported `store` prefix of the retired legacy object store. Its sibling `store-prev-20260618` is the history gate's legacy store. It lives until S5. |
+  | `NFP_LEGACY_STORE_URI` | consumer: the legacy reader, `nfp-vintages status` and `snapshot`, and the legacy `real_store` tests | none; unset raises `StoreIsolationError` | The read-only **bridge**: the exported `store` prefix of the retired legacy object store. Its sibling `store-prev` is the history gate's legacy store. It lives until S5. |
   | `NFP_SNAPSHOTS_URI`, `NFP_DATA_URI` | consumer | `data/snapshots` and `data` under `NFP_BASE_DIR` | Snapshots; indicators, competitors and intermediates. |
   | `NFP_CONSENSUS_PATH` | consumer | `competitors/consensus.parquet` under `NFP_DATA_URI` | The consensus-file override. |
   | `NFP_GOLDEN_URI`, `NFP_GOLDEN_A2_URI`, `NFP_GOLDEN_A3_URI` | consumer tests | none; the tests self-skip | Golden A1/A2/A3 fixtures: the export's `golden/a1`, `golden/a2` and `golden/a3`. |
@@ -170,8 +174,8 @@ before adding public API.
   `addopts` deselects `network` and `slow`.
 - **`data/` is gitignored and never committed.** Data never enters git. Tests that need a store self-skip when it is unavailable; the legacy bridge's fail
   instead when `NFP_LEGACY_STORE_URI` is set but unreadable (the root `legacy_bridge` fixture).
-- **Git.** The owner works on `main` without pull requests and pushes nothing without asking.
-  Staged moves happen on a local branch, are reviewed, and merge locally.
+- **Git.** Each phase of work goes up as one pull request, after the owner says yes. Nothing is
+  pushed without asking. Staged moves happen on a local branch and are reviewed first.
 - **Specs workflow.**
   - Implemented specs move from `specs/` to `specs/completed/`, and implemented plans from
     `specs/plans/` to `specs/plans/completed/`.

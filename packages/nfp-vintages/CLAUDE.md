@@ -125,7 +125,7 @@ data/
 
 Tests live in `src/nfp_vintages/tests/` within this package:
 - `test_vintages.py` — vintage view & evaluation tests
-- `test_parity_golden.py` — A3 posterior-parity spot check, moved from [removed] in the repo split (opt-in `NFP_A3_PARITY=1` + `NFP_LEGACY_STORE_URI` at the export's `store-prev-20260618`; frozen pre-rebuild; `slow` + `real_store`; manifest in `src/nfp_vintages/tests/golden/`)
+- `test_parity_golden.py` — A3 posterior-parity spot check, moved from [removed] in the repo split (opt-in `NFP_A3_PARITY=1` + `NFP_LEGACY_STORE_URI` at the export's `store-prev`; frozen pre-rebuild; `slow` + `real_store`; manifest in `src/nfp_vintages/tests/golden/`)
 - `test_total_backtest_smoke.py` — government-wedge fit convergence on the real store (`slow` + `real_store`; imports `[removed].wedge`)
 - (download transport tests moved to `packages/nfp-download/src/nfp_download/tests/bls/test_bulk_network.py`)
 - `test_cli_commands.py` — the S0 command set
