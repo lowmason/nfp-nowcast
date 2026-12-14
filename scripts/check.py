@@ -1517,10 +1517,10 @@ def code(fresh_clone: bool, only: str | None, skip: str | None = None) -> int:
             status = "fail"
         if status == "fail":
             failed.append(name)
-    if failed:
-        report("code", "fail", f"failed: {' '.join(failed)}")
-        return 1
     note = f" (skipped: {' '.join(skipped)})" if skipped else ""
+    if failed:
+        report("code", "fail", f"failed: {' '.join(failed)}{note}")
+        return 1
     report("code", "pass", f"no step failed{note}")
     return 0
 

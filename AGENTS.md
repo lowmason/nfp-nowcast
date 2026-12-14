@@ -110,6 +110,9 @@ docs path. Run the same checks before you push:
 - `python3 scripts/check.py docs` (git and a system Python only);
 - `uv run python scripts/check.py code`.
 
+Until phase 3 ends, run `uv run python scripts/check.py code --except D1,D2,D3,D6,D7`, as the
+workflow does. Those five dead-code checks still fail.
+
 **Gotcha:** the local suite does **not** run `interrogate`. A new public symbol shipped without a
 docstring passes the tests and fails the 100% coverage check. Run the `interrogate` command above
 before adding public API.
