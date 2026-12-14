@@ -605,3 +605,65 @@ branch `s2.2-native-store`). None is a defect in those fixes.
       export that is gone. Size: design. Done when: the roadmap's S5 and S6.2 entries and the
       V5a, V5b and V8 verifications are re-scoped without the export (derive-roadmap resume),
       and the docs that describe it are updated.
+
+## 33-monorepo-wiring-and-cleanup — 2026-12-14
+- [ ] Roadmap S5 transport choice. The consumer and the producer keep two copies of the FRED,
+      ALFRED and HTTP clients. S5 chooses one copy, re-points the consumer packages at it and
+      deletes `nfp-download`. Size: plan. Done when: `packages/nfp-download` is gone and no
+      `nfp_*` package imports a second transport. See also the feed-parser item below.
+- [ ] The feed-parser pair. `nfp_download.release_dates.feed` and `bls_stats.releases.feeds` both
+      define `parse_feed`. They are one more transport duplicate and the check script accepts them
+      as a named exception. S5 picks one parser and deletes the other. It extends the S5 item above.
+      Size: quick-fix. Done when: one `parse_feed` remains and the D1 named exception is removed.
+- [ ] The 66 skipped tests. They skip for want of a store or fixtures. Some code is reached only
+      by them. Decide for each test: give it a fixture, move it to the new store, or delete it with
+      the code it alone reaches. Size: design. Done when: the default suite skips no test for a
+      missing store, or each remaining skip has a written reason.
+- [ ] Port the model dependents into `nfp-nowcast`. Move the eight files that import `[removed]`
+      one stage at a time. Then delete `packages/[removed]`. Size: design. Done when: no file
+      outside `packages/nfp-nowcast` imports `[removed]`, `jax` or `numpyro`, and `[removed]` is
+      gone from the workspace.
+- [ ] Move the tests out of `src/`. Each package keeps its tests under `src/<package>/tests/`
+      today. A shipped wheel therefore carries them. Size: plan. Done when: every package keeps its
+      tests outside `src/` and the check script and the CI paths follow.
+- [ ] Choose a type checker or none. mypy was removed in this work because nothing ran it. Pick a
+      checker and make it a hard check in `scripts/check.py`, or record that the repository has
+      no type checker. Size: design. Done when: the choice is recorded in an ADR and the check
+      script and `CLAUDE.md` agree with it.
+- [ ] Trim the vulture allowlist. The root `[tool.vulture]` table keeps 19 public names. They are
+      9 in `nfp-download`, 4 store-vocabulary constants in `bls-stats` and 6 in `nfp-ingest`.
+      Remove each name when S5 re-points or dissolves its package. Size: quick-fix. Done when: the
+      `ignore_names` list holds no name from those three groups.
+- [ ] Narrow the vulture allowlist. `ignore_names` is global. A future unused name equal to an
+      allowlisted name stays hidden. Consider a per-path allowlist or a vulture whitelist file.
+      Size: quick-fix. Done when: an unused name that matches an allowlisted name in another
+      package is reported.
+- [ ] Line length has no enforcement. The root and four package `CLAUDE.md` files say ruff lints at
+      line length 100. The ruff `ignore` list holds E501, so no tool checks line length. Choose
+      `ruff format` or enforce E501. Size: plan. Done when: the docs and the tools agree, and the
+      CI run enforces the choice.
+- [ ] Remove `date_list`. It is an unused parameter of the nested `_qcew_series_with_meta` in
+      `nfp_ingest.model_data`. Removing it changes a signature, so do it in a task that allows
+      behavior changes. Size: quick-fix. Done when: the parameter and its `ignore_names` entry are
+      gone and the suite passes.
+- [ ] Review the snapshot golden tolerance. The snapshot golden hashes float arrays rounded to 10
+      significant digits. That is a relative tolerance of about 1e-10. It lets the Linux CI runner
+      match the Mac. The owner may prefer to gate those two golden keys on the machine
+      fingerprint, as the posterior golden is gated. Size: design. Done when: the owner chooses
+      and the check script follows the choice.
+- [ ] Protect `BANNED_TERMS`. It is a repository variable. Repository variables reach
+      `pull_request` runs from forks. A fork pull request that edits `scripts/check.py` could print
+      the list. Set "Require approval for all outside collaborators", or move the list to a
+      secret. Size: quick-fix. Done when: a fork pull request cannot read the list.
+- [ ] Check ledger table shape. Add a ledger check to `scripts/check.py` that every table row has
+      exactly 9 cells. Several rows held an unescaped pipe in a pattern during this work. Size:
+      quick-fix. Done when: a row with 8 or 10 cells fails the check.
+- [ ] Confirm two edited ADRs. The bodies of Accepted ADRs 0001 and 0002 were edited in place under
+      decision 7 of this work. An Accepted record should change only by supersession. The owner
+      confirms the edits or supersedes the two records. Size: quick-fix. Done when: the owner
+      has ruled and the records match the ruling.
+- [ ] Rule on names that no banned term covers. The old consumer command name `alt-nfp` still
+      appears in 7 tracked files, in `specs/` only. Decide whether to ban it or rename it. Also
+      the `legacy-export-loss` item above names a home-directory path in lowercase, and the
+      path check matches only an uppercase letter after `~/`. Decide whether to reword it.
+      Size: quick-fix. Done when: the owner has ruled and `git grep` agrees.
