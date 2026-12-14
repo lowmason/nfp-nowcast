@@ -105,7 +105,7 @@ does not reopen claims R refuted. Locators:
 - **I §n / I Pn / I Nn** — the ideal-spec record. Principles P1–P9;
   invariants N1–N6 and the 11a/11a′ split are in its §14.2.
 - **AB §n** — the as-built BLS spec. The as-built system; the code
-  is unchanged since 2026-07-05.
+  is unchanged since the as-built snapshot.
 - **U** — owner decisions in the 2026-09-13 synthesis session and the owner review session that
   followed it:
   - four programs, with a closed geography and industry vocabulary "though this varies by
@@ -245,7 +245,7 @@ remaining programs. This closes the "EP store wiring" deferred item. Discharged 
 
 *Answered 2026-09-23 at merge stage S1.2 (plan 23; owner, 2026-09-23):*
 - The rewritten quota table lives in the `bls_stats.engines.api_v2` module docstring. It keeps
-  AB §16's 2026-07-04 counts for `jolts`, `ces` and `bed`; `bed` alone (690 queries on a release
+  AB §16's counts for `jolts`, `ces` and `bed`; `bed` alone (690 queries on a release
   day) is now the decisive row. `qcew` is not counted: its source is the yearly CSV ZIP, and the
   API's `en` series are out of scope.
 - The SAE-only fixture `sm.data.sample.txt` and its test gave way to a BED flat-file sample,

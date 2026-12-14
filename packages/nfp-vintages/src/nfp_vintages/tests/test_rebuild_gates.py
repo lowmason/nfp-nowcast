@@ -320,8 +320,8 @@ class TestGateHistoryConsistency:
 
         The third print lands (for ~3 ref-months/year) in the February
         benchmark release, so the legacy splice deviates from the literal
-        cesvinall cell there.  The rebuilt (2,0) reproduces cesvinall (verified
-        2026-06-16), so a (2,0)-vs-legacy drift is a documented expected
+        cesvinall cell there.  The rebuilt (2,0) reproduces cesvinall (verified), so a
+        (2,0)-vs-legacy drift is a documented expected
         divergence — SOFT, with the HARD rail in gate_ces_fidelity.
         """
         rebuilt, existing = self._good_pair()
@@ -1664,8 +1664,7 @@ def _load_rebuilt(source: str, *, seasonally_adjusted: bool = False) -> pl.DataF
     The SA partition (``seasonally_adjusted=True``) is the parallel rail that
     plans/11 T1 adds; ``gate_ces_fidelity`` checks it.  The cache key is
     ``(source, bool)`` so both partitions coexist.  It reads the legacy store bridge
-    (``NFP_LEGACY_STORE_URI``): the export of the store the rebuild promoted on
-    2026-06-18.
+    (``NFP_LEGACY_STORE_URI``): the export of the store the rebuild promoted.
     """
     key = (source, seasonally_adjusted)
     if key not in _REBUILT_CACHE:
