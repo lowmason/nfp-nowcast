@@ -474,6 +474,24 @@ code fail --only and --except cannot be used together
 code pass no step failed (skipped: D1 D2 D3 D6 D7)
 ```
 
+### CI path choice
+
+**Check inputs take the code path.** The shell body of the `changes` job ran outside the
+repository. A YAML parser copied the `run:` block of the `diff` step from `ci.yml` into a
+temporary script, so the run tested the committed text. The script ran with `bash` in a new
+temporary git repository. Each case changed one file on top of one base commit. The environment
+set `EVENT_NAME=push`, the base as `PUSH_BEFORE_SHA`, the new commit as `HEAD_SHA` and a temporary
+`GITHUB_OUTPUT`.
+
+| Changed file | Result |
+|---|---|
+| `specs/monorepo-baseline/goldens.json` | `code=true (check input changed: specs/monorepo-baseline/goldens.json)` |
+| `specs/x.md` | `code=false (only prose paths changed)` |
+| `CLAUDE.md` | `code=true (check input changed: CLAUDE.md)` |
+
+The same script taken from the workflow before this change printed `code=false (only prose paths
+changed)` for the change to `goldens.json`.
+
 ## Banned-terms variable
 
 The W5 check reads its patterns from the repository variable `BANNED_TERMS` on CI, and from the
