@@ -1,0 +1,85 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 79670a7..9933608 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -75,6 +75,8 @@ python3 scripts/check.py docs             # docs checks: banned terms, CLAUDE.md
+ uv run python scripts/check.py code       # code checks: wiring, tests, dead code
+ uv run interrogate -c pyproject.toml packages  # docstring coverage (100% required)
+ uv run bls-stats --help                   # producer CLI: sweep, ingest, backfill, reparse, calendar, gaps, store, findings, doctor
++scripts/refresh_dev_store.sh              # re-clone data/dev-store from the live root (ADR 0001)
++scripts/promote_runner.sh status          # the runner's promotion, one step per call (ADR 0002)
+ uv run nfp-vintages --help                     # consumer CLI: snapshot, status, indicators
+ uv run nfp-vintages snapshot --as-of 2026-01-12  # hash-pinned ModelData, read from the bridge
+ uv run nfp-vintages status                     # legacy-store coverage report (reads the bridge)
+@@ -109,11 +111,12 @@ before adding public API.
+   - Persistent artifacts resolve through the env URIs below, each with a local fallback.
+   - Scratch goes to temporary directories.
+   - There is one gitignored `.env` at the repository root. The root `conftest.py` loads it
+-    once, and so does each CLI's entry callback (`<NFP_BASE_DIR>/.env`).
++    once, and so does each CLI's entry callback (`<NFP_BASE_DIR>/.env`). The runner worktree
++    keeps its own `.env`, the one file that names the live root (ADR 0001).
+ 
+   | Variable | Read by | Default | What |
+   |---|---|---|---|
+-  | `NFP_STORE_URI` | producer | `data/store` under `NFP_BASE_DIR` | The producer store: the interim local root now, an AWS S3 bucket after the S6 cut-over. |
++  | `NFP_STORE_URI` | producer | `data/store` under `NFP_BASE_DIR`; the repository `.env` sets `data/dev-store` | The producer store. Development reads and writes `data/dev-store`, a clone of the live root that `scripts/refresh_dev_store.sh` recreates. The live root, a local directory outside this checkout until the S6 cut-over to an AWS S3 bucket, is named only in the runner worktree's own `.env`. A write to it outside the agent's cycle runs with the agent paused, through `scripts/promote_runner.sh` (ADRs 0001 and 0002). |
+   | `NFP_LEGACY_STORE_URI` | consumer: the legacy reader, `nfp-vintages status` and `snapshot`, and the legacy `real_store` tests | none; unset raises `StoreIsolationError` | The read-only **bridge**: the exported `store` prefix of the retired legacy object store. Its sibling `store-prev` is the history gate's legacy store. It lives until S5. |
+   | `NFP_SNAPSHOTS_URI`, `NFP_DATA_URI` | consumer | `data/snapshots` and `data` under `NFP_BASE_DIR` | Snapshots; indicators, competitors and intermediates. |
+   | `NFP_CONSENSUS_PATH` | consumer | `competitors/consensus.parquet` under `NFP_DATA_URI` | The consensus-file override. |
+diff --git a/packages/bls-stats/CLAUDE.md b/packages/bls-stats/CLAUDE.md
+index 9490e8d..acd590b 100644
+--- a/packages/bls-stats/CLAUDE.md
++++ b/packages/bls-stats/CLAUDE.md
+@@ -24,7 +24,7 @@ uv run bls-stats calendar show --program ces # the resolved release calendar (re
+ # sweep, ingest, calendar build|refresh, findings ack|resolve and store maintain write the store on
+ # an ongoing basis: only the runner runs them against the real root.
+ # backfill and reparse seed and catch up the real root once, at stage S2.2c, before the runner
+-# moves. Here, run any of them only with NFP_STORE_URI at a scratch path.
++# moves. Here they read and write data/dev-store, the clone .env names (ADR 0001).
+ uv run pytest packages/bls-stats             # offline suite (addopts deselects network and slow)
+ uv run python packages/bls-stats/src/bls_stats/tests/capture_fixtures.py [feeds|calendar|labstat|bd-series]   # refresh live fixtures (network)
+ ```
+@@ -89,9 +89,10 @@ uv run python packages/bls-stats/src/bls_stats/tests/capture_fixtures.py [feeds|
+   the vintages of its earliest `new_bytes` `fetch_log` run (`native.bind.seed_of`; merge stage
+   S2.2b C5). The real root has not been seeded yet — it holds only `pending` vintages until
+   stage S2.2c. Only the scheduled runner writes it, never a development
+-  checkout: this checkout's `.env` names the same root, and a second writer would break Req 7a's
+-  single-writer rule. Run a capture command here only with `NFP_STORE_URI` at a scratch path in
+-  the same command; a sweep there still downloads about 7.1 GB.
++  checkout, because a second writer would break Req 7a's single-writer rule. This checkout's
++  `.env` names `data/dev-store`, a clone of the live root that `scripts/refresh_dev_store.sh`
++  recreates, and only the runner's own `.env` names the live root (ADR 0001). A sweep here
++  still downloads about 7.1 GB.
+ - `capture/__init__.py` imports nothing, so `storage` can import `capture.layout` without a
+   cycle.
+ 
+diff --git a/specs/bls-stats-merge.md b/specs/bls-stats-merge.md
+index 57f8077..e919e4f 100644
+--- a/specs/bls-stats-merge.md
++++ b/specs/bls-stats-merge.md
+@@ -212,7 +212,7 @@ provenance. String columns are typed "string" as Req 18 writes them.
+ | P7 | BLS Req 18, Req 21, Req 23 | **Construction rename** `(owner, D6)`. The `ces/observation` column `provenance` ∈ {`published`, `derived`} is renamed `construction` ∈ {`relabel`, `derived`}, so that `provenance` has one meaning across the store (Req 11's {`observed`, `seed`, `reconstructed`}). Req 21's two "`provenance = published`" annotations read "`construction = relabel`"; Req 23's read rule "including both `published` and `derived` rows" reads "both `relabel` and `derived`". |
+ | P8 | BLS Req 7d, Req 8 (in-scope artifacts; binding rule), Req 9, Req 10, Req 13, Req 15, Req 16, Rollout note (cut-over #13 and step 4), BLS V19 | **Preliminary benchmark announcement.** The news release BLS issues each August or September with the preliminary benchmark revision by supersector joins the in-scope artifact list (that part lands with the capture plane in S1; captured announcement vintages stay `skipped` until the parser lands in S4). For this artifact the news release is the data artifact, so invariant 23 is not engaged. It binds to its own release event of a new primary kind `announcement`: `t_max_*`, the footprints and `secondary_kinds` are null; its `knowledge_time` resolves by Req 10's observed rule (calendar `scheduled_at` within tolerance, else `first_observed_at`, flagged `late_artifact` only when a schedule existed); it is exempt from Req 13's `classify` and `footprint`, from Req 15's errata matching (no `unexplained_mutation`) and from Req 16. Req 9's sentence "A vintage with no due release has primary kind `out_of_cycle` and goes through the errata match" and its parse-diff-commit-derive sentence, and Req 8's binding rule, gain "except an `announcement` artifact, which is parsed into `ledger/benchmark_announcement` only". Archived announcement pages are also a seed source (M8, landing with this row in S4): each binds to an `announcement` event with `knowledge_time_source = archive`, identified by (`program`, `announcement`, `knowledge_time`), carrying nothing and running no footprint (P1). Its 7d line is `ledger/benchmark_announcement/  # specs/bls-stats-merge.md P8`, unpartitioned; it joins the ledger tables the cut-over copies row for row and BLS V19 compares by row count. Columns: `release_event_id` (string), `benchmark_year` (Int16: the QCEW data year consumed), `industry_type` (Req 18's vocabulary, as the announcement labels the row), `industry_code` (8-digit CES code as a string), `seasonally_adjusted` (Boolean), `value` (Float64, thousands: the published preliminary revision to March of `benchmark_year`, signed). **Key:** (`release_event_id`, `industry_type`, `industry_code`, `seasonally_adjusted`); write-time validation follows Req 18. It writes no `store/` or `ces/` row. Consumer: NFP R5's preliminary pin. |
+ | P9 | BLS Out of scope, Req 14 (Legacy store), BLS V12, BLS F3 | **Out of scope narrowed.** "ALFRED and Philadelphia Fed cross-checks (T55)" reads "Philadelphia Fed cross-checks (T55); ALFRED as a cross-check". The bullet "Backfilling pre-`T₀` vintages from external vintage sources (ALFRED, BLS's published vintage files)" is removed: those sources are seed-path inputs under M8. The bullet "Retiring the `bls-stats-aggregation` repository and migrating downstream consumers such as the consumer packages" keeps its first half; its second half is this spec. Req 14's Legacy-store bullets read "Pre-`T₀` history is the seed plus the archive rows `bls-stats seed` writes (`specs/bls-stats-merge.md` M8)"; BLS V12's and BLS F3's closing sentences on external vintage sources are struck. |
+-| P10 | BLS Req 7a; Req 27 (dotenv item; `AWS_ENDPOINT_URL`); AB §14.2 (configuration, retained by Req 27) | **Configuration.** Req 7a gains: "The store root is `NFP_STORE_URI`, a local path or `s3://bucket/prefix`, default `data/store` under `NFP_BASE_DIR`." This closes the Roadmap's Stage 3 in-code-not-in-spec item for `BLS_STORE_URI`, which is renamed. Req 27's dotenv item reads "the repository-root `.env`, loaded once by each CLI entry callback; the settings loader reads `os.environ` only"; `.project.env` retires; AB §14.2's `./data/store` default resolves under `NFP_BASE_DIR`; `FRED_API_KEY` joins the configuration table. Req 7a's "`AWS_ENDPOINT_URL` stays for test doubles only" is struck: the variable is retired (P11 passes the double's endpoint programmatically and `real_store` runs target the real root). `BLS_API_KEY` and `BLS_LOG_LEVEL` are unchanged. |
++| P10 | BLS Req 7a; Req 27 (dotenv item; `AWS_ENDPOINT_URL`); AB §14.2 (configuration, retained by Req 27) | **Configuration.** Req 7a gains: "The store root is `NFP_STORE_URI`, a local path or `s3://bucket/prefix`, default `data/store` under `NFP_BASE_DIR`." This closes the Roadmap's Stage 3 in-code-not-in-spec item for `BLS_STORE_URI`, which is renamed. Req 27's dotenv item reads "the repository-root `.env`, loaded once by each CLI entry callback; the settings loader reads `os.environ` only"; `.project.env` retires; AB §14.2's `./data/store` default resolves under `NFP_BASE_DIR`; `FRED_API_KEY` joins the configuration table. Req 7a's "`AWS_ENDPOINT_URL` stays for test doubles only" is struck: the variable is retired (P11 passes the double's endpoint programmatically and `real_store` runs target the real root). `BLS_API_KEY` and `BLS_LOG_LEVEL` are unchanged. *Amended 2026-09-28 by ADR 0001 (owner), applied at merge stage S2.2c (plan 32):* the default stays `data/store` under `NFP_BASE_DIR`; the repository-root `.env` sets `data/dev-store`, a clone of the live root, and only the runner worktree's own `.env` names the live root (M10 as amended). |
+ | P11 | BLS Req 26, Req 28 | **CLI and tests.** Req 26's Added table gains `seed --program P [--source S] [--dry-run] --report PATH` (M8), owning the `archive` events of Req 14 as amended by P1 and Req 17 as amended by P2. Nothing else in Req 26 changes. Req 28's marker definitions and test location follow M13; its S3-test-double tests for `doctor` and `store cutover` run unmarked against the in-process double M14 names, bound to a loopback address and passed to the client programmatically, and the M13 choke exempts that loopback endpoint and blanks only environment-sourced values. |
+ | P12 | BLS Req 27, Req 15 (Degradability), BLS V1, Req 8 (transport) | **Transport.** Every `www.bls.gov` request (HTML pages and the files that host serves: `cesvinall.zip`, the QCEW revisions CSV, the P8 announcement, `bls.ics`, schedule, archive and errata pages) uses the Chrome-impersonating session unconditionally, because the host's blocking is intermittent and a passing plain fetch proves nothing; every other host (`download.bls.gov`, `data.bls.gov`, `api.bls.gov`, the FRED API) keeps `httpx` with the descriptive User-Agent carrying `BLS_CONTACT_EMAIL`, which the flat-file host requires. BLS V1 still records the status each host returns, but its 403 branch no longer reopens T47 or I §7.2. The producer's HTTP core also hosts the FRED and ALFRED clients (M1), which are Req 8 artifact transports for the seed path. |
+ 
+@@ -420,6 +420,16 @@ The Wayback captures are recorded, not a source (D4).
+   as its real content: persistent artifacts resolve through the env URIs above, each with a local
+   fallback; scratch goes to temporary directories.
+ 
++*Amended 2026-09-28 by ADR 0001 (owner), applied at merge stage S2.2c (plan 32):* the
++default of `NFP_STORE_URI` is unchanged, and no development checkout relies on it. The
++repository-root `.env` sets `data/dev-store` under `NFP_BASE_DIR`, a copy-on-write clone of
++the live root that `scripts/refresh_dev_store.sh` recreates. The live root, a local
++directory outside the repository until S6.2, is named only in the runner worktree's own
++`.env`, a copy rather than a link, which that script and `scripts/promote_runner.sh` read. A
++write to it outside the agent's cycle runs with the agent paused
++(`specs/adr/0001-split-the-live-root-from-the-dev-store.md` and
++`specs/adr/0002-promote-the-runner-at-every-stage-exit.md`).
++
+ **M11 — Operations.**
+ 
+ - The producer's cycle is BLS Req 26's: daily `calendar refresh`, `ingest`, `sweep`,

@@ -1,0 +1,89 @@
+diff --git a/packages/bls-stats/CLAUDE.md b/packages/bls-stats/CLAUDE.md
+index acd590b..68b59d8 100644
+--- a/packages/bls-stats/CLAUDE.md
++++ b/packages/bls-stats/CLAUDE.md
+@@ -21,14 +21,26 @@ uv run bls-stats --help                      # sweep, ingest, backfill, reparse,
+ uv run bls-stats findings list               # warn and block findings (read-only)
+ uv run bls-stats doctor                      # pre-flight: env, deltalake, store, bucket checks (skipped locally), BLS
+ uv run bls-stats calendar show --program ces # the resolved release calendar (read-only)
+-# sweep, ingest, calendar build|refresh, findings ack|resolve and store maintain write the store on
+-# an ongoing basis: only the runner runs them against the real root.
+-# backfill and reparse seed and catch up the real root once, at stage S2.2c, before the runner
+-# moves. Here they read and write data/dev-store, the clone .env names (ADR 0001).
++# sweep, ingest, calendar build|refresh, backfill, reparse, findings ack|resolve and store
++# maintain write the store: only the runner runs them against the live root, which stage S2.2c
++# seeded (The daily agent, below). Here they read and write data/dev-store, the clone .env names.
+ uv run pytest packages/bls-stats             # offline suite (addopts deselects network and slow)
+ uv run python packages/bls-stats/src/bls_stats/tests/capture_fixtures.py [feeds|calendar|labstat|bd-series]   # refresh live fixtures (network)
+ ```
+ 
++## The daily agent
++
++launchd runs the runner worktree, `<runner-dir>`, a detached checkout of this repository, at
++11:00 America/New_York. Its plist's `ProgramArguments` are `/bin/sh`, `-c` and this line, with
++`<runner-dir>` filled in. It runs `store maintain` on Sundays, after `sweep`:
++
++```sh
++B=<runner-dir>/.venv/bin/bls-stats; worst=0; for c in "calendar refresh" ingest sweep; do $B $c; rc=$?; echo "$c exit $rc"; if [ $rc -gt $worst ]; then worst=$rc; fi; done; if [ "$(date +%u)" = 7 ]; then $B store maintain; rc=$?; echo "store maintain exit $rc"; if [ $rc -gt $worst ]; then worst=$rc; fi; fi; exit $worst
++```
++
++A write to the live root outside the cycle runs between `scripts/promote_runner.sh pause` and
++`scripts/promote_runner.sh resume`, from the runner's own `.venv/bin/bls-stats` (ADR 0002).
++
+ ## Configuration (P10)
+ 
+ - `load_settings()` (`core/config.py`) reads `os.environ` only.
+@@ -87,8 +99,8 @@ uv run python packages/bls-stats/src/bls_stats/tests/capture_fixtures.py [feeds|
+     retired with the as-built store (C15).
+ - Each program's `T₀` is fixed once `backfill` seeds it: the latest `first_observed_at` among
+   the vintages of its earliest `new_bytes` `fetch_log` run (`native.bind.seed_of`; merge stage
+-  S2.2b C5). The real root has not been seeded yet — it holds only `pending` vintages until
+-  stage S2.2c. Only the scheduled runner writes it, never a development
++  S2.2b C5). Stage S2.2c seeded the live root at plan 25's `T₀`s. Only the scheduled runner
++  writes it (The daily agent, above), never a development
+   checkout, because a second writer would break Req 7a's single-writer rule. This checkout's
+   `.env` names `data/dev-store`, a clone of the live root that `scripts/refresh_dev_store.sh`
+   recreates, and only the runner's own `.env` names the live root (ADR 0001). A sweep here
+diff --git a/packages/bls-stats/src/bls_stats/cli.py b/packages/bls-stats/src/bls_stats/cli.py
+index a397bde..58bb329 100644
+--- a/packages/bls-stats/src/bls_stats/cli.py
++++ b/packages/bls-stats/src/bls_stats/cli.py
+@@ -138,10 +138,10 @@ def backfill(
+     exists with every seed vintage `parsed` or `skipped` prints `already seeded` and is left
+     alone. A `failed` seed vintage is not retried: it is reported, with a `reparse --failed`
+     hint, whether or not this run also finishes a `pending` member an interrupted earlier run
+-    left behind. It writes the store: against the real root only stage S2.2c runs it. Exit
+-    code: `0` when every named program is seeded; `1` when a seed vintage failed or a program
+-    is halted; `2` when it cannot start: not a capture root, a ledger table that does not read,
+-    or a named program with no capture.
++    left behind. It writes the store: stage S2.2c ran it against the real root, through
++    the runner promotion script. Exit code: `0` when every named program is seeded; `1` when a
++    seed vintage failed or a program is halted; `2` when it cannot start: not a capture root, a
++    ledger table that does not read, or a named program with no capture.
+     """
+     from bls_stats.native.bind import BindError, seed_of
+     from bls_stats.native.driver import failed_seed_vintages, seed, seeded
+@@ -196,9 +196,9 @@ def reparse(
+     is left as it is; a vintage held behind an earlier vintage of its artifact stays `pending`.
+     An id that names no vintage, a `_calendar` vintage (`calendar build|refresh` parse those) or
+     a `seed_input` vintage exits 2 before any write. It writes the store: against the real root
+-    only stage S2.2c runs it. Exit code: `0` when every selected vintage ends `parsed` or
+-    `skipped`, or none is selected; `1` when some fail or are held or halted; `2` when all fail,
+-    the program is halted or has no `seed` event, or it cannot start.
++    it runs from the runner, with the agent paused. Exit code: `0` when every selected vintage
++    ends `parsed` or `skipped`, or none is selected; `1` when some fail or are held or halted;
++    `2` when all fail, the program is halted or has no `seed` event, or it cannot start.
+     """
+     from bls_stats.native.bind import BindError
+     from bls_stats.native.driver import parse
+@@ -491,8 +491,8 @@ def store_maintain() -> None:
+     replaces stays on disk. delta-rs's log cleanup stays on for `store/` and `ledger/`, which
+     read only current versions; Req 23's reachable prior build is stage S4's `ces/` tables,
+     created with the cleanup off. It writes the store: against the real root only the runner
+-    runs it, outside the daily cycle. Exits `1` when a table fails, after one stderr line
+-    naming it and the error; `0` otherwise.
++    runs it, on Sundays after the daily cycle's `sweep`. Exits `1` when a table fails, after
++    one stderr line naming it and the error; `0` otherwise.
+     """
+     from deltalake import DeltaTable
+ 
