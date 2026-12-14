@@ -99,6 +99,15 @@ Notes:
 - Tasks 11 to 13 (names, paths and dates) and Task 12 (`CLAUDE.md` files) change files outside
   the golden inputs. They need no golden delta.
 
+## D5 result
+
+D5 asks that no module have 0% coverage. It ran once, at commit `e2c9d79`, with
+`uv run pytest -q -m "not network" --cov=packages --cov-report=term-missing`. The run had 1,660
+passed, 71 skipped, 29 deselected and 0 failed tests. Total coverage was 91%. No module was at
+0%. The lowest module was `nfp_download/bls/qcew.py`, at 13%.
+The same command at commit `5b4a559` gave the same counts, the same total and the same lowest
+module.
+
 ## Re-baselining
 
 The `code` level compares the tree with this baseline. Four steps fail on an intended change:
