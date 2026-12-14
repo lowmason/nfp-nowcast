@@ -82,3 +82,85 @@ Notes:
 
 ## Fault demonstrations
 
+
+Each check of the `docs` level ran once in a scratch clone with one planted fault. The clone
+carried the new `scripts/check.py`. Each run used `BANNED_TERMS=zzplantedterm`, a made-up token.
+The tree already fails W5, W9 and W13, so each block shows only the lines the fault added.
+Every run exited 1.
+
+Command for each run:
+
+```bash
+BANNED_TERMS=zzplantedterm python3 scripts/check.py docs
+```
+
+**W5, banned term.** The fault: a line with the made-up token, added to `README.md`.
+
+```text
+W5 fail README.md:96 banned-term-1
+W5 fail 164 hits
+```
+
+**W5, the critique allowlist.** The fault: five lines with the made-up token, added to
+`specs/nfp-nowcast-critique.md`. Four hit lines are allowed there.
+
+```text
+W5 fail specs/nfp-nowcast-critique.md:564,565,566,567,568 5 hit lines, at most 4 allowed
+W5 fail 164 hits
+```
+
+**W5, early work date.** The fault: a line in `README.md` with a work-event word and a date
+before the cut-off.
+
+```text
+W5 fail README.md:96 early-work-date
+W5 fail 164 hits
+```
+
+**W5, home path.** The fault: a line in `README.md` with an absolute home-directory path.
+
+```text
+W5 fail README.md:96 home-path
+W5 fail 164 hits
+```
+
+**W9.** The fault: one line added to `AGENTS.md` only.
+
+```text
+W9 fail AGENTS.md differs from CLAUDE.md
+W9 fail 2 problems
+```
+
+**W13.** The fault: a Markdown link to `specs/no-such-file-example.md`, added to
+`ARCHITECTURE.md`.
+
+```text
+W13 fail ARCHITECTURE.md:109 specs/no-such-file-example.md
+W13 fail 129 missing paths
+```
+
+**Secret scan.** The fault: a new tracked file, `specs/planted-key.md`. Its line 1 holds a fake
+AWS access key id (redacted here). Line 2 holds a private-key header. Line 3 assigns a made-up
+value to a `*_API_KEY` name. The output names the rule and never the value.
+
+```text
+secrets fail specs/planted-key.md:1 aws-access-key-id
+secrets fail specs/planted-key.md:2 private-key-header
+secrets fail specs/planted-key.md:3 secret-assignment
+secrets fail 3 hits
+docs fail failed: W5 W9 W13 secrets
+```
+
+**W5 without terms in CI.** The run: `BANNED_TERMS` unset, no `.banned-terms` file, `CI=true`.
+In this tree the run exits 1 for W9 and W13 too. So the rule was also shown in a small new
+repository that passes every other check. There, the run without `CI` exits 0, and the run with
+`CI=true` exits 1.
+
+```text
+W5 skipped no banned terms
+W5 skipped 0 hits; banned terms not checked
+W9 pass 0 problems
+W13 pass 0 missing paths
+secrets pass 0 hits
+docs fail failed: W5 (W5 skipped: no banned terms)
+```

@@ -8,6 +8,8 @@ Levels (subcommands):
   summary).
 - ``outcomes capture <out.tsv> [--full]`` / ``outcomes compare <baseline.tsv> [--full]
   [--moves <ledger.md>]``: the outcome of every test id.
+- ``docs``: W5 (banned terms, home paths, early work dates), W9 (the ``CLAUDE.md`` hierarchy),
+  W13 (dangling repository paths) and a secret scan. Needs git and a system Python only.
 
 Each step prints ``<id> pass|fail|skipped <detail>``. The script exits 0 when nothing failed and
 1 otherwise. Module-level imports are stdlib only; third-party and workspace imports happen
@@ -16,6 +18,7 @@ inside the functions that need them.
 Usage:
     uv run python scripts/check.py golden capture /tmp/g.json
     uv run python scripts/check.py outcomes compare specs/monorepo-baseline/default.tsv
+    python3 scripts/check.py docs
 """
 
 from __future__ import annotations
@@ -84,7 +87,8 @@ HELP_TERMINAL = {
 HELP_BASE_DIR = "/nonexistent/nfp-base"
 SCRUBBED_PREFIXES = ("NFP_", "BLS_", "FRED_", "AWS_")
 SCRUBBED_NAMES = ("FORCE_COLOR", "CLICOLOR_FORCE", "PYTHONPATH")
-HOME_PREFIX = re.compile(r"/Users/|/home/")
+#: A home-directory prefix. Built from parts so this file cannot match its own scan.
+HOME_PREFIX = re.compile("/" + "Users/|/" + "home/|~/" + "[A-Z]")
 
 POSTERIOR_KEY = "posterior"
 FINGERPRINT_KEY = "posterior/fingerprint"
@@ -449,6 +453,308 @@ def outcomes_compare(baseline_path: Path, full: bool, moves: Path | None) -> int
     return 1 if failed else 0
 
 
+# --------------------------------------------------------------------------- docs level
+
+#: Where the banned terms live when ``BANNED_TERMS`` is unset (gitignored, never committed).
+BANNED_TERMS_FILE = ROOT / ".banned-terms"
+#: The one file whose banned-term hits are allowed, and how many hit lines it may hold.
+CRITIQUE = "specs/nfp-nowcast-critique.md"
+CRITIQUE_MAX_LINES = 4
+#: Tracked files no text scan reads.
+UNSCANNED = ("uv.lock",)
+#: Files the early-date heuristic skips: they hold the cut-off date and the rule itself.
+DATE_EXEMPT = ("scripts/check.py", ".github/workflows/ci.yml")
+CUTOFF = "2026-09-12"
+DATE = re.compile(r"(?<![0-9])([0-9]{4}-[0-9]{2}-[0-9]{2})(?![0-9])")
+WORK_EVENT = re.compile(
+    r"\b(verified|measured|merged|approved|as-built|committed|landed|shipped|ran|run on)\b",
+    re.IGNORECASE,
+)
+
+#: W9: a line this long or longer in the root file and a member file is a copy.
+SHARED_LINE_MIN = 61
+FENCE = re.compile(r"^(```|~~~)")
+
+#: W13: the record files that name paths this work deletes or moves (Open item 10).
+W13_EXEMPT_FILES = (
+    "specs/monorepo-deletion-ledger.md",
+    "specs/monorepo-baseline.md",
+    "specs/monorepo-wiring-and-cleanup.md",
+    "specs/plans/33-monorepo-wiring-and-cleanup.md",
+    "specs/deferred_items.md",
+)
+W13_EXEMPT_DIRS = ("specs/monorepo-baseline/",)
+W13_SUFFIXES = (".md", ".py", ".toml", ".yml")
+#: Top-level names that count even before the first file under them is tracked.
+W13_EXTRA_TOP = (".github",)
+BACKTICKED = re.compile(r"`+([^`]+?)`+")
+LINK_TARGET = re.compile(r"\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+PLACEHOLDER_CHARS = set("*?<>{}$[]…")
+#: A ``:line``, ``::test`` or ``:symbol`` suffix after a path.
+PATH_SUFFIX = re.compile(r":.*$")
+
+#: Secret-scan rules. Each pattern is built from parts so this file cannot match it.
+SECRET_RULES = (
+    ("aws-access-key-id", re.compile(r"\b(" + "AK" + "IA|" + "AS" + r"IA)[0-9A-Z]{16}\b")),
+    ("private-key-header", re.compile("-----BEGIN " + r"([A-Z]+ )?" + "PRIVATE " + "KEY-----")),
+    (
+        "secret-assignment",
+        re.compile(
+            r"\b[A-Za-z][A-Za-z0-9_]*(_API_KEY|_SECRET[A-Za-z0-9_]*)"
+            + "="
+            + r"[\"']?[A-Za-z0-9/+_.-]"
+        ),
+    ),
+)
+
+
+def git(*args: str, ok: tuple[int, ...] = (0,)) -> str:
+    """Run ``git`` at the repository root; raise ``CheckError`` on an exit code not in ``ok``."""
+    proc = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False)
+    if proc.returncode not in ok:
+        raise CheckError(f"git {' '.join(args[:2])} exited {proc.returncode}: {proc.stderr}")
+    return proc.stdout
+
+
+def tracked_files() -> list[str]:
+    """Every path in the git index, repository-relative."""
+    return [path for path in git("ls-files", "-z").split("\0") if path]
+
+
+def tracked_text() -> dict[str, list[str]]:
+    """The lines of each tracked text file, skipping binaries (a NUL byte) and ``UNSCANNED``."""
+    texts: dict[str, list[str]] = {}
+    for path in tracked_files():
+        full = ROOT / path
+        if path in UNSCANNED or not full.is_file():
+            continue
+        data = full.read_bytes()
+        if b"\0" in data[:8000]:
+            continue
+        texts[path] = data.decode("utf-8", errors="replace").splitlines()
+    return texts
+
+
+def banned_terms() -> list[str] | None:
+    """The banned-term regexes from ``BANNED_TERMS`` or ``.banned-terms``; ``None`` if neither."""
+    raw = os.environ.get("BANNED_TERMS")
+    if raw is None and BANNED_TERMS_FILE.is_file():
+        raw = BANNED_TERMS_FILE.read_text()
+    if raw is None:
+        return None
+    terms = [line.strip() for line in raw.splitlines()]
+    return [term for term in terms if term and not term.startswith("#")] or None
+
+
+def grep_hits(pattern: str) -> list[tuple[str, int]]:
+    """``(path, line)`` of each tracked-text line ``git grep -nIiE`` matches, outside uv.lock."""
+    excludes = [f":!{path}" for path in UNSCANNED]
+    out = git("grep", "-nIiE", "-z", "-e", pattern, "--", ".", *excludes, ok=(0, 1))
+    hits = []
+    for record in out.splitlines():
+        path, line, _ = record.split("\0", 2)
+        hits.append((path, int(line)))
+    return hits
+
+
+def check_w5(texts: dict[str, list[str]]) -> tuple[int, bool]:
+    """W5: banned terms, home-directory paths and early work dates. Returns (fails, skipped).
+
+    Banned-term hits print as ``file:line banned-term-<n>`` and never echo the term.
+    """
+    fails = 0
+    terms = banned_terms()
+    if terms is None:
+        report("W5", "skipped", "no banned terms")
+    else:
+        critique_lines: set[int] = set()
+        for number, term in enumerate(terms, 1):
+            for path, line in grep_hits(term):
+                if path == CRITIQUE:
+                    critique_lines.add(line)
+                    continue
+                fails += 1
+                report("W5", "fail", f"{path}:{line} banned-term-{number}")
+        if len(critique_lines) > CRITIQUE_MAX_LINES:
+            fails += 1
+            listed = ",".join(str(line) for line in sorted(critique_lines))
+            report("W5", "fail", f"{CRITIQUE}:{listed} {len(critique_lines)} hit lines, "
+                   f"at most {CRITIQUE_MAX_LINES} allowed")
+    for path, lines in sorted(texts.items()):
+        for number, text in enumerate(lines, 1):
+            if HOME_PREFIX.search(text):
+                fails += 1
+                report("W5", "fail", f"{path}:{number} home-path")
+            if path in DATE_EXEMPT or not WORK_EVENT.search(text):
+                continue
+            if any(date < CUTOFF for date in DATE.findall(text)):
+                fails += 1
+                report("W5", "fail", f"{path}:{number} early-work-date")
+    status = "fail" if fails else "skipped" if terms is None else "pass"
+    report("W5", status, f"{fails} hits" + ("; banned terms not checked" if terms is None else ""))
+    return fails, terms is None
+
+
+def members() -> list[str]:
+    """Workspace members: the directories directly under ``packages/`` that hold tracked files."""
+    names = {path.split("/")[1] for path in tracked_files()
+             if path.startswith("packages/") and path.count("/") >= 2}
+    return sorted(names)
+
+
+def long_lines(path: Path) -> set[str]:
+    """The stripped lines of a file at least ``SHARED_LINE_MIN`` long, fence markers excluded."""
+    lines = (line.strip() for line in path.read_text().splitlines())
+    return {line for line in lines if len(line) >= SHARED_LINE_MIN and not FENCE.match(line)}
+
+
+def check_w9() -> int:
+    """W9: root and member ``CLAUDE.md`` exist, ``AGENTS.md`` mirrors the root, no copied lines."""
+    fails = 0
+    root, agents = ROOT / "CLAUDE.md", ROOT / "AGENTS.md"
+    for path in (root, agents):
+        if not path.is_file():
+            fails += 1
+            report("W9", "fail", f"{path.name} missing")
+    if root.is_file() and agents.is_file() and root.read_bytes() != agents.read_bytes():
+        fails += 1
+        report("W9", "fail", "AGENTS.md differs from CLAUDE.md")
+    root_lines = long_lines(root) if root.is_file() else set()
+    for member in members():
+        path = ROOT / "packages" / member / "CLAUDE.md"
+        relative = f"packages/{member}/CLAUDE.md"
+        if not path.is_file():
+            fails += 1
+            report("W9", "fail", f"{relative} missing")
+            continue
+        text = path.read_text().splitlines()
+        shared = long_lines(path) & root_lines
+        for number, line in enumerate(text, 1):
+            if line.strip() in shared:
+                fails += 1
+                report("W9", "fail", f"{relative}:{number} line also in CLAUDE.md")
+    report("W9", "fail" if fails else "pass", f"{fails} problems")
+    return fails
+
+
+def w13_exempt(path: str) -> bool:
+    """Whether W13 skips a file: one of the record files of Open item 10."""
+    return path in W13_EXEMPT_FILES or path.startswith(W13_EXEMPT_DIRS)
+
+
+def clean_token(token: str) -> str:
+    """Strip quotes, trailing punctuation, a ``#anchor`` and a ``:line``, ``::test`` or ``:name``."""
+    token = token.strip("\"'").rstrip(".,;)")
+    token = token.split("#", 1)[0]
+    return PATH_SUFFIX.sub("", token)
+
+
+def path_tokens(path: str, lines: list[str]) -> list[tuple[int, str, list[str]]]:
+    """``(line, token, candidates)`` for each backticked word or link target in a file.
+
+    A backticked span contributes its first word. A link target is tried both from the file's
+    folder and from the root. Fenced code blocks are skipped.
+    """
+    found = []
+    fenced = False
+    folder = os.path.dirname(path)
+    for number, text in enumerate(lines, 1):
+        if FENCE.match(text.strip()):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        for span in BACKTICKED.findall(text):
+            words = span.split()
+            if words:
+                token = clean_token(words[0])
+                found.append((number, token, [token]))
+        for target in LINK_TARGET.findall(text):
+            if ":" in target.split("/", 1)[0]:
+                continue
+            token = clean_token(target)
+            if token:
+                local = os.path.normpath(os.path.join(folder, token))
+                found.append((number, token, [token, local]))
+    return found
+
+
+def is_repo_path(token: str, top: set[str]) -> bool:
+    """Whether a token names a repository path: it starts with a top-level tracked name."""
+    if not token or "://" in token or token.startswith(("/", "~")):
+        return False
+    if PLACEHOLDER_CHARS & set(token):
+        return False
+    head = token.split("/", 1)[0]
+    return head in top and (token == head or "/" in token)
+
+
+def path_exists(candidate: str, files: set[str], dirs: set[str]) -> bool:
+    """Whether a path is a tracked file, or a folder some tracked file lies under."""
+    candidate = candidate.rstrip("/")
+    return candidate in files or candidate in dirs
+
+
+def check_w13(texts: dict[str, list[str]]) -> int:
+    """W13: every repository-relative path in a tracked ``.md/.py/.toml/.yml`` file exists."""
+    files = set(tracked_files())
+    dirs = {"/".join(path.split("/")[:depth])
+            for path in files for depth in range(1, path.count("/") + 1)}
+    top = {path.split("/", 1)[0] for path in files} | set(W13_EXTRA_TOP)
+    fails = 0
+    for path, lines in sorted(texts.items()):
+        if not path.endswith(W13_SUFFIXES) or w13_exempt(path):
+            continue
+        for number, token, candidates in path_tokens(path, lines):
+            named = [c for c in candidates if is_repo_path(c, top)]
+            if named and not any(path_exists(c, files, dirs) for c in named):
+                fails += 1
+                report("W13", "fail", f"{path}:{number} {token}")
+    report("W13", "fail" if fails else "pass", f"{fails} missing paths")
+    return fails
+
+
+def check_secrets(texts: dict[str, list[str]]) -> int:
+    """The secret scan: AWS key ids, private-key headers, non-empty key or secret assignments.
+
+    Prints ``file:line rule`` only; the matched value is never echoed.
+    """
+    fails = 0
+    for path, lines in sorted(texts.items()):
+        for number, text in enumerate(lines, 1):
+            for rule, pattern in SECRET_RULES:
+                if pattern.search(text):
+                    fails += 1
+                    report("secrets", "fail", f"{path}:{number} {rule}")
+    report("secrets", "fail" if fails else "pass", f"{fails} hits")
+    return fails
+
+
+def docs() -> int:
+    """Run W5, W9, W13 and the secret scan. A skipped W5 fails when ``CI`` is ``true``."""
+    texts = tracked_text()
+    w5_fails, w5_skipped = check_w5(texts)
+    failed = [
+        name
+        for name, fails in (
+            ("W5", w5_fails),
+            ("W9", check_w9()),
+            ("W13", check_w13(texts)),
+            ("secrets", check_secrets(texts)),
+        )
+        if fails
+    ]
+    in_ci = os.environ.get("CI", "").lower() == "true"
+    if w5_skipped and in_ci and "W5" not in failed:
+        failed.append("W5")
+    skipped = " (W5 skipped: no banned terms)" if w5_skipped else ""
+    if failed:
+        report("docs", "fail", f"failed: {' '.join(failed)}{skipped}")
+        return 1
+    report("docs", "pass", ("all passed" if not skipped else "no check failed") + skipped)
+    return 0
+
+
 # --------------------------------------------------------------------------- plumbing
 
 
@@ -479,6 +785,8 @@ def parser() -> argparse.ArgumentParser:
     compare.add_argument("baseline", type=Path)
     compare.add_argument("--full", action="store_true", help='run with -m "not network"')
     compare.add_argument("--moves", type=Path, help="the ledger whose moved/removed rows apply")
+
+    levels.add_parser("docs", help="W5, W9, W13 and the secret scan (git and stdlib only)")
     return top
 
 
@@ -490,11 +798,13 @@ def main(argv: list[str] | None = None) -> int:
         ("golden", "compare"): lambda: golden_compare(args.baseline),
         ("outcomes", "capture"): lambda: outcomes_capture(args.out, args.full),
         ("outcomes", "compare"): lambda: outcomes_compare(args.baseline, args.full, args.moves),
+        ("docs", None): docs,
     }
+    action = getattr(args, "action", None)
     try:
-        return handlers[(args.level, args.action)]()
+        return handlers[(args.level, action)]()
     except CheckError as exc:
-        report(f"{args.level} {args.action}", "fail", str(exc))
+        report(" ".join(part for part in (args.level, action) if part), "fail", str(exc))
         return 1
 
 
