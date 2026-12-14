@@ -1462,6 +1462,8 @@ git commit -m "Add the real_store tests that read the seeded root's release even
 
 Expected: `M` for the three modules and this plan, `A` for `test_native_live.py`.
 
+> Record (D3, 19:10 ET): Task 2 is committed as `66788cd`. Against the unseeded root the new module gives `7 skipped` (`NFP_STORE_URI is unset`), and the producer suite gives `911 passed, 8 skipped, 10 deselected`: the "After Task 2" row, with Task 1's 51 extra tests. The fixture proof of Step 6, run twice (by the implementer and by the controller), gives six `PASS` and the one expected `FAIL test_the_seed_commit_took_plan_25s_83_vintages: AssertionError: qcew`. The review was clean. It marked the seeded-store assertions "cannot verify", and the controller's rerun of the proof resolved that.
+
 ---
 
 ### Task 3: The instruction text: the split's, then the present tense
