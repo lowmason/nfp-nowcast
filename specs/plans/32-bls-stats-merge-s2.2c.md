@@ -4,7 +4,7 @@
 
 > Roadmap: specs/nfp-nowcast-roadmap.md, Stage S2.2c — on plan completion, tick the stage and re-validate later stages against what shipped.
 
-> 2026-12-13 (owner approved this note): nfp-nowcast is to be the repository of record, so the runner moves to an nfp-nowcast checkout, not the one of the data source repository. This plan's absolute paths named that repository's checkouts. They are now placeholders (`<checkout>`, `<runner-dir>`), which stand for the new checkout and the runner checkout in any text that is committed. The `alt-nfp` CLI is now `nfp-vintages`.
+> 2026-12-13 (owner approved this note): nfp-nowcast is to be the repository of record, so the runner moves to an nfp-nowcast checkout, not the one of the data source repository. This plan's absolute paths and names are now placeholders: `<checkout>` (the main checkout), `<runner-dir>` (the runner checkout), `<agent-label>` (the sweep launchd label), `<log-file>` (the sweep log), `<agent-plist>` (the full path of the agent's plist) and `<agent-plist-name>` (its file name). Before running any command, fill them in for the real checkout and runner. The `alt-nfp` CLI is now `nfp-vintages`.
 
 > 2026-12-13 (owner): the MkDocs site is removed: `docs/`, `mkdocs.yml`, the docs workflow and `scripts/gen_api_pages.py` are gone. Skip every step that edits `docs/` or runs `mkdocs build`. `interrogate` at 100% stays, as a local check (`uv run interrogate -c pyproject.toml packages`).
 
@@ -530,8 +530,8 @@ either. The code in Tasks 1–3 was checked in throwaway detached worktrees of `
   - "Req n", "Vn" and "Fn" are the BLS spec's; "Pn" and "Mn" are the merge spec's; "Cn" are a
     stage spec's, and the stage is named where it matters.
   - `X` is the merge commit of Task 7, and `T` the branch's tip when Task 6 rehearses it.
-  - The live root is `data/store`, which the runner's `.env`
-    names. The dev store is `data/dev-store`.
+  - The live root is `<checkout>/data/store`, which the runner's `.env`
+    names. The dev store is `<checkout>/data/dev-store`.
 - **The live root has one writer.**
   - The writer is the runner checkout, which launchd runs daily at
     11:00 ET.
@@ -873,7 +873,7 @@ if launchctl print gui/$(id -u)/<agent-label> > /dev/null 2>&1; then $M/scripts/
 if [ -e "$S/failed-store" ] || [ ! -d "$S/rollback/store/ledger" ]; then echo "STOP: check $S"; exit 1; fi
 mv "$LIVE" "$S/failed-store" && mv "$S/rollback/store" "$LIVE" || exit 1
 $M/scripts/promote_runner.sh move b50a254 || exit 1
-cp -p "$S/<agent-plist>.b50a254" "$PLIST" && $M/scripts/promote_runner.sh resume
+cp -p "$S/$(basename "$PLIST").b50a254" "$PLIST" && $M/scripts/promote_runner.sh resume
 ```
 
 - It restores the live root as the rollback clone took it, the runner at `b50a254` and the
@@ -939,13 +939,13 @@ git -C $W status --short; ls -la $W/data | head -4; readlink $W/data/store
 ```
 
 Expected: `git status` prints nothing, and `$W/data/store` links to
-`data/store`. That link is why every clone in this plan names
+`<checkout>/data/store`. That link is why every clone in this plan names
 its destination and takes the live root from the runner's `.env` (Findings 7).
 
 - [ ] **Step 4: Write the helper scripts**
 
 ```bash
-S=data/s2.2c
+S=<checkout>/data/s2.2c
 ls $S/timed.sh $S/check.py 2>&1
 ```
 
@@ -955,7 +955,7 @@ Conventions, and replaced only if it differs.
 Write `$S/timed.sh` and `$S/check.py` with the texts in Conventions, then:
 
 ```bash
-S=data/s2.2c
+S=<checkout>/data/s2.2c
 chmod +x $S/timed.sh && bash -n $S/timed.sh && echo "shell: ok"
 cd <checkout> && uv run --offline python -m py_compile $S/check.py && echo "check.py: ok"
 $S/timed.sh /tmp probe; echo "exit $?"
@@ -1908,7 +1908,7 @@ cd <checkout>/.claude/worktrees/s2.2c-live
 uv run --offline python -m pytest packages/bls-stats/src/bls_stats/tests/native/test_native_live.py -m "not network" -rs -q --no-cov -p no:cacheprovider 2>&1 | tail -3
 ```
 
-Expected: `SKIPPED [7] …native_doubles.py:<line>: data/store
+Expected: `SKIPPED [7] …native_doubles.py:<line>: <checkout>/data/store
 holds no ledger/release_event`, then `7 skipped`. A skip for `NFP_STORE_URI is unset` means `.env`
 did not load: check the worktree's `.env` link.
 
@@ -2047,7 +2047,7 @@ What stays as written:
 
 - [ ] **Step 1: Write the edit script**
 
-Write `$S/docs_flip.py` (with `S=data/s2.2c`):
+Write `$S/docs_flip.py` (with `S=<checkout>/data/s2.2c`):
 
 ```python
 """Plan 32 Task 3's docs, in two parts, `split` first, each its own commit.
@@ -2136,8 +2136,8 @@ SPLIT = [
     ),
     (
         CLI,
-        "ln -s .env .env    # the checkout's NFP_STORE_URI and BLS_CONTACT_EMAIL\n",
-        "cp -p .env .env    # its own copy: then set NFP_STORE_URI to the live root\n",
+        "ln -s <checkout>/.env .env    # the checkout's NFP_STORE_URI and BLS_CONTACT_EMAIL\n",
+        "cp -p <checkout>/.env .env    # its own copy: then set NFP_STORE_URI to the live root\n",
     ),
     (
         CLI,
@@ -2412,8 +2412,8 @@ print(f"{part}: {len(edits)} edits in {len(texts)} files")
 
 ```bash
 cd <checkout>/.claude/worktrees/s2.2c-live
-uv run --offline --no-project python data/s2.2c/docs_flip.py split
-git grep -n "names the same root\|ln -s .env" -- docs packages CLAUDE.md | wc -l
+uv run --offline --no-project python <checkout>/data/s2.2c/docs_flip.py split
+git grep -n "names the same root\|ln -s <checkout>/.env" -- docs packages CLAUDE.md | wc -l
 git diff --stat | tail -1
 ```
 
@@ -2436,7 +2436,7 @@ Expected: `M` for the five files.
 
 ```bash
 cd <checkout>/.claude/worktrees/s2.2c-live
-uv run --offline --no-project python data/s2.2c/docs_flip.py flip
+uv run --offline --no-project python <checkout>/data/s2.2c/docs_flip.py flip
 ```
 
 Expected: `flip: 22 edits in 9 files`. A mismatch is Step 2's STOP.
@@ -2572,7 +2572,7 @@ Expected:
 - `runner .env: a link to the main checkout's`;
 - `runner .env: its own copy, the same bytes`;
 - `-rw-------`;
-- `<runner-dir> data/store`.
+- `<runner-dir> <checkout>/data/store`.
 
 The `mv` replaces the link in one rename, so the runner never lacks a `.env`.
 
@@ -2585,10 +2585,10 @@ $W/scripts/refresh_dev_store.sh $M/data/dev-store
 ```
 
 Expected:
-- `data/store`;
+- `<checkout>/data/store`;
 - `newest capture: <instant>`;
-- `dev store: data/dev-store, <size>, cloned from
-  data/store`.
+- `dev store: <checkout>/data/dev-store, <size>, cloned from
+  <checkout>/data/store`.
 
 The worktree's copy of the script defaults to the worktree's own `data/dev-store`, so the main
 checkout's is named. A `STOP` line is a STOP (checkpoint).
@@ -2602,9 +2602,9 @@ cd <checkout> && uv run --offline --no-project python - <<'EOF'
 import re
 from pathlib import Path
 
-env = Path(".env")
-live = "NFP_STORE_URI=data/store"
-dev = "NFP_STORE_URI=data/dev-store"
+env = Path("<checkout>/.env")
+live = "NFP_STORE_URI=<checkout>/data/store"
+dev = "NFP_STORE_URI=<checkout>/data/dev-store"
 text, n = re.subn(rf"(?m)^{re.escape(live)}$", dev, env.read_text())
 assert n == 1, f"{n} lines matched"  # a count, never the file's text
 env.write_text(text)  # the same inode, so the same mode
@@ -2627,9 +2627,9 @@ $W/scripts/promote_runner.sh status
 
 Expected:
 - `the two .env files differ only in NFP_STORE_URI`, and `-rw-------`;
-- `<checkout> data/dev-store`;
-- `<checkout>/.claude/worktrees/s2.2c-live data/dev-store`;
-- `<runner-dir> data/store`;
+- `<checkout> <checkout>/data/dev-store`;
+- `<checkout>/.claude/worktrees/s2.2c-live <checkout>/data/dev-store`;
+- `<runner-dir> <checkout>/data/store`;
 - `status`'s four lines: the time, `agent: - 0 <agent-label>`, the runner at
   `b50a254`, and the live root.
 
@@ -2687,7 +2687,7 @@ uv run --offline python -m pytest $T/capture/test_capture_ingest.py::test_an_ent
 ```
 
 Expected:
-- `SKIPPED [7] …: data/dev-store holds no
+- `SKIPPED [7] …: <checkout>/data/dev-store holds no
   ledger/release_event`, then `24 passed, 7 skipped`;
 - the gates table's "Before the seed" row, with I2's counts;
 - `All checks passed!` and `black: ok`;
@@ -2796,11 +2796,11 @@ removed.
 
 ```bash
 cd <checkout>/.claude/worktrees/s2.2c-live
-C=data/s2.2c/rehearsal/store
+C=<checkout>/data/s2.2c/rehearsal/store
 env NFP_STORE_URI=$C uv run --offline python -c 'from dotenv import load_dotenv; from bls_stats.core.config import base_dir, load_settings; load_dotenv(base_dir() / ".env"); print("base_dir", base_dir()); print("store_uri", load_settings().store_uri)'
 ```
 
-Expected: `base_dir` the worktree, and `store_uri data/s2.2c/rehearsal/store`.
+Expected: `base_dir` the worktree, and `store_uri <checkout>/data/s2.2c/rehearsal/store`.
 Any other `store_uri` is a STOP: nothing writes until the commands resolve the clone.
 
 - [ ] **Step 4: `backfill` each program, each in its own process**
@@ -2809,10 +2809,10 @@ Run each line as its own tool call, in this order, each with a 300000 ms timeout
 takes about 125 s:
 
 ```bash
-cd <checkout>/.claude/worktrees/s2.2c-live && S=data/s2.2c && C=$S/rehearsal/store && [ ! -e $S/rehearsal/records.tsv ] && $S/timed.sh $S/rehearsal backfill-ces env NFP_STORE_URI=$C uv run --offline bls-stats backfill --program ces
-cd <checkout>/.claude/worktrees/s2.2c-live && S=data/s2.2c && C=$S/rehearsal/store && $S/timed.sh $S/rehearsal backfill-jolts env NFP_STORE_URI=$C uv run --offline bls-stats backfill --program jolts
-cd <checkout>/.claude/worktrees/s2.2c-live && S=data/s2.2c && C=$S/rehearsal/store && $S/timed.sh $S/rehearsal backfill-bed env NFP_STORE_URI=$C uv run --offline bls-stats backfill --program bed
-cd <checkout>/.claude/worktrees/s2.2c-live && S=data/s2.2c && C=$S/rehearsal/store && $S/timed.sh $S/rehearsal backfill-qcew env NFP_STORE_URI=$C uv run --offline bls-stats backfill --program qcew
+cd <checkout>/.claude/worktrees/s2.2c-live && S=<checkout>/data/s2.2c && C=$S/rehearsal/store && [ ! -e $S/rehearsal/records.tsv ] && $S/timed.sh $S/rehearsal backfill-ces env NFP_STORE_URI=$C uv run --offline bls-stats backfill --program ces
+cd <checkout>/.claude/worktrees/s2.2c-live && S=<checkout>/data/s2.2c && C=$S/rehearsal/store && $S/timed.sh $S/rehearsal backfill-jolts env NFP_STORE_URI=$C uv run --offline bls-stats backfill --program jolts
+cd <checkout>/.claude/worktrees/s2.2c-live && S=<checkout>/data/s2.2c && C=$S/rehearsal/store && $S/timed.sh $S/rehearsal backfill-bed env NFP_STORE_URI=$C uv run --offline bls-stats backfill --program bed
+cd <checkout>/.claude/worktrees/s2.2c-live && S=<checkout>/data/s2.2c && C=$S/rehearsal/store && $S/timed.sh $S/rehearsal backfill-qcew env NFP_STORE_URI=$C uv run --offline bls-stats backfill --program qcew
 ```
 
 The first line's `[ ! -e … ]` refuses a `records.tsv` an earlier attempt left. Expected, each
@@ -2836,7 +2836,7 @@ stops here.
 - [ ] **Step 5: Check the seed**
 
 ```bash
-cd <checkout>/.claude/worktrees/s2.2c-live && S=data/s2.2c
+cd <checkout>/.claude/worktrees/s2.2c-live && S=<checkout>/data/s2.2c
 ROOT=$S/rehearsal/store R=$S/rehearsal uv run --offline python $S/check.py seed
 ```
 
@@ -2858,10 +2858,10 @@ none` is expected. A warn finding would be printed instead, and it is not a STOP
 Run each line as its own tool call, in this order, each with a 300000 ms timeout:
 
 ```bash
-cd <checkout>/.claude/worktrees/s2.2c-live && S=data/s2.2c && C=$S/rehearsal/store && $S/timed.sh $S/rehearsal reparse-ces env NFP_STORE_URI=$C uv run --offline bls-stats reparse --program ces --pending
-cd <checkout>/.claude/worktrees/s2.2c-live && S=data/s2.2c && C=$S/rehearsal/store && $S/timed.sh $S/rehearsal reparse-jolts env NFP_STORE_URI=$C uv run --offline bls-stats reparse --program jolts --pending
-cd <checkout>/.claude/worktrees/s2.2c-live && S=data/s2.2c && C=$S/rehearsal/store && $S/timed.sh $S/rehearsal reparse-bed env NFP_STORE_URI=$C uv run --offline bls-stats reparse --program bed --pending
-cd <checkout>/.claude/worktrees/s2.2c-live && S=data/s2.2c && C=$S/rehearsal/store && $S/timed.sh $S/rehearsal reparse-qcew env NFP_STORE_URI=$C uv run --offline bls-stats reparse --program qcew --pending
+cd <checkout>/.claude/worktrees/s2.2c-live && S=<checkout>/data/s2.2c && C=$S/rehearsal/store && $S/timed.sh $S/rehearsal reparse-ces env NFP_STORE_URI=$C uv run --offline bls-stats reparse --program ces --pending
+cd <checkout>/.claude/worktrees/s2.2c-live && S=<checkout>/data/s2.2c && C=$S/rehearsal/store && $S/timed.sh $S/rehearsal reparse-jolts env NFP_STORE_URI=$C uv run --offline bls-stats reparse --program jolts --pending
+cd <checkout>/.claude/worktrees/s2.2c-live && S=<checkout>/data/s2.2c && C=$S/rehearsal/store && $S/timed.sh $S/rehearsal reparse-bed env NFP_STORE_URI=$C uv run --offline bls-stats reparse --program bed --pending
+cd <checkout>/.claude/worktrees/s2.2c-live && S=<checkout>/data/s2.2c && C=$S/rehearsal/store && $S/timed.sh $S/rehearsal reparse-qcew env NFP_STORE_URI=$C uv run --offline bls-stats reparse --program qcew --pending
 ```
 
 Expected: four records, each `exit 0`, and four lines `<program>: parsed <n>, skipped <n>,
@@ -2875,7 +2875,7 @@ Plan 30's Task 11 read `jolts` and `ces` the same way on its clone.
 - [ ] **Step 7: Check the parse**
 
 ```bash
-cd <checkout>/.claude/worktrees/s2.2c-live && S=data/s2.2c
+cd <checkout>/.claude/worktrees/s2.2c-live && S=<checkout>/data/s2.2c
 ROOT=$S/rehearsal/store R=$S/rehearsal uv run --offline python $S/check.py parsed
 ```
 
@@ -2900,7 +2900,7 @@ This is the only run of the post-seed test set before the live promotion:
 
 ```bash
 cd <checkout>/.claude/worktrees/s2.2c-live && T=packages/bls-stats/src/bls_stats/tests
-time (NFP_STORE_URI=data/s2.2c/rehearsal/store uv run --offline python -m pytest packages/bls-stats -m real_store --deselect $T/native/test_native_live.py::test_no_calendar_vintage_is_pending_or_reached_the_store -q --no-cov -p no:cacheprovider 2>&1 | tail -1)
+time (NFP_STORE_URI=<checkout>/data/s2.2c/rehearsal/store uv run --offline python -m pytest packages/bls-stats -m real_store --deselect $T/native/test_native_live.py::test_no_calendar_vintage_is_pending_or_reached_the_store -q --no-cov -p no:cacheprovider 2>&1 | tail -1)
 ```
 
 Run it with a 600000 ms timeout: V2's BED file peaks near 12.5 GiB. Expected: `13 passed, <n>
@@ -2910,7 +2910,7 @@ root will look like this clone.
 - [ ] **Step 9: `store info`, `gaps` and `store maintain` on the clone**
 
 ```bash
-cd <checkout>/.claude/worktrees/s2.2c-live && S=data/s2.2c && C=$S/rehearsal/store
+cd <checkout>/.claude/worktrees/s2.2c-live && S=<checkout>/data/s2.2c && C=$S/rehearsal/store
 NFP_STORE_URI=$C uv run --offline bls-stats store info > $S/rehearsal/info.out 2>&1; echo "store info: exit $?"; cat $S/rehearsal/info.out
 NFP_STORE_URI=$C uv run --offline bls-stats gaps > $S/rehearsal/gaps.out 2>&1; echo "gaps: exit $?"; cat $S/rehearsal/gaps.out
 NFP_STORE_URI=$C uv run --offline bls-stats store maintain > $S/rehearsal/maintain.out 2>&1; echo "store maintain: exit $?"; cat $S/rehearsal/maintain.out
@@ -3040,14 +3040,14 @@ $M/scripts/promote_runner.sh status
 ```
 
 Expected: `-rwxr-xr-x` twice, then `status`'s four lines, with the runner at `b50a254` and the
-live root `data/store`.
+live root `<checkout>/data/store`.
 
 ---
 
 ### Task 8: The pause, the rollback clone and the seed commit
 
 **Files:**
-- Create: `data/s2.2c/<agent-plist>.b50a254` (the backup),
+- Create: `<checkout>/data/s2.2c/<agent-plist-name>.b50a254` (the backup),
   `data/s2.2c/rollback/store` (the rollback clone), `data/s2.2c/live/` (records).
 - Modify: the live root (the seed commit); this plan (records).
 
@@ -3069,7 +3069,7 @@ import polars as pl
 from bls_stats.capture.layout import FILE_VINTAGE, location
 from bls_stats.capture.ledger import read_table
 
-for root in (os.environ["ROOT"], "data/s2.2c/rehearsal/store"):
+for root in (os.environ["ROOT"], "<checkout>/data/s2.2c/rehearsal/store"):
     data = read_table(location(root, FILE_VINTAGE)).filter(pl.col("program") != "_calendar")
     print(f"{root}: {data.height} data vintages, the newest {data['first_observed_at'].max()}")
 EOF
@@ -3087,18 +3087,19 @@ says.
 - [ ] **Step 2: Pause the agent**
 
 ```bash
-scripts/promote_runner.sh pause
+<checkout>/scripts/promote_runner.sh pause
 ```
 
-Expected: `paused at <time>; the live root is data/store`.
+Expected: `paused at <time>; the live root is <checkout>/data/store`.
 Record the time. From here to Task 10 Step 5 the agent is out.
 
 - [ ] **Step 3: Back up the plist**
 
 ```bash
-S=data/s2.2c; PLIST=<agent-plist>
-[ -e $S/<agent-plist>.b50a254 ] && echo "STOP: the backup exists" || cp -p $PLIST $S/<agent-plist>.b50a254
-plutil -lint $S/<agent-plist>.b50a254; cmp $PLIST $S/<agent-plist>.b50a254 && echo "backup: identical"
+S=<checkout>/data/s2.2c; PLIST=<agent-plist>
+B=$S/$(basename "$PLIST").b50a254
+[ -e $B ] && echo "STOP: the backup exists" || cp -p $PLIST $B
+plutil -lint $B; cmp $PLIST $B && echo "backup: identical"
 ```
 
 Expected: `…: OK` and `backup: identical`.
@@ -3108,7 +3109,7 @@ Expected: `…: OK` and `backup: identical`.
 ```bash
 M=<checkout>; S=$M/data/s2.2c
 $M/scripts/refresh_dev_store.sh $S/rollback/store
-cd $M && ROOT=$($M/scripts/promote_runner.sh root) uv run --offline python -c 'import os; from bls_stats.capture.layout import FILE_VINTAGE, location; from bls_stats.capture.ledger import read_table; print(*(read_table(location(r, FILE_VINTAGE)).height for r in (os.environ["ROOT"], "data/s2.2c/rollback/store")))'
+cd $M && ROOT=$($M/scripts/promote_runner.sh root) uv run --offline python -c 'import os; from bls_stats.capture.layout import FILE_VINTAGE, location; from bls_stats.capture.ledger import read_table; print(*(read_table(location(r, FILE_VINTAGE)).height for r in (os.environ["ROOT"], "<checkout>/data/s2.2c/rollback/store")))'
 ```
 
 Expected: the two lines of `refresh_dev_store.sh`, then two equal counts. This clone is the
@@ -3128,7 +3129,7 @@ M=<checkout> && S=$M/data/s2.2c && cd $M && $S/timed.sh $S/live backfill-qcew $M
 
 Expected, for each program:
 - its record, with its peak within the day's drift of the rehearsal's;
-- `run: bls-stats backfill --program <p> at <X>, NFP_STORE_URI=data/store`;
+- `run: bls-stats backfill --program <p> at <X>, NFP_STORE_URI=<checkout>/data/store`;
 - the rehearsal's outcome line.
 
 A STOP rule stops here, before the next program. A `backfill` rerun finishes an interrupted seed
@@ -3233,11 +3234,11 @@ git commit -m "Record the pending vintages' parse on the live root (plan 32, Tas
 - [ ] **Step 1: Move the runner to `X`**
 
 ```bash
-scripts/promote_runner.sh move <X>
+<checkout>/scripts/promote_runner.sh move <X>
 ```
 
 Expected: `moved: the runner is at <X> <subject>, from b50a254; it resolves
-data/store`. A `STOP` about `uv.lock` or a manifest means the
+<checkout>/data/store`. A `STOP` about `uv.lock` or a manifest means the
 sync needs the network: ask the owner.
 
 - [ ] **Step 2: Check the runner**
@@ -3265,7 +3266,7 @@ sed -E 's/(contact_email: ).*/\1(set; not recorded)/' $S/live/doctor.out
 ```
 
 Expected: `doctor: exit 0`, then one line per check:
-- `! store_uri: data/store is …` (the interim local store);
+- `! store_uri: <checkout>/data/store is …` (the interim local store);
 - `✓ store: reachable: …`;
 - `✓ bls: HTTP 200`;
 - the three bucket checks skipped locally.
@@ -3283,8 +3284,8 @@ import re
 from pathlib import Path
 
 plist = Path("<agent-plist>")
-backup = Path("data/s2.2c/<agent-plist>.b50a254")
-docs = Path("docs/bls-stats/cli.md").read_text()
+backup = Path("<checkout>/data/s2.2c") / (plist.name + ".b50a254")
+docs = Path("<checkout>/docs/bls-stats/cli.md").read_text()
 (sunday,) = re.findall(r"<string>(B=<runner-dir>/[^<]*)</string>", docs)
 # the installed line holds the real runner path where cli.md holds <runner-dir>
 assert '; if [ "$(date +%u)" = 7 ]; then $B store maintain;' in sunday, sunday
@@ -3300,7 +3301,7 @@ EOF
 PLIST=<agent-plist>
 plutil -lint $PLIST
 sh -n -c "$(plutil -extract ProgramArguments.2 raw $PLIST)" && echo "sh: ok"
-diff data/s2.2c/<agent-plist>.b50a254 $PLIST | grep -c '^[<>]'
+diff <checkout>/data/s2.2c/$(basename "$PLIST").b50a254 $PLIST | grep -c '^[<>]'
 ```
 
 Expected:
@@ -3313,7 +3314,7 @@ This is Exit (h).
 - [ ] **Step 5: Resume the agent**
 
 ```bash
-scripts/promote_runner.sh resume
+<checkout>/scripts/promote_runner.sh resume
 launchctl print gui/$(id -u)/<agent-label> | grep -E "^\s*(state|runs|last exit code) ="
 ```
 
@@ -3372,7 +3373,7 @@ $M/scripts/refresh_dev_store.sh
 cd $M && ROOT=$($M/scripts/promote_runner.sh root) uv run --offline python -c 'import os; from bls_stats.capture.layout import FILE_VINTAGE, location; from bls_stats.capture.ledger import read_table; print("live root newest:", read_table(location(os.environ["ROOT"], FILE_VINTAGE))["first_observed_at"].max())'
 ```
 
-Expected: `newest capture: <instant>` and `dev store: data/dev-store,
+Expected: `newest capture: <instant>` and `dev store: <checkout>/data/dev-store,
 …`, then `live root newest: <the same instant>`. The script replaced Task 4's dev store.
 
 - [ ] **Step 9: Run the new tests on the dev store**
@@ -3634,7 +3635,7 @@ stage's record, not its merge or its Completion. It reads only the dev store, re
 - [ ] **Step 1: Refresh the dev store**
 
 ```bash
-scripts/refresh_dev_store.sh
+<checkout>/scripts/refresh_dev_store.sh
 ```
 
 Expected: a `newest capture:` at or after 2026-10-02 15:00 UTC, the cycle's. An earlier instant
@@ -3650,7 +3651,7 @@ import polars as pl
 from bls_stats.capture.layout import FILE_VINTAGE, location
 from bls_stats.capture.ledger import read_table
 
-vintages = read_table(location("data/dev-store", FILE_VINTAGE))
+vintages = read_table(location("<checkout>/data/dev-store", FILE_VINTAGE))
 ces = vintages.filter(
     (pl.col("artifact_key") == "ces/ce.data.0.AllCESSeries")
     & (pl.col("first_observed_at") >= datetime(2026, 10, 2, 12, 30, tzinfo=UTC))
@@ -3678,7 +3679,7 @@ from bls_stats.core.periods import ref_date
 from bls_stats.native.bind import stored_events
 from bls_stats.native.footprint import native_period, period_code
 
-ROOT = "data/dev-store"
+ROOT = "<checkout>/data/dev-store"
 
 
 def first_routine(program, family):
