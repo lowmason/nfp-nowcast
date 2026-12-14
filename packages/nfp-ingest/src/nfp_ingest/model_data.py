@@ -248,30 +248,6 @@ def panel_to_model_data(
     n_years = int(year_of_obs.max()) + 1
     era_idx = np.array([_date_to_era(d, era_breaks) for d in dates], dtype=int)
 
-    # Helper: one T-length array per source, filled from panel (final vintage per period)
-    def _growth_series(source: str) -> np.ndarray:
-        out = np.full(T, np.nan, dtype=float)
-        sub = national.filter(pl.col("source") == source)
-        if len(sub) == 0:
-            return out
-        # Prefer is_final; then highest revision (benchmark -1 before 0,1,2)
-        by_period = (
-            sub.with_columns(
-                pl.when(pl.col("revision_number") == -1)
-                .then(999)
-                .otherwise(pl.col("revision_number"))
-                .alias("_rev_sort")
-            )
-            .sort(pl.col("is_final").fill_null(False), "_rev_sort", descending=[True, True])
-            .unique(subset=["period"], keep="first")
-        )
-        for row in by_period.iter_rows(named=True):
-            period = row["period"]
-            growth = row["growth"]
-            if period in date_to_idx and growth is not None and np.isfinite(growth):
-                out[date_to_idx[period]] = float(growth)
-        return out
-
     def _qcew_series_with_meta(
         nat: pl.DataFrame, date_list: list, length: int
     ) -> tuple[np.ndarray, dict]:
