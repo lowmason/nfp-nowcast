@@ -37,5 +37,5 @@ curl-cffi = "curl_cffi"
 beautifulsoup4 = "bs4"
 
 [tool.deptry.per_rule_ignores]
-# unused: candidate for the D4 ruling (plan task 18)
+# lxml is named as the BeautifulSoup parser string, so deptry sees no import
 DEP002 = ["lxml"]

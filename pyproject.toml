@@ -70,7 +70,6 @@ verbose = 1
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["specs/completed/bls-stats-stage1-probes"]
 
 [tool.ruff.lint]
 select = [

@@ -31,5 +31,5 @@ known_first_party = ["nfp_lookups"]
 universal-pathlib = "upath"
 
 [tool.deptry.per_rule_ignores]
-# unused: candidate for the D4 ruling (plan task 18)
+# s3fs is loaded by fsspec for s3:// paths, so deptry sees no import
 DEP002 = ["s3fs"]
