@@ -193,3 +193,176 @@ that reads `specs/no-such-file-example.md`.
 W13 fail ARCHITECTURE.md:110 specs/no-such-file-example.md
 W13 fail 179 missing paths
 ```
+
+### code level
+
+Each step of the `code` level ran once in a scratch clone with one planted fault. The clone
+carried the new `scripts/check.py`, and its environment came from `uv sync --frozen`. Each run
+named one id with `--only` and exited 1. Every planted file was staged with `git add`, because
+several steps read only tracked files. The clone was reset after each run. Lines that print
+`pass` are left out.
+
+Command for each run, with the id of the step:
+
+```bash
+.venv/bin/python scripts/check.py code --only <id>
+```
+
+Some steps already fail on this tree. For them, the block shows the planted line and the
+count, which rose by one. W3 and D2 list only their first 10 items. So for them the block shows
+the result line, whose count for each member names the planted item: `nfp-nowcast/src=1` and
+`packages/nfp-nowcast=1`. W2 and W12 list the value of every file. Their blocks show only the
+file that differs and the result line.
+
+**W1.** The fault: the line `nfp-ingest = { workspace = true }` deleted from
+`packages/nfp-vintages/pyproject.toml`.
+
+```text
+W1 fail packages/nfp-vintages/pyproject.toml nfp-ingest has no workspace = true source
+W1 fail 1 problems
+```
+
+**W2.** The fault: `requires-python = ">=3.11"` in `packages/nfp-nowcast/pyproject.toml`.
+
+```text
+W2 fail packages/nfp-nowcast/pyproject.toml requires-python >=3.11
+W2 fail requires-python ['>=3.11', '>=3.12']
+```
+
+**W3.** The fault: `import yaml` added to the `nfp_nowcast` package, which declares no
+dependency.
+
+```text
+W3 fail 189 deptry issues (bls-stats/src=3 bls-stats/tests=88 nfp-download/src=1 nfp-download/tests=13 nfp-ingest/tests=21 nfp-lookups/src=1 nfp-lookups/tests=12 [removed]/tests=4 nfp-nowcast/src=1 nfp-vintages/src=9 nfp-vintages/tests=36)
+```
+
+**W4, import walk.** The fault: a new module `nfp_nowcast/planted.py` that imports a module
+that does not exist.
+
+```text
+W4 fail nfp_nowcast.planted: ModuleNotFoundError: No module named 'no_such_module_planted'
+W4 fail 131 modules imported; 1760 tests collected in 2.37s
+```
+
+**W4, collection.** The fault: a new test file that imports a module that does not exist.
+
+```text
+W4 fail pytest --collect-only exited 2: 1760 tests collected, 1 error in 2.41s
+W4 fail 131 modules imported; 1760 tests collected, 1 error in 2.41s
+```
+
+**W6.** The fault: a `sys.path.append` call added to the `nfp_nowcast` package.
+
+```text
+W6 fail packages/nfp-nowcast/src/nfp_nowcast/__init__.py:5 path hack
+W6 fail scripts/export_snapshot_fixture.py:59 path hack
+W6 fail root tests: 34 passed in 0.78s
+```
+
+**W7.** The fault: the `nfp-nowcast` entry point exits 2.
+
+```text
+W7 fail nfp-nowcast exited 2
+W7 fail 3 entry points
+```
+
+**W8.** The fault: a `[tool.ruff]` table added to `packages/nfp-nowcast/pyproject.toml`.
+
+```text
+W8 fail packages/nfp-nowcast/pyproject.toml has a [tool.ruff] table
+W8 fail 0 tracked workflow files, expected 1
+W8 fail 1760 tests collected, 0 removed in the ledger
+```
+
+**W10.** The fault: a committed `uv.lock` with one line that does not parse. The step cloned
+that commit, and `uv sync --frozen` failed there, so the other two commands did not run.
+
+```text
+W10 fail uv sync --frozen exited 2: unexpected key or value, expected newline, `#`
+W10 fail clone of 112c45f
+```
+
+**W11.** The fault: `import jax` added to the `nfp_nowcast` package.
+
+```text
+W11 fail packages/nfp-nowcast/src/nfp_nowcast/__init__.py imports the model stack
+W11 fail 23 importing files
+```
+
+**W12.** The fault: `version = "0.2.0"` in `packages/nfp-nowcast/pyproject.toml`.
+
+```text
+W12 fail packages/nfp-nowcast/pyproject.toml version 0.2.0
+W12 fail versions ['0.1.0', '0.2.0']
+```
+
+**W14.** The fault: the locked version of `polars` changed in `uv.lock`.
+
+```text
+W14 fail polars==1.41.2 no longer locked
+W14 fail 203 baseline pairs, 207 locked
+```
+
+**D1.** The fault: a byte-for-byte copy of the `nfp_nowcast` package's `__init__.py`.
+
+```text
+D1 fail identical: packages/nfp-nowcast/src/nfp_nowcast/__init__.py packages/nfp-nowcast/src/nfp_nowcast/planted_copy.py
+D1 fail 8 problems
+```
+
+**D2.** The fault: a new public function that nothing calls.
+
+```text
+D2 fail 92 vulture hits (packages/bls-stats=29 packages/nfp-download=34 packages/nfp-ingest=13 packages/nfp-lookups=7 packages/[removed]=1 packages/nfp-nowcast=1 packages/nfp-vintages=7); no [tool.vulture] allowlist
+```
+
+**D3.** The fault: an unused `import os` in a new module.
+
+```text
+D3 fail packages/nfp-nowcast/src/nfp_nowcast/planted.py:1:8: F401 [*] `os` imported but unused
+D3 fail ruff exited 1: [*] 1 fixable with the `--fix` option.
+D3 fail 3 problems
+```
+
+**D6.** The fault: a pytest marker named `planted` that no test uses.
+
+```text
+D6 fail pytest marker planted is used by no test
+D6 fail 2 problems
+```
+
+**D7.** The fault: a new script, `scripts/planted_script.py`.
+
+```text
+D7 fail scripts/planted_script.py is not a kept script
+D7 fail 3 problems
+```
+
+**D9.** The fault: a new tracked site configuration file, `mkdocs.yml`.
+
+```text
+D9 fail mkdocs.yml is tracked
+D9 fail 1 problems
+```
+
+**interrogate.** The fault: a public function with no docstring in the `nfp_nowcast` package.
+
+```text
+interrogate fail nfp-nowcast/src/nfp_nowcast/__init__.py 1 missing
+interrogate fail interrogate exited 1
+interrogate fail RESULT: FAILED (minimum: 100.0%, actual: 99.8%)
+```
+
+**outcomes.** The fault: `assert False` added to one test of `nfp_lookups.paths`.
+
+```text
+outcomes packages.nfp-lookups.src.nfp_lookups.tests.test_paths::test_is_canonical_store_matches_canonical_uri fail passed -> failed
+outcomes compare fail passed=1648 skipped=66 failed=1 error=0 deselected=45 differing=1
+```
+
+**golden.** The fault: the text that `nfp-nowcast` prints, changed.
+
+```text
+golden help/nfp-nowcast fail d9df68fa9bc8256dc358c7223cba35afaec3516efc77ee134b9d355a0c1a620d -> 82af7a2ccaf34160115590b8265b07e5651d74a680cf3d92de42a145bd5259dc
+golden compare fail 1 failed
+```

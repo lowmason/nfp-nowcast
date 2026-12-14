@@ -10,6 +10,10 @@ Levels (subcommands):
   [--moves <ledger.md>]``: the outcome of every test id.
 - ``docs``: W5 (banned terms, home paths, early work dates), W9 (the ``CLAUDE.md`` hierarchy),
   W13 (dangling repository paths) and a secret scan. Needs git and a system Python only.
+- ``code [--fresh-clone] [--only ID[,ID...]]``: ``docs``, then W1-W4, W6-W8, W10 (only with
+  ``--fresh-clone``), W11, W12, W14, D1-D3, D6, D7, D9, interrogate, ``outcomes compare`` and
+  ``golden compare``. Needs the synced workspace (``uv run``). It ends with a ``code`` line that
+  names every failing id.
 
 Each step prints ``<id> pass|fail|skipped <detail>``. The script exits 0 when nothing failed and
 1 otherwise. Module-level imports are stdlib only; third-party and workspace imports happen
@@ -19,12 +23,14 @@ Usage:
     uv run python scripts/check.py golden capture /tmp/g.json
     uv run python scripts/check.py outcomes compare specs/monorepo-baseline/default.tsv
     python3 scripts/check.py docs
+    uv run python scripts/check.py code --only W1,D7
 """
 
 from __future__ import annotations
 
 import argparse
 import dataclasses
+import functools
 import gzip
 import hashlib
 import json
@@ -86,7 +92,9 @@ HELP_TERMINAL = {
 }
 HELP_BASE_DIR = "/nonexistent/nfp-base"
 SCRUBBED_PREFIXES = ("NFP_", "BLS_", "FRED_", "AWS_")
-SCRUBBED_NAMES = ("FORCE_COLOR", "CLICOLOR_FORCE", "PYTHONPATH")
+#: The interpreter's search-path variable, built from parts so W6 cannot match this file.
+SEARCH_PATH_VAR = "PYTHON" + "PATH"
+SCRUBBED_NAMES = ("FORCE_COLOR", "CLICOLOR_FORCE", SEARCH_PATH_VAR)
 #: A home-directory prefix. Built from parts so this file cannot match its own scan.
 HOME_PREFIX = re.compile("/" + "Users/|/" + "home/|~/" + "[A-Z]")
 
@@ -305,11 +313,14 @@ def golden_capture(out: Path) -> int:
     return 0
 
 
-def golden_compare(baseline_path: Path) -> int:
-    """Capture the goldens again and compare every key with the baseline."""
+def golden_compare(baseline_path: Path, limit: int | None = None) -> int:
+    """Capture the goldens again and compare every key with the baseline.
+
+    With ``limit`` set, print no ``pass`` line per key and at most ``limit`` other key lines.
+    """
     baseline = json.loads(baseline_path.read_text())
     current = capture_goldens()
-    failed = 0
+    failed = printed = 0
     for key in sorted(set(baseline) | set(current)):
         if key == FINGERPRINT_KEY:
             continue
@@ -325,7 +336,9 @@ def golden_compare(baseline_path: Path) -> int:
         else:
             status, detail = "pass", ""
         failed += status == "fail"
-        report(f"golden {key}", status, detail)
+        if limit is None or (status != "pass" and printed < limit):
+            printed += 1
+            report(f"golden {key}", status, detail)
     report("golden compare", "fail" if failed else "pass", f"{failed} failed")
     return 1 if failed else 0
 
@@ -438,8 +451,13 @@ def outcomes_capture(out: Path, full: bool) -> int:
     return 0
 
 
-def outcomes_compare(baseline_path: Path, full: bool, moves: Path | None) -> int:
-    """Run the suite and require the baseline's outcomes, after the ledger's moves and removals."""
+def outcomes_compare(
+    baseline_path: Path, full: bool, moves: Path | None, limit: int | None = None
+) -> int:
+    """Run the suite and require the baseline's outcomes, after the ledger's moves and removals.
+
+    With ``limit`` set, print at most ``limit`` differing keys, then a count of the rest.
+    """
     baseline = apply_ledger(read_tsv(baseline_path), ledger_rows(moves))
     current, counts = run_suite(full)
     failed = 0
@@ -447,7 +465,10 @@ def outcomes_compare(baseline_path: Path, full: bool, moves: Path | None) -> int
         before, after = baseline.get(key, "absent"), current.get(key, "absent")
         if before != after:
             failed += 1
-            report(f"outcomes {key}", "fail", f"{before} -> {after}")
+            if limit is None or failed <= limit:
+                report(f"outcomes {key}", "fail", f"{before} -> {after}")
+    if limit is not None and failed > limit:
+        report("outcomes", "fail", f"... and {failed - limit} more differing keys")
     report("outcomes compare", "fail" if failed else "pass",
            f"{count_line(current, counts)} differing={failed}")
     return 1 if failed else 0
@@ -755,7 +776,15 @@ def check_secrets(texts: dict[str, list[str]]) -> int:
 
 
 def docs() -> int:
-    """Run W5, W9, W13 and the secret scan. A skipped W5 fails when ``CI`` is ``true``."""
+    """Run the ``docs`` level; return the exit code."""
+    return 1 if docs_failures() else 0
+
+
+def docs_failures() -> list[str]:
+    """Run W5, W9, W13 and the secret scan; return the failing ids.
+
+    A skipped W5 fails when ``CI`` is ``true``.
+    """
     texts = tracked_text()
     w5_fails, w5_skipped = check_w5(texts)
     failed = [
@@ -774,8 +803,667 @@ def docs() -> int:
     skipped = " (W5 skipped: no banned terms)" if w5_skipped else ""
     if failed:
         report("docs", "fail", f"failed: {' '.join(failed)}{skipped}")
-        return 1
+        return failed
     report("docs", "pass", ("all passed" if not skipped else "no check failed") + skipped)
+    return []
+
+
+# --------------------------------------------------------------------------- code level
+
+BASELINE_DIR = ROOT / "specs" / "monorepo-baseline"
+DEFAULT_OUTCOMES = BASELINE_DIR / "outcomes-default.tsv"
+BASELINE_GOLDENS = BASELINE_DIR / "goldens.json"
+LOCK_PAIRS = BASELINE_DIR / "uv.lock.pairs"
+LEDGER = ROOT / "specs" / "monorepo-deletion-ledger.md"
+#: The test ids of the baseline collection (``specs/monorepo-baseline.md``: 1,731 rows of the full
+#: run plus 29 ``network`` tests).
+BASELINE_TEST_COUNT = 1760
+#: At most this many offending items print per failing id; a count of the rest follows.
+MAX_LISTED = 10
+
+#: The model dependents of the spec's "Named exceptions". The list only shrinks (A5).
+#: ``scripts/run_tier1_diagnostics.py`` imports no model code; it is listed by decision 6.
+MODEL_DEPENDENTS = (
+    "packages/nfp-ingest/src/nfp_ingest/tests/test_snapshot_model_contract.py",
+    "packages/nfp-vintages/src/nfp_vintages/tests/test_parity_golden.py",
+    "packages/nfp-vintages/src/nfp_vintages/tests/test_total_backtest_smoke.py",
+    "scripts/export_snapshot_fixture.py",
+    "scripts/run_a3_parity.py",
+    "scripts/run_a4_backtest.py",
+    "scripts/run_a5_backtest.py",
+    "scripts/run_tier1_diagnostics.py",
+)
+MODEL_MEMBER = "packages/[removed]/"
+#: W11, as the spec states it (git's POSIX classes, not Python's).
+SEAL = r"^[[:space:]]*(from|import) ([removed]|jax|numpyro)"
+#: W6. ``SEARCH_PATH_VAR`` is built from parts, so this file does not match it.
+PATH_HACK = r"sys\.path\.(insert|append)|" + SEARCH_PATH_VAR
+#: W6: the tests that show the resolved root is this repository's root.
+ROOT_TESTS = (
+    "packages/nfp-lookups/src/nfp_lookups/tests/test_paths.py",
+    "packages/bls-stats/src/bls_stats/tests/core/test_config.py",
+)
+#: W7: each command must exit 0.
+ENTRY_POINTS = (("bls-stats", "--help"), ("nfp-vintages", "--help"), ("nfp-nowcast",))
+#: W1: a source key other than ``workspace`` in a ``pyproject.toml``.
+NON_WORKSPACE_SOURCE = re.compile(r"\b(git|path|url)\s*=")
+#: D1: the transport duplicates of the "Named exceptions". A name defined in more than one member
+#: is allowed when every definition lies in one of these modules.
+TRANSPORT_MODULES = (
+    "packages/bls-stats/src/bls_stats/core/alfred.py",
+    "packages/bls-stats/src/bls_stats/core/fred.py",
+    "packages/bls-stats/src/bls_stats/core/http.py",
+    "packages/bls-stats/src/bls_stats/core/impersonate.py",
+    "packages/nfp-download/src/nfp_download/alfred.py",
+    "packages/nfp-download/src/nfp_download/client.py",
+    "packages/nfp-download/src/nfp_download/fred.py",
+)
+#: D1: CLI entry functions, allowed in any number of members.
+CLI_MAIN = "main"
+#: D7: the check script and the kept scripts of decision 6; the model dependents are added.
+KEPT_SCRIPTS = ("scripts/check.py", "scripts/patch_ces_alfred.py", "scripts/seed_data_s3.py")
+D9_PATTERN = re.compile(r"mkdocs|docs\.yml|gen_api_pages")
+#: D6: files that name environment variables without reading them (they scrub or check them).
+ENV_SCAN_SKIP = ("scripts/check.py", "conftest.py")
+ENV_NAME = re.compile(r"`([A-Z][A-Z0-9_]+)`")
+#: The workflow folder, built from parts so W13 does not read it as a dangling path.
+WORKFLOWS = "." + "github/workflows"
+COLLECTED = re.compile(r"(\d+) tests? collected")
+COLLECT_ERRORS = re.compile(r"(\d+) errors?\b")
+
+_IMPORT_WALK = """
+import importlib, json, pkgutil, sys
+
+count, failures = 0, []
+
+def walk(name):
+    global count
+    try:
+        module = importlib.import_module(name)
+    except BaseException as exc:
+        failures.append(name + ": " + (type(exc).__name__ + ": " + str(exc)).splitlines()[0])
+        return
+    count += 1
+    for info in pkgutil.iter_modules(getattr(module, "__path__", None) or []):
+        if info.name != "tests":
+            walk(name + "." + info.name)
+
+for package in sys.argv[1:]:
+    walk(package)
+print(json.dumps({"count": count, "failures": failures}))
+"""
+
+
+def finish(step: str, problems: list[str], detail: str = "") -> str:
+    """Print up to ``MAX_LISTED`` problems of a step, then its result line; return the status."""
+    for problem in problems[:MAX_LISTED]:
+        report(step, "fail", problem)
+    if len(problems) > MAX_LISTED:
+        report(step, "fail", f"... and {len(problems) - MAX_LISTED} more")
+    status = "fail" if problems else "pass"
+    report(step, status, detail or f"{len(problems)} problems")
+    return status
+
+
+def proc(command: list[str], cwd: Path = ROOT, env: dict[str, str] | None = None):
+    """Run a command and return the completed process, whatever its exit code."""
+    return subprocess.run(command, cwd=cwd, env=env, capture_output=True, text=True, check=False)
+
+
+def uv_run(*args: str, cwd: Path = ROOT, env: dict[str, str] | None = None):
+    """``uv run --frozen <args>``: the locked environment, and ``uv.lock`` is never rewritten."""
+    return proc(["uv", "run", "--frozen", *args], cwd=cwd, env=env)
+
+
+def tail(text: str) -> str:
+    """The last non-empty line of a command's output, for a one-line detail."""
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return lines[-1] if lines else ""
+
+
+def load_toml(path: Path) -> dict:
+    """Parse a TOML file (``tomllib`` is imported here: the ``docs`` level needs no 3.11)."""
+    import tomllib
+
+    return tomllib.loads(path.read_text())
+
+
+def pyproject_paths() -> list[Path]:
+    """The root ``pyproject.toml`` and each member's."""
+    return [ROOT / "pyproject.toml"] + [
+        ROOT / "packages" / member / "pyproject.toml" for member in members()
+    ]
+
+
+def relative(path: Path) -> str:
+    """A path relative to the repository root."""
+    return path.relative_to(ROOT).as_posix()
+
+
+def member_package(member: str) -> str | None:
+    """The import package of a member: the one folder under ``src/`` with an ``__init__.py``."""
+    src = ROOT / "packages" / member / "src"
+    found = sorted(p.parent.name for p in src.glob("*/__init__.py"))
+    return found[0] if len(found) == 1 else None
+
+
+def dependency_name(requirement: str) -> str:
+    """The normalized project name at the start of a requirement string."""
+    match = re.match(r"[A-Za-z0-9][A-Za-z0-9._-]*", requirement.strip())
+    return re.sub(r"[-_.]+", "-", match.group(0)).lower() if match else ""
+
+
+@functools.cache
+def collect_tests() -> tuple[int, int, int, str]:
+    """``uv run pytest --collect-only -q -m ""`` once: (exit code, tests, errors, summary)."""
+    done = uv_run("pytest", "--collect-only", "-q", "-m", "", "-p", "no:cacheprovider", "--no-cov")
+    summary = tail(done.stdout)
+    collected = COLLECTED.search(summary)
+    errors = COLLECT_ERRORS.search(summary)
+    return (
+        done.returncode,
+        int(collected.group(1)) if collected else -1,
+        int(errors.group(1)) if errors else 0,
+        summary,
+    )
+
+
+def check_w1() -> str:
+    """W1: ``uv lock --check``; no git/path/url source; each member dependency is a workspace one."""
+    problems = []
+    lock = proc(["uv", "lock", "--check"])
+    if lock.returncode != 0:
+        problems.append(f"uv lock --check exited {lock.returncode}: {tail(lock.stderr)}")
+    names = {load_toml(path)["project"]["name"] for path in pyproject_paths()[1:]}
+    for path in pyproject_paths():
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            if NON_WORKSPACE_SOURCE.search(line):
+                problems.append(f"{relative(path)}:{number} non-workspace source")
+        data = load_toml(path)
+        sources = data.get("tool", {}).get("uv", {}).get("sources", {})
+        requirements = list(data.get("project", {}).get("dependencies", []))
+        for group in data.get("dependency-groups", {}).values():
+            requirements += [item for item in group if isinstance(item, str)]
+        for name in sorted({dependency_name(item) for item in requirements} & names):
+            if not sources.get(name, {}).get("workspace"):
+                problems.append(f"{relative(path)} {name} has no workspace = true source")
+    return finish("W1", problems)
+
+
+def check_w2() -> str:
+    """W2: one tracked ``uv.lock``; one ``requires-python``; ``.python-version`` satisfies it."""
+    from packaging.specifiers import SpecifierSet
+
+    problems = []
+    locks = [path for path in tracked_files() if path.endswith("uv.lock")]
+    if locks != ["uv.lock"]:
+        problems.append(f"tracked lockfiles: {locks}")
+    ranges = {relative(path): load_toml(path)["project"].get("requires-python")
+              for path in pyproject_paths()}
+    if len(set(ranges.values())) != 1:
+        problems += [f"{path} requires-python {value}" for path, value in sorted(ranges.items())]
+    pinned = ROOT / ".python-version"
+    if not pinned.is_file():
+        problems.append(".python-version missing")
+    else:
+        version = pinned.read_text().strip()
+        for spec in set(ranges.values()):
+            if spec and not SpecifierSet(spec).contains(version, prereleases=True):
+                problems.append(f".python-version {version} does not satisfy {spec}")
+    return finish("W2", problems, f"requires-python {sorted(set(map(str, ranges.values())))}")
+
+
+def deptry_issues(member: str, tests: bool) -> list[str]:
+    """deptry's issue lines for a member's source (tests excluded) or for its tests.
+
+    Options given on the command line replace the member's ``[tool.deptry]`` values, so the
+    lists passed here are merged with that table.
+    """
+    config = ROOT / "packages" / member / "pyproject.toml"
+    table = load_toml(config).get("tool", {}).get("deptry", {})
+    package = member_package(member)
+    command = ["deptry", "--config", relative(config), "--no-ansi"]
+    if tests:
+        folder = ROOT / "packages" / member / "src" / str(package) / "tests"
+        if package is None or not folder.is_dir():
+            return []
+        excludes = [item for item in table.get("exclude", []) if "tests" not in item]
+        for item in excludes or [r"\.venv"]:
+            command += ["--exclude", item]
+        for item in sorted(set(table.get("known_first_party", [])) | {package}):
+            command += ["--known-first-party", item]
+        ignores = sorted(set(table.get("ignore", [])) | {"DEP002"})
+        groups = sorted(set(table.get("non_dev_dependency_groups", [])) | {"test"})
+        command += ["--ignore", ",".join(ignores), "--non-dev-dependency-groups", ",".join(groups)]
+        command.append(relative(folder))
+    else:
+        for item in [*table.get("extend_exclude", []), ".*/tests/"]:
+            command += ["--extend-exclude", item]
+        command.append(f"packages/{member}/src")
+    done = uv_run(*command)
+    output = done.stdout + done.stderr
+    issues = [line for line in output.splitlines() if re.search(r": DEP\d{3} ", line)]
+    if done.returncode not in (0, 1) or (done.returncode == 1 and not issues):
+        issues.append(f"deptry exited {done.returncode}: {tail(output)}")
+    return issues
+
+
+def check_w3() -> str:
+    """W3: deptry on each member's source, and on its tests with the ``test`` group as non-dev."""
+    problems = []
+    for member in members():
+        for tests in (False, True):
+            label = "tests" if tests else "src"
+            problems += [f"{member} {label}: {issue}" for issue in deptry_issues(member, tests)]
+    groups = counts_by(problems, lambda problem: problem.split(":", 1)[0].replace(" ", "/"))
+    return finish("W3", problems, f"{len(problems)} deptry issues ({groups})")
+
+
+def check_w4() -> str:
+    """W4: every non-test module of every member imports; the collection reports zero errors."""
+    problems = []
+    packages = [package for package in map(member_package, members()) if package]
+    with tempfile.TemporaryDirectory() as tmp:
+        env = help_env()
+        env["NFP_BASE_DIR"] = tmp
+        done = proc([sys.executable, "-c", _IMPORT_WALK, *packages], cwd=Path(tmp), env=env)
+    try:
+        walked = json.loads(tail(done.stdout))
+    except json.JSONDecodeError:
+        walked = {"count": 0, "failures": [f"import walk exited {done.returncode}: "
+                                           f"{tail(done.stderr)}"]}
+    problems += walked["failures"]
+    code, count, errors, summary = collect_tests()
+    if code != 0 or errors:
+        problems.append(f"pytest --collect-only exited {code}: {summary}")
+    return finish("W4", problems, f"{walked['count']} modules imported; {summary}")
+
+
+def check_w6() -> str:
+    """W6: no ``sys.path`` edit or search-path variable; the root tests pass."""
+    problems = []
+    done = proc(["git", "grep", "-nE", PATH_HACK, "--", "*.py", "*.toml", "*.yml"])
+    problems += [line.split(":", 2)[0] + ":" + line.split(":", 2)[1] + " path hack"
+                 for line in done.stdout.splitlines()]
+    missing = [path for path in ROOT_TESTS if not (ROOT / path).is_file()]
+    if missing:
+        finish("W6", problems)
+        report("W6", "skipped", f"no root test: {' '.join(missing)} missing")
+        return "fail" if problems else "skipped"
+    tests = uv_run("pytest", "-q", "-p", "no:cacheprovider", "--no-cov", *ROOT_TESTS)
+    if tests.returncode != 0:
+        problems.append(f"root tests exited {tests.returncode}: {tail(tests.stdout)}")
+    return finish("W6", problems, f"root tests: {tail(tests.stdout)}")
+
+
+def check_w7() -> str:
+    """W7: each console entry point runs and exits 0."""
+    problems = []
+    for command in ENTRY_POINTS:
+        done = uv_run(*command, env=help_env())
+        if done.returncode != 0:
+            problems.append(f"{' '.join(command)} exited {done.returncode}")
+    return finish("W7", problems, f"{len(ENTRY_POINTS)} entry points")
+
+
+def removed_test_rows() -> int:
+    """The ledger's ``removed`` rows whose Item is a test id (it holds ``::``)."""
+    return sum(1 for item, category in ledger_rows(LEDGER)
+               if category == "removed" and "::" in item)
+
+
+def check_w8() -> str:
+    """W8: one ruff config; ``ruff check .`` passes; one workflow; the test count holds.
+
+    The count rule: the collected count plus the ledger's removed test rows equals the
+    baseline's 1,760. A moved test keeps its count, so moved rows do not enter it.
+    """
+    problems = []
+    for path in pyproject_paths()[1:]:
+        if "[tool.ruff" in path.read_text():
+            problems.append(f"{relative(path)} has a [tool.ruff] table")
+    problems += [f"{path} is tracked" for path in tracked_files()
+                 if os.path.basename(path) in ("ruff.toml", ".ruff.toml")]
+    ruff = uv_run("ruff", "check", ".", "--output-format", "concise")
+    if ruff.returncode != 0:
+        problems.append(f"ruff check . exited {ruff.returncode}: {tail(ruff.stdout)}")
+    workflows = [path for path in tracked_files() if path.startswith(WORKFLOWS + "/")]
+    if len(workflows) != 1:
+        problems.append(f"{len(workflows)} tracked workflow files, expected 1")
+    code, count, errors, summary = collect_tests()
+    removed = removed_test_rows()
+    if count + removed != BASELINE_TEST_COUNT:
+        problems.append(f"{count} collected + {removed} removed in the ledger "
+                        f"!= {BASELINE_TEST_COUNT} in the baseline")
+    return finish("W8", problems, f"{count} tests collected, {removed} removed in the ledger")
+
+
+def check_w10() -> str:
+    """W10: in a new clone of HEAD: ``uv sync --frozen``, the ``code`` level, the package build.
+
+    Only committed work is cloned. ``.banned-terms`` is copied in; ``.monorepo-local`` is not.
+    """
+    head = git("rev-parse", "HEAD").strip()
+    env = {key: value for key, value in os.environ.items() if key != "VIRTUAL_ENV"}
+    problems = []
+    with tempfile.TemporaryDirectory() as tmp:
+        clone = Path(tmp) / "repo"
+        steps = [
+            ["git", "clone", "--quiet", "--no-checkout", str(ROOT), str(clone)],
+            ["git", "-C", str(clone), "checkout", "--quiet", "--detach", head],
+        ]
+        for command in steps:
+            done = proc(command, cwd=Path(tmp), env=env)
+            if done.returncode != 0:
+                return finish("W10", [f"{' '.join(command[:3])} exited {done.returncode}"])
+        if BANNED_TERMS_FILE.is_file():
+            (clone / BANNED_TERMS_FILE.name).write_bytes(BANNED_TERMS_FILE.read_bytes())
+        for command in (
+            ["uv", "sync", "--frozen"],
+            ["uv", "run", "--frozen", "python", "scripts/check.py", "code"],
+            ["uv", "build", "--all-packages"],
+        ):
+            done = proc(command, cwd=clone, env=env)
+            label = " ".join(command)
+            if done.returncode == 0:
+                report("W10", "pass", label)
+                continue
+            failing = re.search(r"^code fail failed: (.*)$", done.stdout, re.MULTILINE)
+            detail = failing.group(1) if failing else tail(done.stderr or done.stdout)
+            problems.append(f"{label} exited {done.returncode}: {detail}")
+            if command[1] == "sync":
+                break
+    return finish("W10", problems, f"clone of {head[:7]}")
+
+
+def check_w11() -> str:
+    """W11: only ``packages/[removed]`` and the model dependents import the model stack."""
+    files = git("grep", "-lE", SEAL, "--", "*.py", ok=(0, 1)).split()
+    problems = [f"{path} imports the model stack" for path in files
+                if not path.startswith(MODEL_MEMBER) and path not in MODEL_DEPENDENTS]
+    return finish("W11", problems, f"{len(files)} importing files")
+
+
+def check_w12() -> str:
+    """W12: every ``version`` in the eight ``pyproject.toml`` files is equal."""
+    versions = {relative(path): load_toml(path)["project"].get("version")
+                for path in pyproject_paths()}
+    problems = []
+    if len(set(versions.values())) != 1:
+        problems = [f"{path} version {value}" for path, value in sorted(versions.items())]
+    return finish("W12", problems, f"versions {sorted(set(map(str, versions.values())))}")
+
+
+def check_w14() -> str:
+    """W14: every ``name==version`` pair of the baseline's lockfile is in ``uv.lock``."""
+    lock = load_toml(ROOT / "uv.lock")
+    pairs = {f"{package['name']}=={package['version']}"
+             for package in lock.get("package", []) if "version" in package}
+    baseline = [line.strip() for line in LOCK_PAIRS.read_text().splitlines() if line.strip()]
+    problems = [f"{pair} no longer locked" for pair in baseline if pair not in pairs]
+    return finish("W14", problems, f"{len(baseline)} baseline pairs, {len(pairs)} locked")
+
+
+def bare_init(path: Path) -> bool:
+    """Whether an ``__init__.py`` is empty or holds only a docstring and ``__all__``."""
+    import ast
+
+    if path.name != "__init__.py":
+        return False
+    for node in ast.parse(path.read_text()).body:
+        docstring = isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
+        names = getattr(node, "targets", None) or [getattr(node, "target", None)]
+        all_list = isinstance(node, (ast.Assign, ast.AnnAssign)) and any(
+            isinstance(name, ast.Name) and name.id == "__all__" for name in names
+        )
+        if not (docstring or all_list):
+            return False
+    return True
+
+
+def check_d1() -> str:
+    """D1: no identical pair of tracked ``.py`` files; no top-level name in two members.
+
+    The name scan reads non-test source only (``src/<pkg>``, ``tests`` folders skipped). A
+    duplicate name passes when it is ``main`` or every copy lies in the transport modules.
+    """
+    import ast
+
+    problems = []
+    by_hash: dict[str, list[str]] = {}
+    for path in tracked_files():
+        full = ROOT / path
+        if path.endswith(".py") and full.is_file() and not bare_init(full):
+            by_hash.setdefault(sha256(full.read_bytes()), []).append(path)
+    problems += [f"identical: {' '.join(paths)}" for paths in by_hash.values() if len(paths) > 1]
+    defined: dict[str, set[tuple[str, str]]] = {}
+    for path in tracked_files():
+        parts = path.split("/")
+        if not (path.endswith(".py") and len(parts) > 3 and parts[0] == "packages"
+                and parts[2] == "src" and "tests" not in parts):
+            continue
+        for node in ast.parse((ROOT / path).read_text()).body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                defined.setdefault(node.name, set()).add((parts[1], path))
+    for name, places in sorted(defined.items()):
+        if len({member for member, _ in places}) < 2 or name == CLI_MAIN:
+            continue
+        paths = sorted(path for _, path in places)
+        if all(path in TRANSPORT_MODULES for path in paths):
+            continue
+        problems.append(f"{name} defined in {' '.join(paths)}")
+    return finish("D1", problems)
+
+
+def vulture_reasonless(names: list[str], text: str) -> list[str]:
+    """The allowlisted names with no ``#`` reason after the name on its own line of ``text``."""
+    missing = []
+    for name in names:
+        quoted = re.compile(r"[\"']" + re.escape(name) + r"[\"']")
+        lines = [line for line in text.splitlines() if quoted.search(line)]
+        if not any("#" in line[quoted.search(line).end():] for line in lines):
+            missing.append(name)
+    return missing
+
+
+def counts_by(problems: list[str], key) -> str:
+    """``key=count`` for each group of problems, sorted by key: a per-group tally for a detail."""
+    tally: dict[str, int] = {}
+    for problem in problems:
+        tally[key(problem)] = tally.get(key(problem), 0) + 1
+    return " ".join(f"{name}={number}" for name, number in sorted(tally.items()))
+
+
+def check_d2() -> str:
+    """D2: vulture at 60% finds nothing beyond the ``[tool.vulture]`` allowlist.
+
+    vulture reads that table itself from the root ``pyproject.toml``; this step only checks
+    that each allowlisted name carries a reason. With no table there is no allowlist.
+    """
+    pyproject = ROOT / "pyproject.toml"
+    table = load_toml(pyproject).get("tool", {}).get("vulture")
+    paths = sorted(relative(path) for path in ROOT.glob("packages/*/src")) + ["scripts"]
+    done = uv_run("vulture", *paths, "--min-confidence", "60")
+    hits = [line for line in done.stdout.splitlines() if "% confidence)" in line]
+    problems = list(hits)
+    if done.returncode not in (0, 3) or (done.returncode == 3 and not hits):
+        problems.append(f"vulture exited {done.returncode}: {tail(done.stderr or done.stdout)}")
+    if table is not None:
+        names = list(table.get("ignore_names", []))
+        problems += [f"pyproject.toml ignore_names {name} has no reason comment"
+                     for name in vulture_reasonless(names, pyproject.read_text())]
+    allowlist = "no [tool.vulture] allowlist" if table is None else "[tool.vulture] allowlist"
+    groups = counts_by(hits, lambda hit: "/".join(hit.split("/")[:2]) if hit.startswith(
+        "packages/") else hit.split("/", 1)[0])
+    return finish("D2", problems, f"{len(hits)} vulture hits ({groups}); {allowlist}")
+
+
+def check_d3() -> str:
+    """D3: ruff F401, F841 and F811 pass, and no per-file-ignore exempts ``__init__.py``."""
+    problems = []
+    ruff = uv_run("ruff", "check", ".", "--select", "F401,F841,F811", "--output-format", "concise")
+    if ruff.returncode != 0:
+        problems += [line for line in ruff.stdout.splitlines() if re.search(r":\d+:\d+: F", line)]
+        problems.append(f"ruff exited {ruff.returncode}: {tail(ruff.stdout)}")
+    lint = load_toml(ROOT / "pyproject.toml").get("tool", {}).get("ruff", {}).get("lint", {})
+    for pattern, codes in lint.get("per-file-ignores", {}).items():
+        if pattern.endswith("__init__.py") and any(code.startswith("F") for code in codes):
+            problems.append(f"pyproject.toml per-file-ignores exempts {pattern} from {codes}")
+    return finish("D3", problems)
+
+
+def ruff_glob_matches(pattern: str, files: list[str]) -> bool:
+    """Whether a ruff path pattern matches a tracked file (no slash: match the basename)."""
+    import fnmatch
+
+    pattern = pattern.rstrip("/")
+    for path in files:
+        target = path if "/" in pattern else os.path.basename(path)
+        if fnmatch.fnmatch(target, pattern) or path.startswith(pattern + "/"):
+            return True
+    return False
+
+
+def claude_md_variables() -> list[str]:
+    """The variable names in the first column of the root ``CLAUDE.md`` variable table."""
+    names: list[str] = []
+    in_table = False
+    for line in (ROOT / "CLAUDE.md").read_text().splitlines():
+        stripped = line.strip()
+        if stripped.startswith("| Variable |"):
+            in_table = True
+            continue
+        if in_table and not stripped.startswith("|"):
+            break
+        if in_table and not stripped.startswith("|---"):
+            names += ENV_NAME.findall(stripped.strip("|").split("|", 1)[0])
+    return names
+
+
+def check_d6() -> str:
+    """D6: each pytest marker is used; each ruff ignore or exclude path matches a tracked file;
+    each variable of the ``CLAUDE.md`` table is named by a ``.py`` file that reads it."""
+    problems = []
+    config = load_toml(ROOT / "pyproject.toml")
+    texts = {path: "\n".join(lines) for path, lines in tracked_text().items()
+             if path.endswith(".py")}
+    markers = config.get("tool", {}).get("pytest", {}).get("ini_options", {}).get("markers", [])
+    for marker in markers:
+        name = marker.split(":", 1)[0].strip()
+        used = re.compile(r"\bmark\." + re.escape(name) + r"\b")
+        if not any(used.search(text) for text in texts.values()):
+            problems.append(f"pytest marker {name} is used by no test")
+    ruff = config.get("tool", {}).get("ruff", {})
+    patterns = [("per-file-ignores", p) for p in ruff.get("lint", {}).get("per-file-ignores", {})]
+    patterns += [(key, p) for key in ("exclude", "extend-exclude") for p in ruff.get(key, [])]
+    files = tracked_files()
+    for key, pattern in patterns:
+        if not ruff_glob_matches(pattern, files):
+            problems.append(f"ruff {key} {pattern} matches no tracked file")
+    readers = {path: text for path, text in texts.items()
+               if path not in ENV_SCAN_SKIP}
+    for name in claude_md_variables():
+        if not any(name in text for text in readers.values()):
+            problems.append(f"CLAUDE.md variable {name} is read by no .py file")
+    return finish("D6", problems)
+
+
+def check_d7() -> str:
+    """D7: each file in ``scripts/`` is the check script, a kept script or a model dependent."""
+    allowed = set(KEPT_SCRIPTS) | {path for path in MODEL_DEPENDENTS if path.startswith("scripts/")}
+    problems = [f"{path} is not a kept script" for path in tracked_files()
+                if path.startswith("scripts/") and path not in allowed]
+    return finish("D7", problems)
+
+
+def check_d9() -> str:
+    """D9: no documentation-site or site-workflow file of the source repositories is tracked."""
+    problems = [f"{path} is tracked" for path in tracked_files() if D9_PATTERN.search(path)]
+    return finish("D9", problems)
+
+
+def check_interrogate() -> str:
+    """Docstring coverage: ``interrogate -c pyproject.toml packages`` at 100%."""
+    done = uv_run("interrogate", "-c", "pyproject.toml", "packages")
+    problems = []
+    if done.returncode != 0:
+        for line in done.stdout.splitlines():
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if len(cells) == 5 and cells[2].isdigit() and int(cells[2]) and cells[0] != "TOTAL":
+                problems.append(f"{cells[0]} {cells[2]} missing")
+        problems.append(f"interrogate exited {done.returncode}")
+    result = re.search(r"RESULT: .*?\)", done.stdout)
+    return finish("interrogate", problems, result.group(0) if result else tail(done.stdout))
+
+
+def check_outcomes() -> str:
+    """The default suite's outcomes equal the baseline's, after the ledger's moves."""
+    code = outcomes_compare(DEFAULT_OUTCOMES, False, LEDGER, limit=MAX_LISTED)
+    return "fail" if code else "pass"
+
+
+def check_golden() -> str:
+    """The golden hashes equal the baseline's."""
+    return "fail" if golden_compare(BASELINE_GOLDENS, limit=MAX_LISTED) else "pass"
+
+
+#: The ``code`` level's steps after ``docs``, in order. W10 runs only with ``--fresh-clone``.
+CODE_STEPS = (
+    ("W1", check_w1),
+    ("W2", check_w2),
+    ("W3", check_w3),
+    ("W4", check_w4),
+    ("W6", check_w6),
+    ("W7", check_w7),
+    ("W8", check_w8),
+    ("W10", check_w10),
+    ("W11", check_w11),
+    ("W12", check_w12),
+    ("W14", check_w14),
+    ("D1", check_d1),
+    ("D2", check_d2),
+    ("D3", check_d3),
+    ("D6", check_d6),
+    ("D7", check_d7),
+    ("D9", check_d9),
+    ("interrogate", check_interrogate),
+    ("outcomes", check_outcomes),
+    ("golden", check_golden),
+)
+CODE_IDS = ("docs",) + tuple(name for name, _ in CODE_STEPS)
+
+
+def code(fresh_clone: bool, only: str | None) -> int:
+    """Run the ``code`` level: ``docs``, then each step; print the failing ids; return the code.
+
+    ``only`` is a comma-separated list of ids. W10 runs when ``fresh_clone`` is set or
+    ``only`` names it.
+    """
+    chosen = None if only is None else [part.strip() for part in only.split(",") if part.strip()]
+    unknown = sorted(set(chosen or []) - set(CODE_IDS))
+    if unknown:
+        report("code", "fail", f"unknown ids: {' '.join(unknown)}; known: {' '.join(CODE_IDS)}")
+        return 1
+    failed: list[str] = []
+    if chosen is None or "docs" in chosen:
+        failed += docs_failures()
+    for name, step in CODE_STEPS:
+        if chosen is not None and name not in chosen:
+            continue
+        if name == "W10" and not fresh_clone and chosen is None:
+            report("W10", "skipped", "runs only with --fresh-clone")
+            continue
+        try:
+            status = step()
+        except CheckError as exc:
+            report(name, "fail", str(exc).splitlines()[0] if str(exc) else "error")
+            status = "fail"
+        if status == "fail":
+            failed.append(name)
+    if failed:
+        report("code", "fail", f"failed: {' '.join(failed)}")
+        return 1
+    report("code", "pass", "no step failed")
     return 0
 
 
@@ -811,6 +1499,12 @@ def parser() -> argparse.ArgumentParser:
     compare.add_argument("--moves", type=Path, help="the ledger whose moved/removed rows apply")
 
     levels.add_parser("docs", help="W5, W9, W13 and the secret scan (git and stdlib only)")
+
+    code_level = levels.add_parser("code", help="docs, then every other wiring and dead-code step")
+    code_level.add_argument("--fresh-clone", action="store_true",
+                            help="also run W10 in a new clone of HEAD")
+    code_level.add_argument("--only", metavar="ID[,ID...]",
+                            help=f"run only these ids: {','.join(CODE_IDS)}")
     return top
 
 
@@ -823,6 +1517,7 @@ def main(argv: list[str] | None = None) -> int:
         ("outcomes", "capture"): lambda: outcomes_capture(args.out, args.full),
         ("outcomes", "compare"): lambda: outcomes_compare(args.baseline, args.full, args.moves),
         ("docs", None): docs,
+        ("code", None): lambda: code(args.fresh_clone, args.only),
     }
     action = getattr(args, "action", None)
     try:
