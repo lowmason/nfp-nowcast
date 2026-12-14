@@ -10,10 +10,13 @@ Levels (subcommands):
   [--moves <ledger.md>]``: the outcome of every test id.
 - ``docs``: W5 (banned terms, home paths, early work dates), W9 (the ``CLAUDE.md`` hierarchy),
   W13 (dangling repository paths) and a secret scan. Needs git and a system Python only.
-- ``code [--fresh-clone] [--only ID[,ID...]]``: ``docs``, then W1-W4, W6-W8, W10 (only with
+- ``code [--fresh-clone] [--only ID[,ID...] | --except ID[,ID...]]``: ``docs``, then W1-W4, W6-W8, W10 (only with
   ``--fresh-clone``), W11, W12, W14, D1-D3, D6, D7, D9, interrogate, ``outcomes compare`` and
   ``golden compare``. Needs the synced workspace (``uv run``). It ends with a ``code`` line that
-  names every failing id.
+  names every failing id. ``--except`` leaves the listed ids out, and the ``code`` line then
+  names them (``skipped: ...``). ``--only`` and ``--except`` cannot be combined, and an
+  unknown or empty list is an error. With ``--fresh-clone``, the inner run gets the same
+  ``--except``.
 
 Each step prints ``<id> pass|fail|skipped <detail>``. The script exits 0 when nothing failed and
 1 otherwise. Module-level imports are stdlib only; third-party and workspace imports happen
@@ -1155,10 +1158,11 @@ def check_w8() -> str:
     return finish("W8", problems, f"{count} tests collected, {removed} removed in the ledger")
 
 
-def check_w10() -> str:
+def check_w10(skip: list[str] | None = None) -> str:
     """W10: in a new clone of HEAD: ``uv sync --frozen``, the ``code`` level, the package build.
 
     Only committed work is cloned. ``.banned-terms`` is copied in; ``.monorepo-local`` is not.
+    ``skip`` is passed on to the inner ``code`` run as ``--except``.
     """
     head = git("rev-parse", "HEAD").strip()
     env = {key: value for key, value in os.environ.items() if key != "VIRTUAL_ENV"}
@@ -1177,7 +1181,8 @@ def check_w10() -> str:
             (clone / BANNED_TERMS_FILE.name).write_bytes(BANNED_TERMS_FILE.read_bytes())
         for command in (
             ["uv", "sync", "--frozen"],
-            ["uv", "run", "--frozen", "python", "scripts/check.py", "code"],
+            ["uv", "run", "--frozen", "python", "scripts/check.py", "code"]
+            + (["--except", ",".join(skip)] if skip else []),
             ["uv", "build", "--all-packages"],
         ):
             done = proc(command, cwd=clone, env=env)
@@ -1471,35 +1476,42 @@ def step_error(exc: Exception) -> str:
     return f"{type(exc).__name__}: {message}" if message else type(exc).__name__
 
 
-def code(fresh_clone: bool, only: str | None) -> int:
+def code(fresh_clone: bool, only: str | None, skip: str | None = None) -> int:
     """Run the ``code`` level: ``docs``, then each step; print the failing ids; return the code.
 
     ``only`` is a comma-separated list of ids. W10 runs when ``fresh_clone`` is set or
-    ``only`` names it.
+    ``only`` names it. ``skip`` is a comma-separated list of ids to leave out. It fails closed:
+    ``only`` with ``skip``, an empty list and an unknown id are all errors. The final line names
+    the skipped ids.
     """
+    if only is not None and skip is not None:
+        report("code", "fail", "--only and --except cannot be used together")
+        return 1
     chosen = None if only is None else [part.strip() for part in only.split(",") if part.strip()]
-    if chosen is not None and not chosen:
+    skipped = None if skip is None else [part.strip() for part in skip.split(",") if part.strip()]
+    if (chosen is not None and not chosen) or (skipped is not None and not skipped):
         report("code", "fail", "no ids given")
         return 1
-    unknown = sorted(set(chosen or []) - set(CODE_IDS))
+    unknown = sorted((set(chosen or []) | set(skipped or [])) - set(CODE_IDS))
     if unknown:
         report("code", "fail", f"unknown ids: {' '.join(unknown)}; known: {' '.join(CODE_IDS)}")
         return 1
+    skipped = skipped or []
     failed: list[str] = []
-    if chosen is None or "docs" in chosen:
+    if "docs" not in skipped and (chosen is None or "docs" in chosen):
         try:
             failed += docs_failures()
         except Exception as exc:  # noqa: BLE001 - report every step, then carry on
             report("docs", "fail", step_error(exc))
             failed.append("docs")
     for name, step in CODE_STEPS:
-        if chosen is not None and name not in chosen:
+        if (chosen is not None and name not in chosen) or name in skipped:
             continue
         if name == "W10" and not fresh_clone and chosen is None:
             report("W10", "skipped", "runs only with --fresh-clone")
             continue
         try:
-            status = step()
+            status = step(skipped) if name == "W10" else step()
         except Exception as exc:  # noqa: BLE001 - report every step, then carry on
             report(name, "fail", step_error(exc))
             status = "fail"
@@ -1508,7 +1520,8 @@ def code(fresh_clone: bool, only: str | None) -> int:
     if failed:
         report("code", "fail", f"failed: {' '.join(failed)}")
         return 1
-    report("code", "pass", "no step failed")
+    note = f" (skipped: {' '.join(skipped)})" if skipped else ""
+    report("code", "pass", f"no step failed{note}")
     return 0
 
 
@@ -1550,6 +1563,9 @@ def parser() -> argparse.ArgumentParser:
                             help="also run W10 in a new clone of HEAD")
     code_level.add_argument("--only", metavar="ID[,ID...]",
                             help=f"run only these ids: {','.join(CODE_IDS)}")
+    code_level.add_argument("--except", dest="skip", metavar="ID[,ID...]",
+                            help=f"run every step except these ids (not with --only): "
+                                 f"{','.join(CODE_IDS)}")
     return top
 
 
@@ -1562,7 +1578,7 @@ def main(argv: list[str] | None = None) -> int:
         ("outcomes", "capture"): lambda: outcomes_capture(args.out, args.full),
         ("outcomes", "compare"): lambda: outcomes_compare(args.baseline, args.full, args.moves),
         ("docs", None): docs,
-        ("code", None): lambda: code(args.fresh_clone, args.only),
+        ("code", None): lambda: code(args.fresh_clone, args.only, args.skip),
     }
     action = getattr(args, "action", None)
     try:

@@ -413,3 +413,30 @@ D6 fail 2 problems
 ```text
 code fail no ids given
 ```
+
+**`--except`.** The option leaves the listed ids out and fails closed. Each run below was made
+in a scratch clone of the committed tree.
+
+- `--except D9,NOPE` exits 1:
+
+```text
+code fail unknown ids: NOPE; known: docs W1 W2 W3 W4 W6 W7 W8 W10 W11 W12 W14 D1 D2 D3 D6 D7 D9 interrogate outcomes golden
+```
+
+- `--except ""` exits 1:
+
+```text
+code fail no ids given
+```
+
+- `--only W1 --except D1` exits 1:
+
+```text
+code fail --only and --except cannot be used together
+```
+
+- `--except D1,D2,D3,D6,D7` exits 0, and the last line names the skipped ids:
+
+```text
+code pass no step failed (skipped: D1 D2 D3 D6 D7)
+```
