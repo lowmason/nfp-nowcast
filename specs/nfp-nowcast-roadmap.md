@@ -55,7 +55,7 @@ Approved by the owner, 2026-12-13, at the roadmap merge: the merged stage order,
 
 Order, merged 2026-12-13: the data source repository's stages that Stage 1 needs run first, in their own dependency order (S2.3 before S2.2c before S2.2d before S2.3b before S3; S4.1 before S4.2; S5.1 before S5.2). Stage 1 needs release-paired CES prints and QCEW through the producer, because the legacy store is lost. S5.6 follows the headline stages it does not block. S6.1 and S6.2 come before Stage 7's unattended runs. An S-stage entry keeps its data-source text; its terms (Stage n, M, P, V, R and plan numbers) resolve in specs/bls-stats-merge-roadmap.md, specs/bls-stats-merge.md and specs/bls-stats-spec-roadmap.md. The finished specs, findings and plans they cite (`specs/completed/…`, `specs/plans/completed/…`, "plan <id>, Handoff") were not imported: they live in the private data source repository at commit `b962b21`.
 
-- [ ] Stage S2.3: Classification and delta rules (Stage 6)
+- [x] Stage S2.3: Classification and delta rules (Stage 6)
       Objective: Run Stage 6 over observed and seed events, with N2's and N3's findings raised in `classify`. Archive events' footprint and counters, `prints_as_of` and `qcew_revision_magnitude` are S2.3b's (Resolved at resume, 2026-09-25, at S2.3's scope check).
       Spec: Stage 6 (less `prints_as_of`); Req 10's N2 and N3 (their findings: S2.2b spec, C3 and Out of scope); P1 (Req 10 footprint columns; Req 13's counters on observed and seed rows); P8 (Req 13 and Req 16 exemptions); BLS F4 (Req 12's 14 GiB budget, as amended by plan 29); S1.1 findings §10; S1.3b spec, C1 and Out of scope (`releases/profiles.py`); S2.2 spec and plan 28, Handoff; S2.2b spec and plan 29, Handoff
       Gap closed: Stage 6's rows, less `prints_as_of`; Req 10's N2 and N3 findings; P1 and P8 in part; deferred: plan 29's M4
@@ -63,6 +63,8 @@ Order, merged 2026-12-13: the data source repository's stages that Stage 1 needs
       Produces: Stage 6's products less `prints_as_of`, with N2's and N3's findings; `footprint` and the counter rules, which S2.3b applies to archive events
       Exit: Stage 6's exit; N2's and N3's checks run in `classify`, and a fixture event that breaks either writes its finding; an `announcement` event bypasses `classify`, `footprint` and the breaker (P8); BLS V2 re-gated under Req 12's 14 GiB with `classify` and the counters in the commit, BED's full-history file included (BLS F4; plan 29, Handoff); `releases/profiles.py` is retired, and nothing imports it, with its deleted baseline tests appended to V1's kit (Conventions); plan 29's M4 Done-when
       ROUTING: brainstorming
+      > Stage S2.3: COMPLETE (2026-12-14) — implemented by plan 30 (specs/plans/completed/30-bls-stats-merge-s2.3.md). V11's probe is plan 30, Task 11, and the BLS spec's V11 (A5): the JOLTS state family keeps the interim rule. Its Handoff section names what S2.2c, S2.3b and S6.1 consume: the seam's `classify`, the permanent counters S2.2c writes, and C11's CES half, which Task 11 ran.
+      > Next: resume the roadmap.
 
 - [ ] Stage S2.2c: Native change-log store: the live seed commit, reparse and runner move (Stage 5)
       Objective: Run S2.2b's live procedure on the real root as one sequence after S2.3: the seed commit, `reparse` of the pending vintages, then the runner's move to the merge, whose daily cycle parses.

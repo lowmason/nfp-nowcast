@@ -1,5 +1,7 @@
 # bls-stats merge, Stage S2.3 — Classification and Delta Rules: `footprint`, `classify` and the Counters Implementation Plan
 
+**Status: COMPLETE (2026-12-14)** — executed via subagent-driven-development; deferred items in specs/deferred_items.md
+
 > **For agentic workers:** REQUIRED SUB-SKILL: implement this plan task-by-task via subagent-driven-development (the default) — or executing-plans when your human partner chose inline execution at the handoff. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 > Roadmap: specs/nfp-nowcast-roadmap.md, Stage S2.3 — on plan completion, tick the stage and re-validate later stages against what shipped.
@@ -77,7 +79,7 @@ The recorded seam, if a task is added during execution: the breaker and the prof
 move to S2.3b, through derive-roadmap. It was not needed at planning.
 
 **Requirements:**
-- `specs/bls-stats-merge-s2.3.md`, the approved stage spec: owner decisions #1–8 and the nine
+- `specs/completed/bls-stats-merge-s2.3.md`, the approved stage spec: owner decisions #1–8 and the nine
   changes approved on the written spec; C1–C14; Testing, Amendments (A0–A6), Exit, Out of scope,
   Handoff to later stages and the Rollout note.
 - `specs/bls-stats-merge-roadmap.md`: the S2.3 entry; the resume blocks after S2.2b and at S2.3's
@@ -219,6 +221,12 @@ At completion, record each of these as a `> Deviation (n):` note, with its reaso
    N6's way out only; both changed with this stage. `native/reads.py` named `prints_as_of`
    "stage S2.3" and `native/catalog.py` "S2.3's catalog diff", which S2.3b and S6.1 now own.
 
+> Deviation (1) (2026-12-14): taken as planned. `releases.feeds._is_benchmark` asks whether a release publishes its family's annual period (Task 8).
+> Deviation (2) (2026-12-14): taken as planned. The probe ran as Task 11, late, after the runner captured both vintages.
+> Deviation (3) (2026-12-14): taken as planned. `benchmark_reference_period`'s first case counts per seasonality (Task 6); A3 carries it.
+> Deviation (4) (2026-12-14): changed by owner decision. The MkDocs site and the docs folder were removed on 2026-12-13, so Task 10's edits to doc pages, Task 11 Step 7's doc-page edit, and every `mkdocs build` were skipped. The `native/` docstring changes stand.
+> Deviation (2026-12-14): Task 12 ran in a worktree on `claude/cool-driscoll-d99e20`, not on `main` in the main checkout, after the repository's history was rewritten. The model package was removed and the baseline re-set (1,697 ids), so the plan's counts, `data/s0-baseline/compare_junit.py` and `allowed_removals.txt` no longer exist. The full gate is `pytest -m "not network"` plus `uv run python scripts/check.py code`; `black` is not installed, so `ruff format --check` stands in.
+
 ## Findings at planning (2026-09-25)
 
 - **The real root**, read only at 18:36, 20:11 and 20:39 EDT, each time with the agent idle:
@@ -323,7 +331,7 @@ At completion, record each of these as a `> Deviation (n):` note, with its reaso
 ## Global Constraints
 
 - **Plan name and completion.**
-  - This plan implements `specs/bls-stats-merge-s2.3.md`. At completion both retire: the plan to
+  - This plan implements `specs/completed/bls-stats-merge-s2.3.md`. At completion both retire: the plan to
     `specs/plans/completed/`, and the spec to `specs/completed/`, marked complete at its top.
   - S2.3 is ticked on the roadmap with the stamp's COMPLETE line under its ROUTING line.
   - Do **not** retire any of these; the roadmap's Completion section governs them:
@@ -422,7 +430,7 @@ At completion, record each of these as a `> Deviation (n):` note, with its reaso
 | `$P/native/footprint.py`, the vintage-model doc page | modify: the state rule the probe sets | 11 |
 | `data/s0-baseline/allowed_removals.txt` (gitignored) | append: V1's kit | 8 |
 | `specs/bls-stats-merge-roadmap.md`, `specs/deferred_items.md` | modify: completion | Completion |
-| this plan, `specs/bls-stats-merge-s2.3.md` | completion markup; retire | Completion |
+| this plan, `specs/completed/bls-stats-merge-s2.3.md` | completion markup; retire | Completion |
 
 ## Conventions
 
@@ -588,7 +596,7 @@ docstrings. Task 11 leaves the count as it is, under either state rule.
 ```bash
 git status --short
 git branch --show-current
-git log --oneline -1 -- specs/plans/30-bls-stats-merge-s2.3.md
+git log --oneline -1 -- specs/plans/completed/30-bls-stats-merge-s2.3.md
 git log --oneline a8ac645..HEAD
 ```
 
@@ -8285,7 +8293,7 @@ Produce the spec's three amendments with this script:
 
 ```bash
 D=$(date +%F) uv run --offline python - <<'EOF'
-"""A1, A3 and A4 of specs/bls-stats-merge-s2.3.md, verbatim at their places (plan 30, Task 10).
+"""A1, A3 and A4 of specs/completed/bls-stats-merge-s2.3.md, verbatim at their places (plan 30, Task 10).
 
 Each text is the stage spec's, with `YYYY-MM-DD` read as D, the day it runs, and `NN` as 30. A text
 goes after its anchor, the named place's last line, which must occur exactly once: as its own
@@ -8471,7 +8479,7 @@ not classify `routine` at 2026 M08.
   `data/s2.3/probe/v11.json`: `record`, `rule`, `reasons`, and C11's `jolts` and `ces` checks,
   which A5 reads; `footprint.JOLTS_STATE_RULE` set.
 
-- [ ] **Step 1: Check the window, the agent, the runner and the captures**
+- [x] **Step 1: Check the window, the agent, the runner and the captures**
 
 ```bash
 TZ=America/New_York date '+%F %T %Z'
@@ -8533,7 +8541,9 @@ captured`, go on: C11's CES half goes to S2.2c, and Step 6 says so.
 > `ces/ce.data.0.AllCESSeries: not yet captured` (CES's release is 2026-10-02), so C11's CES half
 > goes to S2.2c.
 
-- [ ] **Step 2: Clone the real root, and compare the counts**
+> Record (2026-12-14, 15:14 EST), the resumed attempt: `2026-12-14 15:14:55 EST` (outside 10:45–11:30 ET); `-	0	<agent-label>` (no cycle running); `b50a254`; `jolts/jt.data.1.AllItems: captured at 2026-09-29 15:00 UTC`; `ces/ce.data.0.AllCESSeries: captured at 2026-10-02 15:00 UTC`. Both captures are at or after their release instants, so the STOP above is cleared. The store held 4 JOLTS and 5 CES vintages after `T₀`.
+
+- [x] **Step 2: Clone the real root, and compare the counts**
 
 ```bash
 C=$PWD/data/s2.3/probe/store
@@ -8556,7 +8566,10 @@ symlink would not. Expected: two equal lines, the real root's then the clone's, 
 93, fetch_log 825, ingest_ledger 48, release_calendar 764`; the runner grows them.
 `STOP: … exists` means an earlier attempt left its clone: ask the owner before removing it.
 
-- [ ] **Step 3: Confirm the root the commands resolve**
+> Record (2026-12-14): the real root is the runner's store, `<runner root>`; it and its clone both read `file_vintage 128, fetch_log 7087, ingest_ledger 56, release_calendar 1029`. Step 3's line: `store_uri <repository>/data/s2.3/probe/store`.
+> Deviation (2026-12-14): `.env` does not set `NFP_STORE_URI`, so the plan's `data/store` reads `<runner root>`, and the clone's source is that path (no symlink). Task 11 runs in the worktree on `claude/cool-driscoll-d99e20`, not `main` (owner).
+
+- [x] **Step 3: Confirm the root the commands resolve**
 
 ```bash
 C=$PWD/data/s2.3/probe/store
@@ -8568,7 +8581,7 @@ It loads `.env` as the CLI's entry callback does, then reads the settings, with 
 root, and `load_dotenv` does not override a variable the command sets. A line naming `data/store`
 is a STOP: nothing may write until the commands resolve the clone.
 
-- [ ] **Step 4: Seed JOLTS and CES in the clone, each in its own process**
+- [x] **Step 4: Seed JOLTS and CES in the clone, each in its own process**
 
 ```bash
 C=$PWD/data/s2.3/probe/store
@@ -8598,7 +8611,9 @@ ces: parsed 8, skipped 0, failed 0, held 0, halted 0
 The seed is plan 25's run, so these counts do not move. At planning the peaks were 2.39 and
 2.44 GiB, in about 2 s each.
 
-- [ ] **Step 5: Re-parse their pending vintages, each in its own process**
+> Record (2026-12-14): `backfill-jolts	exit 0	peak 2.37 GiB	4.77 s`, `jolts: parsed 11, skipped 0, failed 0, held 0, halted 0`; `backfill-ces	exit 0	peak 2.37 GiB	4.86 s`, `ces: parsed 8, skipped 0, failed 0, held 0, halted 0`.
+
+- [x] **Step 5: Re-parse their pending vintages, each in its own process**
 
 ```bash
 C=$PWD/data/s2.3/probe/store
@@ -8623,7 +8638,10 @@ above 0 is a STOP: give the owner each such vintage with its `parse_error` from
 `ledger/file_vintage` and its findings (`NFP_STORE_URI="$C" uv run --offline bls-stats findings
 list --program <program>`).
 
-- [ ] **Step 6: Run the probe (C10) and the check (C11)**
+> Record (2026-12-14): `reparse-jolts	exit 0	peak 1.84 GiB	3.89 s`, `jolts: parsed 7, skipped 0, failed 0, held 0, halted 0`; `reparse-ces	exit 0	peak 1.96 GiB	7.77 s`, `ces: parsed 10, skipped 2, failed 0, held 0, halted 0`.
+> Deviation (2026-12-14): the runner had captured 4 JOLTS and 5 CES vintages after `T₀`, not one each, so `--pending` parsed them in order. The probe's "first `routine` event" is still the 2026-09-29 JOLTS and 2026-10-02 CES vintage. Every vintage parsed; none failed, held or halted.
+
+- [x] **Step 6: Run the probe (C10) and the check (C11)**
 
 ```bash
 C=$PWD/data/s2.3/probe/store
@@ -8787,7 +8805,17 @@ is a lower bound (C11), and the record keeps them. The real JOLTS file of 2026-0
 rows through 2025 M12 against national's 2026 M07, so the interim rule stands unless the
 2026-09-29 file closes that gap.
 
-- [ ] **Step 7: Set the state rule the probe found (C10)**
+> Record (2026-12-14): the probe's output, whole:
+> ```text
+> V11 record: at the 2026-09-29 release, whose declared `t_max` is 2026 M08, the national rows' newest period is 2026 M08 (SA) and 2026 M08 (NSA), and the state rows' 2025 M12 (SA) and 2025 M12 (NSA). The state periods it changed: SA none; NSA none.
+> rule: interim (SA: the state rows' newest period, 2025 M12, is not national's; NSA: the state rows' newest period, 2025 M12, is not national's)
+> jolts: routine event at 2026-09-29 14:00 UTC, declared 2026 M08 (2026-08-31); 0 cells observed outside the expected footprint
+> ces: routine event at 2026-10-02 12:30 UTC, declared 2026 M09 (2026-09-12); 0 cells observed outside the expected footprint
+> wrote data/s2.3/probe/v11.json
+> ```
+> JOLTS classified `routine` at 2026 M08, so no STOP; the interim rule stands.
+
+- [x] **Step 7: Set the state rule the probe found (C10)**
 
 `JOLTS_STATE_RULE` is `native/footprint.py`'s module default; no test pins it, and the suite
 passes under either rule (checked at planning). Make the one edit that matches Step 6's `rule:`
@@ -8847,19 +8875,24 @@ git add <the-vintage-model-doc-page>
 Expected: `808 passed, 7 deselected`, the same count under either rule, and the gate's
 other lines. Under the interim rule the second `git add` stages nothing.
 
-- [ ] **Step 8: Re-read the real root**
+> Record (2026-12-14): rule `interim`; `JOLTS_STATE_RULE` stays `"interim"`, with its docstring edited. Producer gate: `834 passed, 4 skipped, 7 deselected`, ruff clean.
+> Deviation (2026-12-14): the plan's `808`/`838` counts predate the removal of the model package and the re-baseline. The 4 skips are the `real_store` tests, which self-skip because `.env` sets no `NFP_STORE_URI`. `black` is not in the workspace, so `ruff format --check` ran instead and passed.
+
+- [x] **Step 8: Re-read the real root**
 
 Run the real-root guard (Conventions). Expected: its line, with `<n>` ≥ 93 and the runner at
 `b50a254`. The runner at `b50a254` writes no table S2.3's code writes, so the check holds across
 the cycles it ran meanwhile. Anything else is a STOP.
 
-- [ ] **Step 9: Apply A0, A2, A5 and A6, A5 with the probe's record**
+> Record (2026-12-14): `real root untouched by S2.3: 128 vintages, all pending, no event ids, no parse errors; runner at b50a254`.
+
+- [x] **Step 9: Apply A0, A2, A5 and A6, A5 with the probe's record**
 
 Produce the four amendments with this script, which reads Step 6's `v11.json`:
 
 ```bash
 D=$(date +%F) PROBE=data/s2.3/probe/v11.json uv run --offline python - <<'EOF'
-"""A0, A2, A5 and A6 of specs/bls-stats-merge-s2.3.md, verbatim at their places (plan 30, Task 11).
+"""A0, A2, A5 and A6 of specs/completed/bls-stats-merge-s2.3.md, verbatim at their places (plan 30, Task 11).
 
 Each text is the stage spec's, with `YYYY-MM-DD` read as D, the day it runs, and `NN` as 30. A text
 goes after its anchor, the named place's last line, which must occur exactly once: as its own
@@ -8969,7 +9002,7 @@ does not occur exactly once fails the script's assert before it writes: STOP and
 > S2.4's paragraph's last two lines, which occur exactly once; `2 files changed, 31 insertions(+)`
 > is unchanged.
 
-- [ ] **Step 10: Write the records**
+- [x] **Step 10: Write the records**
 
 Write the records into this plan, as `> Record (<D>): …` lines under the steps they belong to:
 - Step 1's five lines;
@@ -8981,10 +9014,10 @@ Write the records into this plan, as `> Record (<D>): …` lines under the steps
 
 The clone stays in place for the owner to remove.
 
-- [ ] **Step 11: Commit**
+- [x] **Step 11: Commit**
 
 ```bash
-git add specs/bls-stats-spec.md specs/bls-stats-spec-roadmap.md specs/plans/30-bls-stats-merge-s2.3.md
+git add specs/bls-stats-spec.md specs/bls-stats-spec-roadmap.md specs/plans/completed/30-bls-stats-merge-s2.3.md
 git diff --cached --name-status
 git commit -m "Record V11's probe and C11's check, set the JOLTS state rule, apply A0, A2, A5 and A6 (plan 30, Task 11)"
 ```
@@ -9091,12 +9124,14 @@ gate.
 - Consumes: Tasks 1–11.
 - Produces: `data/s2.3/after-task-final.xml`, and a resolved review.
 
-- [ ] **Step 1: Run the docs gate**
+> Record (2026-12-14), after Task 11, on the worktree: Step 1, interrogate `PASSED` at 100% (mkdocs gone). Step 2, `1599 passed, 69 skipped, 29 deselected` (the skips are the bridge and golden tests, whose export is lost), and `scripts/check.py code`: `outcomes compare pass ... differing=0`, `golden compare pass`, `code pass no step failed`. Step 3, every grep as expected (the control at 101), no cycle, ruff clean. Step 4, `23 passed`. Step 5 ran on 2026-09-26. Step 6, the runner at `b50a254`, the guard's line at 128 vintages, A0–A6 at `specs/bls-stats-spec.md:6` and `specs/bls-stats-spec-roadmap.md:1`, the probe's clone present, tree clean. The kit and the doc-page checks are gone (Deviation 4).
+
+- [x] **Step 1: Run the docs gate**
 
 Run the docs gate (Conventions). Expected: interrogate `PASSED` at 100%; mkdocs `Documentation
 built in …` (Exit 1).
 
-- [ ] **Step 2: Run the full gate**
+- [x] **Step 2: Run the full gate**
 
 Run the full gate (Conventions) with `<N>` = `final`.
 
@@ -9110,7 +9145,7 @@ lines Task 8 added to V1's kit; without them it reports those seven as regressio
 
 If V2 fails, STOP, as at Task 9 Step 3.
 
-- [ ] **Step 3: Check the boundaries and lint**
+- [x] **Step 3: Check the boundaries and lint**
 
 ```bash
 P=packages/bls-stats/src/bls_stats
@@ -9137,7 +9172,7 @@ Expected:
 - the import prints nothing: no cycle;
 - ruff prints `All checks passed!`.
 
-- [ ] **Step 4: Run the Exit's fixture checks by name**
+- [x] **Step 4: Run the Exit's fixture checks by name**
 
 ```bash
 P=packages/bls-stats/src/bls_stats
@@ -9175,7 +9210,7 @@ below; item 8 by the guard at every gate.
 
 Dispatch the final whole-branch reviewer (`code-reviewer`, Opus) with:
 - this plan;
-- the stage spec `specs/bls-stats-merge-s2.3.md`;
+- the stage spec `specs/completed/bls-stats-merge-s2.3.md`;
 - `git diff main...HEAD`.
 
 Triage each finding with receiving-code-review: fix, defer or reject, checking each against the
@@ -9183,7 +9218,7 @@ code before acting on it. A finding that needs a decision is a STOP (checkpoint)
 own commit, followed by its task's gate, then this task's Steps 1–4 again: the full gate re-runs
 after any fix.
 
-- [ ] **Step 6: Confirm the real root, the runner, the kit, the amendments and the tree**
+- [x] **Step 6: Confirm the real root, the runner, the kit, the amendments and the tree**
 
 ```bash
 git -C <runner-dir> log --oneline -1
@@ -9202,7 +9237,7 @@ Expected:
 - `specs/bls-stats-spec-roadmap.md:1` and `specs/bls-stats-spec.md:6`: A0–A6 applied (Exit 7);
 - `1`: M4's Done-when (Exit 6);
 - `ledger`, `raw` and `store`: the probe's clone, left for the owner;
-- `git status --short` prints nothing, or only ` M specs/plans/30-bls-stats-merge-s2.3.md`, this
+- `git status --short` prints nothing, or only ` M specs/plans/completed/30-bls-stats-merge-s2.3.md`, this
   plan's own notes, which Completion commits;
 - the guard's line.
 
@@ -9250,7 +9285,7 @@ Run these after Task 12, in this order, on the branch.
    - Add these lines under its ROUTING line, with `<rule>` the state rule Task 11 set:
 
      ```markdown
-           > Stage S2.3: COMPLETE (<D>) — implemented by plan 30 (specs/plans/30-bls-stats-merge-s2.3.md). V11's probe is plan 30, Task 11, and the BLS spec's V11 (A5): the JOLTS state family takes the <rule> rule. Its Handoff section names what S2.2c, S2.3b and S6.1 consume: the seam's `classify`, the permanent counters S2.2c writes, and C11's CES half if Task 11 handed it over.
+           > Stage S2.3: COMPLETE (<D>) — implemented by plan 30 (specs/plans/completed/30-bls-stats-merge-s2.3.md). V11's probe is plan 30, Task 11, and the BLS spec's V11 (A5): the JOLTS state family takes the <rule> rule. Its Handoff section names what S2.2c, S2.3b and S6.1 consume: the seam's `classify`, the permanent counters S2.2c writes, and C11's CES half if Task 11 handed it over.
            > Next: resume the roadmap.
      ```
 
@@ -9260,21 +9295,21 @@ Run these after Task 12, in this order, on the branch.
    - Record the completion first:
 
      ```bash
-     git add specs/plans/30-bls-stats-merge-s2.3.md specs/deferred_items.md specs/bls-stats-merge-roadmap.md
+     git add specs/plans/completed/30-bls-stats-merge-s2.3.md specs/deferred_items.md specs/bls-stats-merge-roadmap.md
      git commit -m "Record stage S2.3's completion: plan markup, deferred items, roadmap tick (plan 30)"
      ```
 
    - Then retire the plan and the stage spec together (Exit 9):
      - Mark the spec complete at top: insert, above its `**Status: APPROVED (owner,
        2026-09-25).**` line,
-       `**Status: COMPLETE (<D>)** — implemented by plan 30 (specs/plans/30-bls-stats-merge-s2.3.md).`
+       `**Status: COMPLETE (<D>)** — implemented by plan 30 (specs/plans/completed/30-bls-stats-merge-s2.3.md).`
        and a blank line.
      - Then move both, stage the spec's new lines, which `git mv` leaves unstaged, and commit:
 
        ```bash
-       git mv specs/plans/30-bls-stats-merge-s2.3.md specs/plans/completed/
-       git mv specs/bls-stats-merge-s2.3.md specs/completed/
-       git add specs/bls-stats-merge-s2.3.md
+       git mv specs/plans/completed/30-bls-stats-merge-s2.3.md specs/plans/completed/
+       git mv specs/completed/bls-stats-merge-s2.3.md specs/completed/
+       git add specs/completed/bls-stats-merge-s2.3.md
        git commit -m "chore(specs): retire plan 30"
        ```
 
@@ -9324,6 +9359,7 @@ The stage spec's Handoff section stands. This plan adds what the build settled.
   its module. `releases.feeds.parse_feed` read it, through `spec.profile.benchmark_rule`, to set
   `Release.is_benchmark`; Task 8 re-pointed it at `footprint.annual_period` (Planned departure 1).
   derive-roadmap's next resume records the correction. Nothing in `src/` reads `is_benchmark` now.
+- **QCEW without a `ref_date`** (Minor 9): when a QCEW release gives no `ref_date`, its declared `t_max` falls back to the first vintage's newest period, so the order of its two files decides it.
 - **The imports** stay one way: `native.footprint` imports only `core.periods` and `registry`,
   since `native.events` and `releases.feeds` import it, and nothing on `native.commit`'s chain
   imports `classify`, `bind` or `capture.calendar`, which imports `native.commit`.

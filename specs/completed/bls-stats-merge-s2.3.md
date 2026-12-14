@@ -4,6 +4,8 @@
 > (Scope check below). Staged by `specs/bls-stats-merge-roadmap.md`, Stage S2.3; do not derive a
 > roadmap from it.
 
+**Status: COMPLETE (2026-12-14)** — implemented by plan 30 (specs/plans/completed/30-bls-stats-merge-s2.3.md).
+
 **Status: APPROVED (owner, 2026-09-25).** Brainstormed under Opus and approved section by
 section, then on the written spec, with the changes made after the section approvals. Each owner
 answer is recorded under Owner decisions.

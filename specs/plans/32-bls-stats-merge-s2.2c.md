@@ -193,8 +193,8 @@ record it; no step assumes a value.
   CES half goes to S2.2c (Handoff)`. Its 2026-09-28 record predicts it did. If so, the follow-up
   after Completion runs the check; if not, there is no follow-up.
 - **I4, plan 30 retired:**
-  - `specs/plans/30-bls-stats-merge-s2.3.md` and
-    `specs/bls-stats-merge-s2.3.md` exist on `main`;
+  - `specs/plans/completed/30-bls-stats-merge-s2.3.md` and
+    `specs/completed/bls-stats-merge-s2.3.md` exist on `main`;
   - the roadmap's S2.3 entry is ticked.
 - **I5, JOLTS's 2026-09-29 vintage:** captured by the runner, as plan 30's Task 11 Step 1 records.
   Plan 30 cannot complete without it (C10), and this plan's `parsed` check (Conventions) asserts
@@ -2931,7 +2931,7 @@ Sunday.
 - [ ] **Step 10: Re-read the live root with plan 30's guard**
 
 Run plan 30's real-root guard for the last time, from the main checkout. It is in the Conventions
-of `specs/plans/30-bls-stats-merge-s2.3.md`. It reads `data/store` by its path, not
+of `specs/plans/completed/30-bls-stats-merge-s2.3.md`. It reads `data/store` by its path, not
 through `.env`, so the split leaves it valid, and its `b50a254` and "all pending" asserts still
 hold here. Expected: `real root untouched by S2.3: <n> vintages, all pending, no event ids, no
 parse errors; runner at b50a254`. The live seed inverts every assert, so this plan never runs it

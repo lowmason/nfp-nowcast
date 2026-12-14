@@ -40,7 +40,8 @@ STATE_RULES: tuple[str, ...] = ("interim", "national")
 national's routine stages and SA tolerance."""
 
 JOLTS_STATE_RULE: str = "interim"
-"""The JOLTS state family's rule, which V11's probe sets (C10): the interim rule until it does."""
+"""The JOLTS state family's rule, which V11's probe set (C10; its record is the BLS spec's V11):
+Req 13's interim rule."""
 
 SEASONALITIES: dict[str, tuple[str, ...]] = {
     "ces": ("S", "U"),
