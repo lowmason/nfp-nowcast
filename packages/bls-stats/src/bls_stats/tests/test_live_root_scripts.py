@@ -709,3 +709,17 @@ def test_refresh_resolves_a_live_root_named_through_a_linked_parent(
     result = _run(world, "refresh_dev_store.sh", str(dest))
     assert (result.returncode, result.stderr) == (2, f"STOP: {dest} is inside the live root\n")
     assert _files(world["live"]) == before
+
+
+def test_promote_move_accepts_a_runner_root_with_a_trailing_slash(world: dict[str, Path]) -> None:
+    """A runner `.env` that names the root with a trailing slash resolves the same root in the
+    bare environment, so `move` compares the two without the slash and succeeds."""
+    one, two, _ = _runner_world(world)
+    (world["runner"] / ".env").write_text(f"NFP_STORE_URI={world['live']}/\n")
+    (world["tmp"] / "resolved").write_text(f"{world['live']}/\n")
+    result = _run(world, "promote_runner.sh", "move", two, agent="")
+    assert result.returncode == 0, result.stderr
+    line = _git(world["runner"], "log", "--oneline", "-1")
+    assert result.stdout.splitlines()[-1] == (
+        f"moved: the runner is at {line}, from {one[:7]}; it resolves {world['live']}"
+    )

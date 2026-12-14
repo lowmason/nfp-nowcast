@@ -95,7 +95,7 @@ case "$step" in
     git -C "$runner" checkout --quiet --detach "$1" || stop "checkout failed"
     (cd "$runner" && uv sync --frozen --offline --package bls-stats) || stop "uv sync failed at $1"
     got=$(env -i HOME="$HOME" PATH=/usr/bin:/bin "$runner/.venv/bin/python" -c 'from dotenv import load_dotenv; from bls_stats.core.config import base_dir, load_settings; load_dotenv(base_dir() / ".env"); print(load_settings().store_uri)')
-    [ "$got" = "$live" ] || stop "in launchd's bare environment the runner resolves $got"
+    [ "$(trim "$got")" = "$live" ] || stop "in launchd's bare environment the runner resolves $got"
     echo "moved: the runner is at $(git -C "$runner" log --oneline -1), from ${from:0:7}; it resolves $live"
     ;;
   doctor)
