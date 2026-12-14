@@ -2,8 +2,7 @@
 
 ``release_date_for`` prefers the store's actual rev-0 vintage_date; callers
 without a store use ``first_friday_release`` (the BLS first-Friday-of-next-
-month rule, holiday-shifted). Kept local to avoid importing a private
-``release_dates`` symbol across packages.
+month rule, holiday-shifted).
 """
 from __future__ import annotations
 
@@ -12,11 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import polars as pl
-
-
-def _first_friday(year: int, month: int) -> date:
-    d = date(year, month, 1)
-    return d + timedelta(days=(4 - d.weekday()) % 7)
+from nfp_ingest.release_dates.vintage_dates import first_friday
 
 
 def first_friday_release(ref_month: date) -> date:
@@ -24,7 +19,7 @@ def first_friday_release(ref_month: date) -> date:
     next month; shifted +7 days if it lands on Jan 1 or Jul 4)."""
     y, m = ref_month.year, ref_month.month
     pm, py = (1, y + 1) if m == 12 else (m + 1, y)
-    friday = _first_friday(py, pm)
+    friday = first_friday(py, pm)
     if (friday.month == 1 and friday.day == 1) or (friday.month == 7 and friday.day == 4):
         friday += timedelta(days=7)
     return friday
