@@ -186,8 +186,7 @@ def test_the_trigger_requests_write_no_fetch_log_row(tmp_path) -> None:
     [
         (
             "Fri, 02 Oct 2026 12:29:00 GMT",
-            "not fresh: Last-Modified 2026-10-02T12:29:00+00:00 "
-            "before 2026-10-02T12:30:00+00:00",
+            "not fresh: Last-Modified 2026-10-02T12:29:00+00:00 before 2026-10-02T12:30:00+00:00",
         ),
         (None, "no Last-Modified"),
     ],
