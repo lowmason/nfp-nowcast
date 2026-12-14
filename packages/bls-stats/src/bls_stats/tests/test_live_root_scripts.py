@@ -5,7 +5,8 @@ Each test copies both scripts into a temporary repository and runs the copy unde
 with `HOME` a temporary directory, `PROMOTE_RUNNER_DIR` a temporary runner worktree whose own
 `.env` names a temporary live root, `PROMOTE_AGENT_LABEL` a made-up label, and fakes of `date`
 and `launchctl` first on `PATH`. So every path a script derives, from its own location or from
-`HOME`, is temporary, and no test reads the real runner, agent or store (M13). `cp -c` needs APFS, as the scripts do.
+`HOME`, is temporary, and no test reads the real runner, agent or store (M13). `cp -c` needs
+APFS, as the scripts do.
 """
 
 import os
@@ -260,3 +261,155 @@ def test_promote_run_hands_bls_stats_the_live_root(world: dict[str, Path]) -> No
         2,
         "STOP: this checkout's code has uncommitted changes\n",
     )
+
+
+def _main_checkout(world: dict[str, Path]) -> None:
+    """Make the temporary repository a clean `main` with a fake `bls-stats` in its `.venv`."""
+    repo = world["repo"]
+    fake = repo / ".venv" / "bin" / "bls-stats"
+    fake.parent.mkdir(parents=True)
+    fake.write_text('#!/bin/sh\necho "NFP_STORE_URI=$NFP_STORE_URI args=$*"\n')
+    fake.chmod(0o755)
+    git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.com"]
+    subprocess.run([*git, "init", "-q", "-b", "main"], check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "start"], check=True)
+
+
+@pytest.mark.parametrize("script", ["refresh_dev_store.sh", "promote_runner.sh"])
+def test_both_scripts_refuse_two_store_roots_in_the_runners_env(
+    world: dict[str, Path], script: str
+) -> None:
+    """A runner `.env` that names `NFP_STORE_URI` twice names no single live root."""
+    target = world["runner"] / ".env"
+    target.write_text(f"NFP_STORE_URI={world['live']}\nNFP_STORE_URI={world['live']}\n")
+    args = [str(world["tmp"] / "clone")] if script == "refresh_dev_store.sh" else ["root"]
+    result = _run(world, script, *args)
+    expected = f"STOP: {target} names no single NFP_STORE_URI\n"
+    assert (result.returncode, result.stderr, result.stdout) == (2, expected, "")
+
+
+@pytest.mark.parametrize("script", ["refresh_dev_store.sh", "promote_runner.sh"])
+def test_both_scripts_refuse_a_live_root_that_is_a_link(
+    world: dict[str, Path], script: str
+) -> None:
+    """A live root that is a link to a store is not a store root, though its `ledger/` exists."""
+    link = world["tmp"] / "linked-live"
+    link.symlink_to(world["live"])
+    (world["runner"] / ".env").write_text(f"NFP_STORE_URI={link}\n")
+    clone = world["tmp"] / "clone"
+    args = [str(clone)] if script == "refresh_dev_store.sh" else ["root"]
+    result = _run(world, script, *args)
+    assert (result.returncode, result.stderr) == (2, f"STOP: {link} is not a store root\n")
+    assert not clone.exists()
+
+
+@pytest.mark.parametrize("script", ["refresh_dev_store.sh", "promote_runner.sh"])
+def test_both_scripts_read_their_keys_from_the_checkouts_env(
+    world: dict[str, Path], script: str
+) -> None:
+    """With no seam set, the runner and the label come from the checkout's own `.env`."""
+    (world["repo"] / ".env").write_text(
+        f"NFP_RUNNER_DIR={world['runner']}\nNFP_AGENT_LABEL={LABEL}\n"
+    )
+    clone = world["tmp"] / "clone"
+    args = [str(clone)] if script == "refresh_dev_store.sh" else ["root"]
+    result = _run(world, script, *args, configured=False)
+    assert result.returncode == 0, result.stderr
+    if script == "promote_runner.sh":
+        assert result.stdout == f"{world['live']}\n"
+    else:
+        assert clone.is_dir()
+
+
+@pytest.mark.parametrize("key", ["NFP_RUNNER_DIR", "NFP_AGENT_LABEL"])
+@pytest.mark.parametrize("script", ["refresh_dev_store.sh", "promote_runner.sh"])
+def test_both_scripts_refuse_when_one_key_is_missing(
+    world: dict[str, Path], script: str, key: str
+) -> None:
+    """A checkout `.env` that sets only one of the two keys is refused, as is one with neither."""
+    values = {"NFP_RUNNER_DIR": str(world["runner"]), "NFP_AGENT_LABEL": LABEL}
+    del values[key]
+    (world["repo"] / ".env").write_text("".join(f"{k}={v}\n" for k, v in values.items()))
+    args = [str(world["tmp"] / "clone")] if script == "refresh_dev_store.sh" else ["root"]
+    result = _run(world, script, *args, configured=False)
+    expected = f"STOP: set NFP_RUNNER_DIR and NFP_AGENT_LABEL in {world['repo']}/.env\n"
+    assert (result.returncode, result.stderr, result.stdout) == (2, expected, "")
+
+
+def test_refresh_refuses_a_relative_destination(world: dict[str, Path]) -> None:
+    """A destination that is not absolute is refused before anything is made."""
+    result = _run(world, "refresh_dev_store.sh", "clones/rehearsal")
+    assert (result.returncode, result.stderr) == (
+        2,
+        "STOP: clones/rehearsal is not an absolute path\n",
+    )
+
+
+@pytest.mark.parametrize("inside", ["", "clone"])
+def test_refresh_refuses_a_destination_inside_the_live_root(
+    world: dict[str, Path], inside: str
+) -> None:
+    """The live root itself, or a path under it, is never a destination."""
+    dest = str(world["live"] / inside) if inside else str(world["live"])
+    before = _files(world["live"])
+    result = _run(world, "refresh_dev_store.sh", dest)
+    assert (result.returncode, result.stderr) == (2, f"STOP: {dest} is inside the live root\n")
+    assert _files(world["live"]) == before
+
+
+@pytest.mark.parametrize(("hhmm", "ok"), [("1044", True), ("1045", False), ("1130", True)])
+def test_promote_pause_keeps_to_the_slots_edges(
+    world: dict[str, Path], hhmm: str, ok: bool
+) -> None:
+    """`pause` boots the idle agent out up to 10:44 and from 11:30, never from 10:45."""
+    result = _run(world, "promote_runner.sh", "pause", hhmm=hhmm, agent="-")
+    if ok:
+        assert result.returncode == 0, result.stderr
+    else:
+        assert (result.returncode, result.stderr) == (
+            2,
+            "STOP: inside the agent's slot, 10:45-11:30 ET\n",
+        )
+
+
+@pytest.mark.parametrize("path", ["uv.lock", "pyproject.toml"])
+def test_promote_run_refuses_an_uncommitted_manifest(world: dict[str, Path], path: str) -> None:
+    """An uncommitted lock file or root manifest is uncommitted code too."""
+    _main_checkout(world)
+    (world["repo"] / path).write_text("")
+    result = _run(world, "promote_runner.sh", "run", "store", "info", agent="")
+    assert (result.returncode, result.stderr) == (
+        2,
+        "STOP: this checkout's code has uncommitted changes\n",
+    )
+
+
+def test_promote_run_ignores_uncommitted_files_outside_the_code(world: dict[str, Path]) -> None:
+    """An untracked file under `data/` does not block `run`."""
+    _main_checkout(world)
+    (world["repo"] / "data").mkdir()
+    (world["repo"] / "data" / "note.txt").write_text("")
+    result = _run(world, "promote_runner.sh", "run", "store", "info", agent="")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == f"NFP_STORE_URI={world['live']} args=store info\n"
+
+
+@pytest.mark.parametrize(
+    ("args", "stop"),
+    [
+        (["run"], "run needs a bls-stats command"),
+        (["move"], "move needs one commit"),
+        (["move", "HEAD", "HEAD"], "move needs one commit"),
+        ([], "usage: promote_runner.sh status|root|pause|run ARGS...|move COMMIT|doctor|resume"),
+        (
+            ["unpause"],
+            "usage: promote_runner.sh status|root|pause|run ARGS...|move COMMIT|doctor|resume",
+        ),
+    ],
+)
+def test_promote_refuses_a_malformed_step(
+    world: dict[str, Path], args: list[str], stop: str
+) -> None:
+    """A step with the wrong arguments, or no known step, is refused with the usage."""
+    result = _run(world, "promote_runner.sh", *args, agent="")
+    assert (result.returncode, result.stderr, result.stdout) == (2, f"STOP: {stop}\n", "")
