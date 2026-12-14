@@ -1678,13 +1678,13 @@ def _load_rebuilt(source: str, *, seasonally_adjusted: bool = False) -> pl.DataF
 def _legacy_store_path():
     """The pre-rebuild store for the dual-store history gate, or ``None``.
 
-    The ``store-prev-20260618`` directory of the legacy export, beside the bridge
+    The ``store-prev`` directory of the legacy export, beside the bridge
     (``specs/bls-stats-merge.md`` M10, M12). ``None`` when the bridge is not configured
     or the sibling is absent, so the history wrapper self-skips.
     """
     if not os.environ.get("NFP_LEGACY_STORE_URI"):
         return None
-    prev = legacy_store_path().parent / "store-prev-20260618"
+    prev = legacy_store_path().parent / "store-prev"
     return prev if prev.exists() else None
 
 
@@ -1790,7 +1790,7 @@ class TestGatesAgainstRealStore:
         """Rebuilt CES reproduces the legacy store's benchmark-free core (≤2023).
 
         Dual-store: reads the bridge (the rebuilt store's export) and its
-        ``store-prev-20260618`` sibling.  HARD on the benchmark-free
+        ``store-prev`` sibling.  HARD on the benchmark-free
         ``(0,0)``/``(1,0)`` prints + the ``(rev,bmr)`` cohort population; the
         ``(2,0)``/``(2,1)``-vs-legacy divergence is SOFT (the legacy benchmark
         splice deviates from cesvinall — ``gate_ces_fidelity`` is the hard rail
@@ -1799,7 +1799,7 @@ class TestGatesAgainstRealStore:
         legacy = _legacy_store_path()
         if legacy is None:
             pytest.skip(
-                "set NFP_LEGACY_STORE_URI to the export's store (its store-prev-20260618 "
+                "set NFP_LEGACY_STORE_URI to the export's store (its store-prev "
                 "sibling is the legacy store)"
             )
         rebuilt = _load_rebuilt("ces")

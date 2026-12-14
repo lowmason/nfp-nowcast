@@ -35,7 +35,7 @@ Paths are under `packages/bls-stats/src/bls_stats/` unless they start with `pack
 | 15 | missing | none found (no findings, rule registry or errata); `pipeline.py:91-137` | The row-count and null-rate checks exist but fail the event instead of warning. |
 | 16 | missing | none found | — |
 | 17 | missing | none found | V3 open. |
-| 18 | missing | none found (no CES-coded code) | Consumer side is out-of-repo (`~/Projects/impute-suppressed-stats`, contract not yet adopted). |
+| 18 | missing | none found (no CES-coded code) | Consumer side is out-of-repo (an owner project outside this repository, contract not yet adopted). |
 | 19 | missing | none found | `ce.industry` is never fetched. |
 | 20 | missing | none found | — |
 | 21 | missing | none found | Input ready: native `disclosure_code` is kept verbatim (`engines/qcew.py:27-34`). |

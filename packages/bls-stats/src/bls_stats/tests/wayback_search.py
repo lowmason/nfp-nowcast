@@ -87,7 +87,7 @@ distinct captures ran down to 95%. The truncated records held 3–38%, and none 
 90% (plan 31; `specs/completed/bls-stats-merge-s2.4-findings.md` §6). Only a download proves a
 distinct capture complete."""
 DELAY_S = 1.0
-USER_AGENT = "bls-stats archive search (nfp-stats merge stage S2.4)"
+USER_AGENT = "bls-stats archive search (bls-stats merge stage S2.4)"
 
 
 def _only_wayback(request: httpx.Request) -> None:

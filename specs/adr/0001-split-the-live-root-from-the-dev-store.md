@@ -3,8 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-09-28
 - **Deciders:** Lowell Mason (owner)
-- **Blast radius:** the runner's environment (`~/Projects/alt-nfp-stats-runner`, the launchd agent
-  `com.alt-nfp-stats.sweep`); the repository-root `.env`; `specs/bls-stats-merge.md` M10's
+- **Blast radius:** the runner's environment (the runner checkout, the sweep launchd
+  agent); the repository-root `.env`; `specs/bls-stats-merge.md` M10's
   `NFP_STORE_URI` row and P10's default, and the root `CLAUDE.md`'s env table; two scripts; the
   rehearsal and probe wording of every later plan. No `packages/*/src/` change.
 
@@ -13,8 +13,8 @@
 As of 2026-09-28.
 
 - The producer already runs in two checkouts. The launchd agent runs `calendar refresh`, `ingest`
-  and `sweep` at 11:00 ET from the worktree `~/Projects/alt-nfp-stats-runner`, pinned at `b50a254`
-  (before S2.1). Development runs on `main` in `~/Projects/alt-nfp-stats`.
+  and `sweep` at 11:00 ET from the runner checkout, pinned at `b50a254`
+  (before S2.1). Development runs on `main` in the development checkout.
 - Both resolve **one** `.env`: the runner's is a symlink to the main checkout's (since
   2026-09-23), and each CLI's entry callback loads it with `load_dotenv(base_dir() / ".env")`,
   `override=False`. So every `bls-stats` command in the dev checkout defaults to the **live root**,

@@ -340,7 +340,7 @@ At completion, record each of these as a `> Deviation (n):` note, with its reaso
   - "C1"–"C14" are the stage spec's requirements, and A0–A6 its amendments.
   - "Req n", "Fn" and "Vn" are the BLS spec's. "P1", "M13" and the like are the merge spec's.
   - "Stage 6" is the superseded roadmap's.
-- **The real root has one writer,** the runner at `~/Projects/alt-nfp-stats-runner`, at `b50a254`,
+- **The real root has one writer,** the runner checkout, at `b50a254`,
   which launchd runs daily at 11:00 ET (S2.2b's Rollout rule, which this stage keeps).
   - This plan only reads the real root, `data/store`. The runner does not move in this stage;
     S2.2c moves it.
@@ -484,7 +484,7 @@ vintages = pl.read_delta(str(root / "ledger/file_vintage"))
 assert set(vintages["parse_state"]) == {"pending"}, set(vintages["parse_state"])
 assert vintages["release_event_id"].null_count() == vintages.height
 assert vintages["parse_error"].null_count() == vintages.height
-runner = Path.home() / "Projects/nfp-stats-runner"
+runner = Path("<runner-dir>")
 head = subprocess.run(
     ["git", "-C", str(runner), "rev-parse", "--short", "HEAD"],
     capture_output=True,
@@ -604,7 +604,7 @@ If this plan is untracked or uncommitted, STOP and ask the owner to approve the 
 - [x] **Step 2: Confirm the real root is untouched, and the runner has not moved**
 
 ```bash
-launchctl list | grep com.alt-nfp-stats.sweep
+launchctl list | grep <agent-label>
 ls data/store data/store/ledger
 ```
 
@@ -8475,8 +8475,8 @@ not classify `routine` at 2026 M08.
 
 ```bash
 TZ=America/New_York date '+%F %T %Z'
-launchctl list | grep com.alt-nfp-stats.sweep
-git -C ~/Projects/nfp-stats-runner rev-parse --short HEAD
+launchctl list | grep <agent-label>
+git -C <runner-dir> rev-parse --short HEAD
 uv run --offline python - <<'EOF'
 from datetime import UTC, datetime
 
@@ -8508,7 +8508,7 @@ session: the JOLTS half gates the Exit, and Task 12 follows Task 11. If only CES
 captured`, go on: C11's CES half goes to S2.2c, and Step 6 says so.
 
 > Record (2026-09-25, 21:37 EDT), the first attempt, after Tasks 0–10 (`02ea61e`–`fced34b` on
-> `s2.3-classify`): `2026-09-25 21:37:09 EDT`; `-	0	com.alt-nfp-stats.sweep`; `b50a254`;
+> `s2.3-classify`): `2026-09-25 21:37:09 EDT`; `-	0	<agent-label>`; `b50a254`;
 > `jolts/jt.data.1.AllItems: not yet captured`; `ces/ce.data.0.AllCESSeries: not yet captured`.
 > STOP (checkpoint): Task 11 resumes at this step after the runner's 11:00 ET cycle on
 > 2026-09-29, and records its own five lines here.
@@ -9186,7 +9186,7 @@ after any fix.
 - [ ] **Step 6: Confirm the real root, the runner, the kit, the amendments and the tree**
 
 ```bash
-git -C ~/Projects/nfp-stats-runner log --oneline -1
+git -C <runner-dir> log --oneline -1
 wc -l < data/s0-baseline/allowed_removals.txt
 git grep -c "plan 30" -- specs/bls-stats-spec.md specs/bls-stats-spec-roadmap.md
 grep -c "and not before \`kt_prev(A)\`" docs/bls-stats/concepts/vintage-model.md

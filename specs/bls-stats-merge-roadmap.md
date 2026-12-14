@@ -5,7 +5,7 @@
 > S4b, S5.3, S5.4 and S5.5 were withdrawn or dropped (see that file's Choices made).
 
 Source: `specs/bls-stats-merge.md` (owner-approved 2026-09-22). Derived 2026-09-22 against
-alt-nfp-stats `main` at `a842e85` (code as of `fb46029`: 893 tests collected, 868 without
+the data source repository `main` at `a842e85` (code as of `fb46029`: 893 tests collected, 868 without
 `network`) and bls-stats `main` at `4366a0a` (code as of `4ff11b1`). This roadmap supersedes the
 staging of `specs/bls-stats-spec-roadmap.md`, whose stage definitions remain the reference for
 "Stage n", and of `specs/nfp-vintage-store.md`. S0 moved the BLS spec and the superseded roadmap
@@ -37,7 +37,7 @@ and precedes S3, and the later stages were re-validated against the split.
 
 ## Gap analysis
 
-`bls:` is `~/Projects/bls-stats/` (`packages/bls-stats/` after S0); consumer module paths are under
+`bls:` is the earlier bls-stats checkout (`packages/bls-stats/` after S0); consumer module paths are under
 `packages/<package>/src/`. "Old row n" is row n of the superseded roadmap's gap table, which stands
 as evidence because `git diff 4ff11b1 4366a0a` touches only `TODO.md`. The Note column names the
 stages that close each row.
@@ -108,7 +108,7 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
 - Plan 22's deferred items fold in: probe retirement into S1.3, the V2 benchmark's retirement into
   S2.2, and pre-`T₀` by-size history into S2.4.
 - S0's M16 fold-in had left BLS V18's grep on pre-move paths. It was re-pointed at this resume.
-- `~/Projects/logging-employment` is the separate owner project of BLS F2 and Out of scope; the
+- a project outside this repository is the separate owner project of BLS F2 and Out of scope; the
   superseded gap table calls it `impute-suppressed-stats`. It imputes suppressed state
   private-logging (`5/1133`) employment by size class: 2017–2024 today, and 2025 on per the owner.
   - Today it fetches its own QCEW, by-size and CBP inputs: national `113310` by size at agglvl 28,
@@ -221,8 +221,8 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
 - **The seed** is one run, `20260923T224629.243681Z` at `5a02928`, with no re-run (plan 25, Task
   11 Step 6). S2.2's entry carries it and each program's `T₀`.
 - **One writer on the real root.**
-  - Since L6, the launchd agent `com.alt-nfp-stats.sweep` sweeps the root daily at 11:00 ET from
-    `~/Projects/alt-nfp-stats-runner`, which is detached at `main` (`eae5a4f`).
+  - Since L6, the sweep launchd agent sweeps the root daily at 11:00 ET from
+    the runner checkout, which is detached at `main` (`eae5a4f`).
   - The interim store is single-writer (Req 7a). `run_sweep` reads the ledger once per run and
     takes no lock (`capture/sweep.py:108`), so an overlapping writer would reuse a `sequence` and
     break S1.3 spec C5.
@@ -731,7 +731,7 @@ bridge) and `golden/a3` (retired at S5.3).
       Spec: Rollout note (S0 row; Git discipline); M1 (membership), M2, M3 (`update`, `watch`, `indicators`), M5 and M6 (fold-in notes), M10 with P10, M12 (export, bridge, stop), M13 (less the seam test), M14, M15, M16; P11 (markers, `doctor` double); Appendix A (bls-stats on entry; `paths.py` S0 part)
       Gap closed: M2, M5, M6 (fold-in), M16, P9, P10; M1, M3, M10, M11, M12, M13, M14, M15 and P11 in part; deferred: dead `specs/plans/0` pointers, `AGENTS.md` mirror line (this repository)
       Consumes: bls-stats `main` at `4366a0a`, clean; the legacy server up until V12 passes; read access to alt-[removed]
-      Produces: `packages/bls-stats` with its history and relocated tests; the moved specs with dated P1–P12 and M6 notes, plan 19 retired; the M12 export inventoried locally, its `store` prefix the read-only bridge at `NFP_LEGACY_STORE_URI` with `store-prev-20260618` beside it and the golden overrides on the export; `.env` per M10, with no `AWS_ENDPOINT_URL` and `NFP_STORE_URI` at the interim local root, so no `s3://alt-nfp/…` URI reaches real AWS; the legacy server stopped
+      Produces: `packages/bls-stats` with its history and relocated tests; the moved specs with dated P1–P12 and M6 notes, plan 19 retired; the M12 export inventoried locally, its `store` prefix the read-only bridge at `NFP_LEGACY_STORE_URI` with `store-prev` beside it and the golden overrides on the export; `.env` per M10, with no `AWS_ENDPOINT_URL` and `NFP_STORE_URI` at the interim local root, so no `s3://alt-nfp/…` URI reaches real AWS; the legacy server stopped
       Exit: V1, V2, V3, V10, V12 (V12 before the legacy server stops); every P1–P12 and M6 fold-in note present at the requirement it amends, and the moved specs at their `bls-stats-` paths (M5, M6, M16); V11 only after the owner's go-ahead to push
       ROUTING: writing-plans
       > Stage S0: COMPLETE (2026-09-22) — implemented by plan 21 (specs/plans/completed/21-bls-stats-merge-s0.md). V11 discharged 2026-09-22 after the owner's go-ahead (pushed; bls-stats archived).
