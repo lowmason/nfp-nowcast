@@ -473,3 +473,10 @@ code fail --only and --except cannot be used together
 ```text
 code pass no step failed (skipped: D1 D2 D3 D6 D7)
 ```
+
+## Banned-terms variable
+
+The W5 check reads its patterns from the repository variable `BANNED_TERMS` on CI, and from the
+gitignored `.banned-terms` file locally. The owner set the variable on 2026-12-14. It holds the
+old project names and the payroll-provider rule. A payroll provider name is banned only on a line
+that also says microdata. Public estimates may name a provider.
