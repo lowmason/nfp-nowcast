@@ -546,14 +546,22 @@ def banned_terms() -> list[str] | None:
     return [term for term in terms if term and not term.startswith("#")] or None
 
 
-def grep_hits(pattern: str) -> list[tuple[str, int]]:
-    """``(path, line)`` of each tracked-text line ``git grep -nIiE`` matches, outside uv.lock."""
+def grep_hits(pattern: str, label: str) -> list[tuple[str, int]]:
+    """``(path, line)`` of each tracked-text line ``git grep -nIiE`` matches, outside uv.lock.
+
+    The pattern is private. On a git error the ``CheckError`` names only ``label``, never the
+    pattern or git's stderr (which quotes it).
+    """
     excludes = [f":!{path}" for path in UNSCANNED]
-    out = git("grep", "-nIiE", "-z", "-e", pattern, "--", ".", *excludes, ok=(0, 1))
+    command = ["git", "grep", "-nIiE", "-z", "-e", pattern, "--", ".", *excludes]
+    proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
+    if proc.returncode not in (0, 1):
+        raise CheckError(f"{label} invalid pattern")
     hits = []
-    for record in out.splitlines():
-        path, line, _ = record.split("\0", 2)
-        hits.append((path, int(line)))
+    for record in proc.stdout.split("\n"):
+        if record:
+            path, line, _ = record.split("\0", 2)
+            hits.append((path, int(line)))
     return hits
 
 
@@ -569,12 +577,19 @@ def check_w5(texts: dict[str, list[str]]) -> tuple[int, bool]:
     else:
         critique_lines: set[int] = set()
         for number, term in enumerate(terms, 1):
-            for path, line in grep_hits(term):
+            label = f"banned-term-{number}"
+            try:
+                hits = grep_hits(term, label)
+            except CheckError as exc:
+                fails += 1
+                report("W5", "fail", str(exc))
+                continue
+            for path, line in hits:
                 if path == CRITIQUE:
                     critique_lines.add(line)
                     continue
                 fails += 1
-                report("W5", "fail", f"{path}:{line} banned-term-{number}")
+                report("W5", "fail", f"{path}:{line} {label}")
         if len(critique_lines) > CRITIQUE_MAX_LINES:
             fails += 1
             listed = ",".join(str(line) for line in sorted(critique_lines))
@@ -643,17 +658,26 @@ def w13_exempt(path: str) -> bool:
 
 
 def clean_token(token: str) -> str:
-    """Strip quotes, trailing punctuation, a ``#anchor`` and a ``:line``, ``::test`` or ``:name``."""
-    token = token.strip("\"'").rstrip(".,;)")
+    """Strip quotes, backticks, trailing punctuation, an escape such as a literal ``\\n``, a
+    ``#anchor`` and a ``:line``, ``::test`` or ``:name`` suffix."""
+    token = token.split("\\", 1)[0].strip("\"'`")
     token = token.split("#", 1)[0]
-    return PATH_SUFFIX.sub("", token)
+    return PATH_SUFFIX.sub("", token).rstrip(".,;)]}\"'`")
+
+
+def word_token(word: str) -> str:
+    """A path candidate from one shell or prose word: the value of ``--flag=value`` or
+    ``NAME=value``, without leading brackets, quotes or a redirection, then ``clean_token``."""
+    if "=" in word:
+        word = word.rsplit("=", 1)[1]
+    return clean_token(word.lstrip("([{\"'>`"))
 
 
 def path_tokens(path: str, lines: list[str]) -> list[tuple[int, str, list[str]]]:
-    """``(line, token, candidates)`` for each backticked word or link target in a file.
+    """``(line, token, candidates)`` for each path-like word or link target in a file.
 
-    A backticked span contributes its first word. A link target is tried both from the file's
-    folder and from the root. Fenced code blocks are skipped.
+    Every word of a backticked span counts, and every word of a fenced code line. A link
+    target is tried both from the file's folder and from the root.
     """
     found = []
     fenced = False
@@ -662,13 +686,13 @@ def path_tokens(path: str, lines: list[str]) -> list[tuple[int, str, list[str]]]
         if FENCE.match(text.strip()):
             fenced = not fenced
             continue
+        spans = [text] if fenced else BACKTICKED.findall(text)
+        for span in spans:
+            for word in span.split():
+                token = word_token(word)
+                found.append((number, token, [token]))
         if fenced:
             continue
-        for span in BACKTICKED.findall(text):
-            words = span.split()
-            if words:
-                token = clean_token(words[0])
-                found.append((number, token, [token]))
         for target in LINK_TARGET.findall(text):
             if ":" in target.split("/", 1)[0]:
                 continue

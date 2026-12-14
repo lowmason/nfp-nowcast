@@ -164,3 +164,32 @@ W13 pass 0 missing paths
 secrets pass 0 hits
 docs fail failed: W5 (W5 skipped: no banned terms)
 ```
+
+**Fix round 1.** These runs used the revised script. W13 now reads every word of a backticked
+span and every word of a fenced code line. W5 now reports an invalid term without its text and
+goes on to the other checks. The counts in the blocks above came from the first script.
+
+**W5, invalid term.** The run: `BANNED_TERMS` held the made-up token and, on its second line, a
+pattern with an unbalanced parenthesis. The output names only the term's position. W9, W13 and
+the secret scan still ran.
+
+```text
+W5 fail banned-term-2 invalid pattern
+W5 fail 166 hits
+```
+
+**W13, a later word of a backticked span.** The fault: a backticked command in
+`ARCHITECTURE.md` whose fourth word is `specs/no-such-file-example.md`.
+
+```text
+W13 fail ARCHITECTURE.md:109 specs/no-such-file-example.md
+W13 fail 179 missing paths
+```
+
+**W13, a path in a fenced code block.** The fault: a fenced `bash` block in `ARCHITECTURE.md`
+that reads `specs/no-such-file-example.md`.
+
+```text
+W13 fail ARCHITECTURE.md:110 specs/no-such-file-example.md
+W13 fail 179 missing paths
+```
