@@ -67,10 +67,6 @@ ignore-module = true
 exclude = ["packages/*/src/*/tests", "scripts", "build", "dist"]
 verbose = 1
 
-[tool.black]
-line-length = 100
-target-version = ["py312"]
-
 [tool.ruff]
 line-length = 100
 target-version = "py312"
@@ -87,7 +83,7 @@ select = [
     "UP",  # pyupgrade
 ]
 ignore = [
-    "E501",  # line too long (handled by black)
+    "E501",  # line too long (ruff does not enforce line length here)
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -106,13 +102,3 @@ markers = [
     "slow: full-size files or long-running, including the MCMC smoke tests (deselected by default)",
     "real_store: read-only; needs a live store root: NFP_STORE_URI's (self-skips when unset or when the root lacks the table the test reads: ledger/file_vintage for S2.1's capture-plane tests, S2.2's V2 check and S2.2b's real-archive checks, ledger/release_event for S2.2c's native-store tests) or, for the legacy consumer tests of S0-S5, NFP_LEGACY_STORE_URI's (self-skips when unset). Exempt from the conftest isolation.",
 ]
-
-[tool.mypy]
-python_version = "3.12"
-warn_unused_configs = true
-ignore_missing_imports = true
-# Research codebase that leans on dynamic libraries (Polars expressions).
-# We rely on tests + ruff for correctness and keep mypy as a soft check.
-disallow_untyped_defs = false
-warn_return_any = false
-check_untyped_defs = false

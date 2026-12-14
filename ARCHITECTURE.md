@@ -9,7 +9,7 @@ Bayesian state-space **nowcasting of US nonfarm payrolls (NFP)** from real-time 
 - **Python 3.12** throughout (`requires-python >=3.12`).
 - **Data layer:** Polars (DataFrames/lazy I/O), NumPy, `universal-pathlib` + `s3fs` (local/S3 transparency), `deltalake` + `boto3` (the producer's Delta store and S3 probe), `curl-cffi` + `httpx[http2]` + BeautifulSoup/lxml (BLS/FRED fetching & scraping), Typer (CLI).
 - **Model layer:** `[removed]`, a workspace package — JAX + NumPyro (NUTS; `vmap` batching). Importing `[removed]` globally enables float64 (parity is defined in double precision). (An early plan floated dynamax/Kalman marginalization; it was never pursued and isn't in the path — the AR(1) latent is a hand-rolled `jax.lax.scan`.)
-- **Tooling:** `uv` (workspace + lockfile), pytest (+cov), ruff, black, mypy (soft).
+- **Tooling:** `uv` (workspace + lockfile), pytest (+cov), ruff.
 
 ## Repository = a `uv` workspace of 7 packages
 
@@ -45,7 +45,7 @@ nfp-nowcast                                          (the new nowcast; a stub to
 
 - **Install:** `uv sync` (workspace + `dev` group).
 - **Test:** `uv run pytest` — `testpaths = packages`; markers `network`, `slow`, `real_store`; `addopts` deselects `network` and `slow`, and `uv run pytest -m "not network" --no-cov` is the full local run. Unmarked tests are isolated from every store by the root `conftest.py` (M13; see root `CLAUDE.md`); store-dependent tests **self-skip** when their store is unavailable (the legacy bridge's fail instead when `NFP_LEGACY_STORE_URI` is set but unreadable).
-- **Lint/format:** `uv run ruff check .` (line 100; `E,W,F,I,B,C4,UP`; excludes `docs`), black (100), mypy (soft — research code leans on Polars expression dynamism).
+- **Lint/format:** `uv run ruff check .` (line 100; `E,W,F,I,B,C4,UP`; excludes `docs`). There is no formatter step.
 - **CI:** one workflow runs on each pull request, with a quick docs path for prose-only changes. Run `python3 scripts/check.py docs` and `uv run python scripts/check.py code` before you push. Docstring coverage of `packages/` is checked with `interrogate` (100%).
 - **"Deploy":** none in the production sense — this is a research/inference repo. Operational surface is the `nfp-vintages` CLI (pipeline maintenance) and the `scripts/` harness driving the `[removed]` library (fits/backtests). GPU is the intended A4 speed lever; the same batched code runs unmodified there.
 - **Config & data:** one gitignored `.env`, loaded once by the root `conftest.py` and by each CLI's entry callback. `NFP_STORE_URI` is the producer store (interim local root, AWS S3 after the S6 cut-over); `NFP_LEGACY_STORE_URI` is the read-only bridge the consumer reads until S5 — the verified export of the retired legacy object store. That export was lost on 2026-12-13 (`specs/deferred_items.md`). There is no vendor object store and no `AWS_ENDPOINT_URL`. **All consumer layout comes from `nfp_lookups.paths`** (override root with `NFP_BASE_DIR`). The legacy store is frozen: nothing rebuilds or writes it (see root `CLAUDE.md`).
