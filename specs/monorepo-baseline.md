@@ -542,6 +542,16 @@ changed)` for the change to `goldens.json`.
 ## Banned-terms variable
 
 The W5 check reads its patterns from the repository variable `BANNED_TERMS` on CI, and from the
-gitignored `.banned-terms` file locally. The owner set the variable on 2026-12-14. It holds the
-old project names and the payroll-provider rule. A payroll provider name is banned only on a line
-that also says microdata. Public estimates may name a provider.
+gitignored `.banned-terms` file locally. The controller set the variable on 2026-12-14, at the
+owner's request and from the owner's list.
+
+What the list bans:
+
+- the old project names, on any line;
+- six payroll terms: three generic terms and three company names.
+
+A line with one of the six payroll terms fails only when the same line
+also says microdata. Public estimates may name a provider.
+
+Decision 8 of the spec allows no vendor name anywhere. The list does not enforce that rule in
+full. Other commercial data vendors are not machine-checked, so a review must catch them.

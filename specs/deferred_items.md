@@ -668,6 +668,11 @@ branch `s2.2-native-store`). None is a defect in those fixes.
       "Re-baselining"). The owner decides whether they stay in the default `code` level or move
       to an explicit level. Size: design. Done when: the owner has chosen, and `scripts/check.py`,
       the CI workflow and `CLAUDE.md` follow the choice.
+- [ ] Match the banned list to decision 8. Decision 8 of `specs/monorepo-wiring-and-cleanup.md`
+      allows no vendor name anywhere. The banned list checks the old project names and six
+      payroll terms only. Other commercial data vendors are not machine-checked. The owner
+      decides whether to add vendor patterns to the list or to amend decision 8 to say that
+      vendors are not machine-checked. Size: quick-fix. Done when: the list and decision 8 agree.
 - [ ] Rule on names that no banned term covers. The old consumer command name `alt-nfp` still
       appears in 7 tracked files, in `specs/` only. Decide whether to ban it or rename it. Also
       the `legacy-export-loss` item above names a home-directory path in lowercase, and the
