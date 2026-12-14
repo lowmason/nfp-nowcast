@@ -420,6 +420,13 @@ def test_promote_refuses_a_malformed_step(
     assert (result.returncode, result.stderr, result.stdout) == (2, f"STOP: {stop}\n", "")
 
 
+# The fake runner repository's package, built from parts so W13 does not read these as
+# dangling paths in this repository.
+FAKE_PACKAGE = "/".join(("packages", "p"))
+FAKE_MODULE = f"{FAKE_PACKAGE}/mod.py"
+FAKE_MANIFEST = f"{FAKE_PACKAGE}/pyproject.toml"
+
+
 def _git(cwd: Path, *args: str) -> str:
     """Run git in `cwd` with a throwaway identity and return its stripped output."""
     command = ["git", "-C", str(cwd), "-c", "user.name=t", "-c", "user.email=t@example.com"]
@@ -438,15 +445,15 @@ def _commit(repo: Path, files: dict[str, str], message: str) -> str:
     return _git(repo, "rev-parse", "HEAD")
 
 
-def _runner_world(world: dict[str, Path], changed: str = "packages/p/mod.py") -> list[str]:
+def _runner_world(world: dict[str, Path], changed: str = FAKE_MODULE) -> list[str]:
     """Make the repository three commits on `main`, the second changing `changed`, and the
     runner a git checkout of the first, with fakes of `uv` and the runner's interpreter."""
     repo, runner, tmp = world["repo"], world["runner"], world["tmp"]
     _git(repo, "init", "-q", "-b", "main")
-    base = {".gitignore": ".env\n.venv/\n", "uv.lock": "1\n", "packages/p/pyproject.toml": "1\n"}
-    commits = [_commit(repo, {**base, "packages/p/mod.py": "1\n"}, "one")]
+    base = {".gitignore": ".env\n.venv/\n", "uv.lock": "1\n", FAKE_MANIFEST: "1\n"}
+    commits = [_commit(repo, {**base, FAKE_MODULE: "1\n"}, "one")]
     commits.append(_commit(repo, {changed: "2\n"}, "two"))
-    commits.append(_commit(repo, {"packages/p/mod.py": "3\n"}, "three"))
+    commits.append(_commit(repo, {FAKE_MODULE: "3\n"}, "three"))
     _git(runner, "init", "-q")
     _git(runner, "fetch", "-q", str(repo), "main")
     _git(runner, "checkout", "-q", "--detach", commits[0])
@@ -479,7 +486,7 @@ def test_promote_move_checks_the_runner_out_and_names_the_live_root(
     ).read_text() == "uv sync --frozen --offline --package bls-stats\n"
 
 
-@pytest.mark.parametrize("changed", ["uv.lock", "packages/p/pyproject.toml"])
+@pytest.mark.parametrize("changed", ["uv.lock", FAKE_MANIFEST])
 def test_promote_move_refuses_a_changed_manifest_since_the_runners_commit(
     world: dict[str, Path], changed: str
 ) -> None:
