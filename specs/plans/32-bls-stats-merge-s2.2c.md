@@ -78,7 +78,7 @@
 - **D4** (owner, plan review, 2026-12-14): re-home the runner. Plan 32 creates a new runner checkout of this repository and re-points the agent at it; the old runner stays untouched at `b50a254` as the rollback path. Applied in: Tasks 1, 4, 10, Conventions (rollback).
 - **D5** (owner, plan review, 2026-12-14): the live root stays where it is; the new runner's own `.env` names it by absolute path. Applied in: Task 4.
 - **D6** (owner, plan review, 2026-12-14): the Sunday line's home is `packages/bls-stats/CLAUDE.md`. Applied in: Tasks 3, 10.
-- **D7** (owner, plan review, 2026-12-14): Tasks 0–6 run in this session's app worktree, its branch renamed `s2.2c-live`. Applied in: Task 0.
+- **D7** (owner, plan review, 2026-12-14): Tasks 0–6 run in this session's app worktree, on a new branch `s2.2c-live` cut from `origin/main`. Applied in: Task 0.
 - **D8** (owner, planning, 2026-09-28): a rollback clone, taken after `pause` and kept until the first scheduled cycle checks clean; a full four-program rehearsal at the branch tip before the promotion; the ADRs' order (pause, live steps, move, `doctor`, resume, next cycle). Applied in: Tasks 6, 8–11.
 
 ---
@@ -102,7 +102,7 @@ Read-only, at Task 0's preflight:
 | Placeholder | Meaning |
 |---|---|
 | `<checkout>` | this repository's main checkout |
-| `<W>` | this session's worktree, on branch `s2.2c-live` (D7) |
+| `<W>` | the app worktree this plan was rewritten in, on branch `s2.2c-live` (D7) |
 | `<runner-dir>` | the new runner, a detached checkout of this repository that Task 4 creates |
 | `<old-runner-dir>` | the agent's runner today: the plist's `WorkingDirectory` |
 | `<live-root>` | the value of `NFP_STORE_URI` in `<old-runner-dir>/.env` |
@@ -353,18 +353,19 @@ The split stays; its own reversal is ADR 0001's. A rollback after a cycle that c
 
 ```bash
 M=<checkout>; W=<W>
-git -C $M branch --list s2.2c-live; git -C $W status --short; git -C $W branch --show-current
+git -C $W fetch origin
+git -C $M branch --list s2.2c-live; git -C $W status --short
 git -C $M status --short; git -C $M branch --show-current
-git -C $W log -1 --format=%h -- specs/plans/32-bls-stats-merge-s2.2c.md
+git -C $W log -1 --format=%h origin/main -- specs/plans/32-bls-stats-merge-s2.2c.md
 ```
 
-Expected: no `s2.2c-live` branch; `<W>` clean, on its app branch; `<checkout>` clean, on `main`; the commit of this rewrite. Anything else is a STOP: ask the owner.
+Expected: no `s2.2c-live` branch; `<W>` clean (on any branch, or detached); `<checkout>` clean, on `main`; the merge that landed this rewrite on `origin/main`. Anything else is a STOP: ask the owner.
 
-- [ ] **Step 2: Rename the branch and link the `.env`**
+- [ ] **Step 2: Start the branch and link the `.env`**
 
 ```bash
 M=<checkout>; W=<W>
-git -C $W branch -m s2.2c-live && git -C $W branch --show-current
+git -C $W switch -c s2.2c-live origin/main && git -C $W branch --show-current
 mkdir -p $M/data/s2.2c
 [ -e $W/.env ] || ln -s $M/.env $W/.env
 git -C $W status --short; readlink $W/.env
