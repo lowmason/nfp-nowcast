@@ -486,6 +486,7 @@ source = { editable = "packages/bls-stats" }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "boto3" },
+    { name = "botocore" },
     { name = "curl-cffi" },
     { name = "deltalake" },
     { name = "httpx" },
@@ -495,10 +496,16 @@ dependencies = [
     { name = "typer" },
 ]
 
+[package.dev-dependencies]
+test = [
+    { name = "pytest" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "beautifulsoup4", specifier = ">=4.12" },
     { name = "boto3", specifier = ">=1.35" },
+    { name = "botocore", specifier = ">=1.35" },
     { name = "curl-cffi", specifier = ">=0.15.0" },
     { name = "deltalake", specifier = ">=0.19" },
     { name = "httpx", specifier = ">=0.27" },
@@ -507,6 +514,9 @@ requires-dist = [
     { name = "python-dotenv", specifier = ">=1.0" },
     { name = "typer", specifier = ">=0.12" },
 ]
+
+[package.metadata.requires-dev]
+test = [{ name = "pytest", specifier = ">=7.0.0" }]
 
 [[package]]
 name = "boto3"
@@ -2360,6 +2370,11 @@ dependencies = [
     { name = "polars" },
 ]
 
+[package.dev-dependencies]
+test = [
+    { name = "pytest" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "beautifulsoup4", specifier = ">=4.12.0" },
@@ -2369,6 +2384,9 @@ requires-dist = [
     { name = "nfp-lookups", editable = "packages/nfp-lookups" },
     { name = "polars", specifier = ">=0.20.0" },
 ]
+
+[package.metadata.requires-dev]
+test = [{ name = "pytest", specifier = ">=7.0.0" }]
 
 [[package]]
 name = "nfp-ingest"
@@ -2382,6 +2400,12 @@ dependencies = [
     { name = "polars" },
 ]
 
+[package.dev-dependencies]
+test = [
+    { name = "[removed]" },
+    { name = "pytest" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "httpx", extras = ["http2"], specifier = ">=0.24.0" },
@@ -2389,6 +2413,12 @@ requires-dist = [
     { name = "nfp-lookups", editable = "packages/nfp-lookups" },
     { name = "numpy", specifier = ">=1.24.0,<2.4" },
     { name = "polars", specifier = ">=0.20.0" },
+]
+
+[package.metadata.requires-dev]
+test = [
+    { name = "[removed]", editable = "packages/[removed]" },
+    { name = "pytest", specifier = ">=7.0.0" },
 ]
 
 [[package]]
@@ -2402,6 +2432,11 @@ dependencies = [
     { name = "universal-pathlib" },
 ]
 
+[package.dev-dependencies]
+test = [
+    { name = "pytest" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "numpy", specifier = ">=1.24.0,<2.4" },
@@ -2409,6 +2444,9 @@ requires-dist = [
     { name = "s3fs", specifier = ">=2026.4.0" },
     { name = "universal-pathlib", specifier = ">=0.3.10" },
 ]
+
+[package.metadata.requires-dev]
+test = [{ name = "pytest", specifier = ">=7.0.0" }]
 
 [[package]]
 name = "[removed]"
@@ -2420,12 +2458,20 @@ dependencies = [
     { name = "numpyro" },
 ]
 
+[package.dev-dependencies]
+test = [
+    { name = "pytest" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "jax", specifier = ">=0.4.38" },
     { name = "numpy", specifier = ">=1.24.0,<2.4" },
     { name = "numpyro", specifier = ">=0.16.1" },
 ]
+
+[package.metadata.requires-dev]
+test = [{ name = "pytest", specifier = ">=7.0.0" }]
 
 [[package]]
 name = "nfp-nowcast"
@@ -2498,9 +2544,22 @@ dependencies = [
     { name = "nfp-download" },
     { name = "nfp-ingest" },
     { name = "nfp-lookups" },
+    { name = "numpy" },
     { name = "polars" },
     { name = "python-dotenv" },
+    { name = "scipy" },
     { name = "typer" },
+    { name = "universal-pathlib" },
+]
+
+[package.dev-dependencies]
+test = [
+    { name = "boto3" },
+    { name = "deltalake" },
+    { name = "[removed]" },
+    { name = "numpyro" },
+    { name = "pytest" },
+    { name = "s3fs" },
 ]
 
 [package.metadata]
@@ -2509,9 +2568,22 @@ requires-dist = [
     { name = "nfp-download", editable = "packages/nfp-download" },
     { name = "nfp-ingest", editable = "packages/nfp-ingest" },
     { name = "nfp-lookups", editable = "packages/nfp-lookups" },
+    { name = "numpy", specifier = ">=1.24.0,<2.4" },
     { name = "polars", specifier = ">=0.20.0" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
+    { name = "scipy", specifier = ">=1.17.1" },
     { name = "typer", specifier = ">=0.9.0" },
+    { name = "universal-pathlib", specifier = ">=0.3.10" },
+]
+
+[package.metadata.requires-dev]
+test = [
+    { name = "boto3", specifier = ">=1.35" },
+    { name = "deltalake", specifier = ">=0.19" },
+    { name = "[removed]", editable = "packages/[removed]" },
+    { name = "numpyro", specifier = ">=0.16.1" },
+    { name = "pytest", specifier = ">=7.0.0" },
+    { name = "s3fs", specifier = ">=2026.4.0" },
 ]
 
 [[package]]
