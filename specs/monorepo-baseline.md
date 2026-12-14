@@ -42,14 +42,25 @@ its hash under `posterior/fingerprint` in `goldens.json`:
   snapshot-contract files and whether they equal the committed fixture, the producer's parsed
   fixtures and archive blobs, the help text of the three CLIs and each subcommand, and the
   posterior summary with its fingerprint.
-- The two `.npz` keys hash float arrays as text, rounded to 10 significant digits. Integer and
-  boolean arrays are hashed as raw bytes. The reason: the synthetic draws differ in the last bits
-  between this machine (arm64) and the Linux CI runner (x86_64), with the same numpy 2.3.5. Only
-  the three arrays drawn with a nonzero mean differ: `g_ces_sa` (12 of 40 values, at most 6
-  ULP), `g_ces_nsa` (8 of 40, at most 16 ULP) and `g_qcew` (8 of 40, at most 3 ULP). The largest
-  relative difference is 2.1e-15. The pattern fits a fused multiply-add in `loc + scale * z` on
-  one build only. At 10 digits the two platforms give the same hash. The two keys share one hash
-  because both files hold the same 15 arrays.
+- The two `.npz` keys have a tolerance. They hash float arrays as text, rounded to 10
+  significant digits. Integer and boolean arrays are hashed as raw bytes.
+  - Spec rule A6 leaves tolerances to the owner. The controller set this one under the owner's
+    delegation. The owner may overturn it.
+  - The tolerance applies on every machine, the baseline machine too. A relative change of 1e-9
+    or more to any value is caught. Near 1e-10 it is caught only sometimes. At 1e-11 or less it
+    is almost never caught.
+  - The reason: the synthetic draws differ in the last bits between this machine (arm64) and the
+    Linux CI runner (x86_64). Both use numpy 2.3.5. Only the three arrays drawn with a nonzero
+    mean differ: `g_ces_sa` (12 of 40 values, at most 6 ULP), `g_ces_nsa` (8 of 40, at most 16
+    ULP) and `g_qcew` (8 of 40, at most 3 ULP). The largest relative difference is 2.1e-15. The
+    pattern fits a fused multiply-add in `loc + scale * z` on one build only.
+  - At 10 digits the two platforms give the same hash today. That is not a guarantee. A value
+    within noise of a rounding boundary can still flip the hash. The chance is about 1 value in
+    10^5 at 16 ULP. That is about 1e-3 for each change of the data, the seed or numpy.
+  - If CI then fails on these two keys with no real difference, compare the hex dump of the
+    values on both machines. Or gate the two keys on the machine fingerprint, as the posterior
+    is gated.
+  - The two keys share one hash because both files hold the same 15 arrays.
 - `specs/monorepo-baseline/outcomes-default.tsv`: the outcome of every test id in the default
   suite (1,715 rows).
 - `specs/monorepo-baseline/outcomes-full.tsv`: the outcome of every test id in one full run with

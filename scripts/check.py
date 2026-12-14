@@ -127,10 +127,16 @@ def sha256(data: bytes | str) -> str:
 # --------------------------------------------------------------------------- golden hashes
 
 
-#: Significant digits kept when a float array is hashed. The synthetic draws differ in the last
-#: bits across platforms (an FMA in numpy's ``normal`` on one build and not on another): at most
-#: 16 ULP, a relative difference of 2.1e-15. Ten digits sit far above that noise and far below
-#: any real change to the data.
+#: Significant digits kept when a float array is hashed. This is a tolerance on the two snapshot
+#: ``.npz`` keys, on every machine. The synthetic draws differ in the last bits across platforms
+#: (an FMA in numpy's ``normal`` on one build only): at most 16 ULP, relative 2.1e-15.
+#: A relative change of 1e-9 or more to any value is caught. Near 1e-10 it is caught only
+#: sometimes. At 1e-11 or less it is almost never caught.
+#: The rounding does not make the hash fully platform-proof. A value within noise of a rounding
+#: boundary can still flip it: about 1 value in 10**5 at 16 ULP. That is about 1e-3 for each
+#: change of the data, the seed or numpy. If CI then fails on these two keys with no real
+#: difference, compare the hex dump of the values. Or gate the keys on the machine fingerprint,
+#: as the posterior is gated.
 FLOAT_HASH_DIGITS = 10
 
 
