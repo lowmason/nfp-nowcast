@@ -30,7 +30,7 @@ class FeedItem:
     guid: str
 
 
-def _text(item: ET.Element, tag: str) -> str | None:
+def _element_text(item: ET.Element, tag: str) -> str | None:
     """Return the stripped text of the first child ``tag``, or None."""
     child = item.find(tag)
     if child is None or child.text is None:
@@ -58,9 +58,9 @@ def parse_feed(xml: str) -> list[FeedItem]:
     root = ET.fromstring(xml)
     items: list[FeedItem] = []
     for item in root.iter("item"):
-        title = _text(item, "title")
-        raw_date = _text(item, "pubDate")
-        guid = _text(item, "guid")
+        title = _element_text(item, "title")
+        raw_date = _element_text(item, "pubDate")
+        guid = _element_text(item, "guid")
         if title is None or raw_date is None or guid is None:
             continue
         try:

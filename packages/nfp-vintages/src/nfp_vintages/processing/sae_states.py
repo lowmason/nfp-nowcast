@@ -106,7 +106,7 @@ def _chunked(xs: list[str], n: int) -> Iterable[list[str]]:
         yield xs[i : i + n]
 
 
-def get_vintage_dates(
+def get_sae_vintage_dates(
     client: httpx.Client, series_id: str, api_key: str,
 ) -> list[str]:
     """Return the list of vintage date strings for *series_id* from ALFRED."""
@@ -301,7 +301,7 @@ def fetch_batch_sae_revisions(
             if sid in done_ids:
                 continue
             try:
-                vdates = get_vintage_dates(
+                vdates = get_sae_vintage_dates(
                     client, series_id=sid, api_key=fred_api_key,
                 )
                 if last_n_vintages is not None:
