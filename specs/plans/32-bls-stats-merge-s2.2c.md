@@ -80,6 +80,7 @@
 - **D6** (owner, plan review, 2026-12-14): the Sunday line's home is `packages/bls-stats/CLAUDE.md`. Applied in: Tasks 3, 10.
 - **D7** (owner, plan review, 2026-12-14): Tasks 0–6 run in this session's app worktree, on a new branch `s2.2c-live` cut from `origin/main`. Applied in: Task 0.
 - **D8** (owner, planning, 2026-09-28): a rollback clone, taken after `pause` and kept until the first scheduled cycle checks clean; a full four-program rehearsal at the branch tip before the promotion; the ADRs' order (pause, live steps, move, `doctor`, resume, next cycle). Applied in: Tasks 6, 8–11.
+- **D9** (owner, plan review, 2026-12-14): approved the Outline, open items 1-9 and both copy patches as written. Tasks 0-6 run in this session's app worktree (D7). Applied in: all tasks.
 
 ---
 
@@ -373,6 +374,8 @@ git -C $W status --short; readlink $W/.env
 
 Expected: `s2.2c-live`; no status lines (`.env` is gitignored); the link names `<checkout>/.env`. `<W>` needs no `data/` links: every store path in this plan is absolute.
 
+> Record (D7, 16:40 ET): `s2.2c-live` cut from `origin/main` at `f642164`; `.env` linked; `<W>` is this session's worktree.
+
 - [ ] **Step 3: Write the helper scripts**
 
 ```bash
@@ -390,9 +393,13 @@ $S/timed.sh /tmp probe; echo "exit $?"
 
 Expected: `shell: ok`, `check.py: ok`, then `STOP: no command` and `exit 2`.
 
+> Record (D7, 16:45 ET): `timed.sh` and `check.py` written from Conventions; `bash -n`, `py_compile` and the no-command probe (`STOP: no command`, exit 2) pass.
+
 - [ ] **Step 4: Run the baseline gate in `<W>`**
 
 Run the gates (Conventions) from `<W>`, the full gate under `time`, each with a 600000 ms timeout. Expected: the counts in Conventions at the rewrite, and `All checks passed!` and `format: ok`. Record them as the baseline and the wall time as `G`. A failure is a STOP: ask the owner whether to proceed or investigate.
+
+> Record (D3, 16:55 ET): baseline `B0p`=834 passed, `S0p`=4 skipped, `D0p`=7 deselected; `B0f`=1599 passed, `S0f`=69 skipped, `D0f`=29 deselected; `G`=95 s. `ruff check` passed. `ruff format --check` failed on two test files already on `main` (`archive_search.py`, `test_capture_ingest.py`); the owner ruled to fix them, and `ruff format` did, in a separate commit. Format then passes.
 
 - [ ] **Step 5: Commit the record**
 
