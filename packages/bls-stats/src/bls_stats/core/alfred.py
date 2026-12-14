@@ -13,7 +13,7 @@ they resolve to FRED's aliases (`PAYEMS`, `USPRIV`, `MANEMP`, …). The not seas
 series resolve to their own `CEU…01` IDs, except total nonfarm (`PAYNSA`). A resolved series is
 accepted only when FRED's `/series` metadata matches its seasonal adjustment and its title names
 the expected concept. That guard caught a `USSERV` (other services) mis-map to domain 08 when
-the tables were designed; the IDs were verified live on 2026-06-27/28
+the tables were designed; the IDs were verified live
 (`specs/completed/alfred_ces_vintages.md`).
 """
 

@@ -4,7 +4,7 @@ Resolution tables map each vintage-store ``(industry_type, industry_code)``
 key (NAICS-coded sectors) to its ALFRED series id. SA aggregates have NO
 systematic ``CES…01`` archive, so they resolve to FRED friendly aliases
 (PAYEMS, USPRIV, MANEMP, …); NSA resolves to systematic ``CEU…01`` except
-``00`` (``PAYNSA``). All ids verified live 2026-06-27/28.
+``00`` (``PAYNSA``). All ids verified live.
 
 This module imports no ``nfp_*`` package (download-layer boundary).
 """

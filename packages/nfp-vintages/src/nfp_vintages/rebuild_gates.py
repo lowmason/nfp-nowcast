@@ -154,7 +154,7 @@ def gate_history_consistency(
 
       - **HARD** — the benchmark-free prints ``(0,0)``/``(1,0)`` must reproduce the
         legacy store to that tolerance.  These carry no annual-benchmark
-        ambiguity (verified 2026-06-16: 0/2520 diverge on the real stores), so a
+        ambiguity (verified: 0/2520 diverge on the real stores), so a
         drift is a genuine reconstruction bug.
       - **SOFT** — the benchmark-bearing cohorts ``(2,0)``/``(2,1)`` are reported
         ``"SOFT: "`` only.  The legacy benchmark splice deviates from
@@ -296,7 +296,7 @@ def gate_history_consistency(
     # carry no annual-benchmark ambiguity, so the rebuilt store must reproduce
     # the legacy store's first/second prints to rounding — a drift here is a real
     # reconstruction bug (HARD).  The benchmark-BEARING cohorts (2,0)/(2,1) are a
-    # different matter: verified against the real stores (2026-06-16), the legacy
+    # different matter: verified against the real stores, the legacy
     # benchmark splice deviates from BLS-published cesvinall — its (2,1) even
     # mis-stamped the latest benchmark value under the earliest vintage_date (a
     # lookahead bug) — while the rebuilt store reproduces the literal cesvinall
@@ -707,7 +707,7 @@ def _check_additive_nesting(df: pl.DataFrame, tol: float) -> list[str]:
 # the residual is NEGATIVE.  The Other Services gap (80/81 ~ -22.5%) is driven by
 # UI-exempt religious/membership organizations in NAICS 813.
 #
-# Source: maintainer verification 2026-06-16, against published QCEW (rebuilt 80
+# Source: maintainer verification, against published QCEW (rebuilt 80
 # == published agglvl-13 '1027' == 4739.7 @ 2024-06).  RE-SEED these if the
 # QCEW->CES crosswalk or the QCEW UI-coverage universe changes — they are
 # empirical, not structural.

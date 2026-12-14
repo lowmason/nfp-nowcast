@@ -2,17 +2,17 @@
 
 ## Aged-backlog acknowledgements
 - 2026-09-22 — finished `s0-bls-stats-merge` with 15 items aged >45d, carried deliberately:
-  they are bls-stats' own backlog (plan bls-stats-1, 2026-07-05), imported today by M16, and
+  they are bls-stats' own backlog (plan bls-stats-1), imported today by M16, and
   the roadmap already schedules them — "EP store wiring" and "QCEW size detail exposure"
   close at S1.2 (BLS spec Reqs 2 and 5, V18), S1.2's scope narrowing retires the CPS items,
   and the test-hardening and robustness entries are merge-roadmap stage candidates.
 - 2026-09-23 — finished `s1.2-scope-narrowing` with 9 items aged >45d, carried deliberately:
-  all nine are bls-stats' own backlog (plan bls-stats-1, 2026-07-05). S1.2 closed six of S0's
+  all nine are bls-stats' own backlog (plan bls-stats-1). S1.2 closed six of S0's
   fifteen; "QCEW size detail exposure" is Stage 4's (S2.1, BLS spec Req 5), not S1.2's as the
   2026-09-22 entry said, and the five test-hardening and three robustness entries remain
   derive-roadmap stage candidates (the spec's Backlog note).
 - 2026-09-23 — finished `s1.3a-producer-transport` with 8 items aged >45d, carried deliberately:
-  all eight are bls-stats' own backlog (plan bls-stats-1, 2026-07-05). S1.3a closed a ninth, the
+  all eight are bls-stats' own backlog (plan bls-stats-1). S1.3a closed a ninth, the
   `core.http.download` failure paths. Three close in S1.3, the next stage: the `feeds.poll`
   offline test, `calendar.build`'s parse exceptions and doctor's cleanup masking. One closes in
   S2.1: QCEW size detail exposure, BLS Req 5. The other four are the quick fixes the triage
@@ -20,22 +20,22 @@
   `stamp(ref=None)` test and `store maintain`'s error wrapping); they stay derive-roadmap stage
   candidates.
 - 2026-09-23 — finished `s1.3-capture-sweep` with 7 items aged >45d, carried deliberately:
-  all seven are bls-stats' own backlog (plan bls-stats-1, 2026-07-05), each bound to the stage
+  all seven are bls-stats' own backlog (plan bls-stats-1), each bound to the stage
   that rewrites its code. S1.3 closed doctor's cleanup masking. The S1.3a entry's other two
   S1.3 forecasts, the `feeds.poll` offline test and `calendar.build`'s parse exceptions, moved
   to S1.3b at S1.3's scope check. QCEW size detail exposure stays S2.1's (BLS Req 5), and the
   four quick fixes are S2.2's, whose Stage 5 Gap closed line closes or retires them.
 - 2026-09-24 — finished `s1.3b-calendar-ingest` with 5 items aged >45d, carried deliberately:
-  all five are bls-stats' own backlog (plan bls-stats-1, 2026-07-05). S1.3b closed two of the
+  all five are bls-stats' own backlog (plan bls-stats-1). S1.3b closed two of the
   seven, the `feeds.poll` offline test and `calendar.build`'s parse exceptions. QCEW size detail
   exposure stays S2.1's (BLS Req 5), and the four quick fixes are S2.2's, whose Stage 5 Gap
   closed line closes or retires them.
 - 2026-09-24 — finished `s2.1-native-findings` with 4 items aged >45d, carried deliberately:
-  all four are bls-stats' own backlog (plan bls-stats-1, 2026-07-05). S2.1 closed a fifth,
+  all four are bls-stats' own backlog (plan bls-stats-1). S2.1 closed a fifth,
   QCEW size detail exposure (BLS Req 5). The four quick fixes are S2.2's, whose Stage 5 Gap
   closed line closes or retires them.
 
-## bls-stats-1-bls-stats-architecture — 2026-07-05
+## bls-stats-1-bls-stats-architecture
 Imported 2026-09-22 from `lowmason/bls-stats` `specs/deferred_items.md` (`specs/bls-stats-merge.md` M16). Accepted at that plan's completion from the final whole-branch review's triage — none block correctness; each has a verified backstop or is polish. They ride with the merge roadmap stages that own the superseded roadmap's Stages 2–5. Plan of record: `specs/plans/completed/bls-stats-1-bls-stats-architecture.md`.
 
 ### Feature work

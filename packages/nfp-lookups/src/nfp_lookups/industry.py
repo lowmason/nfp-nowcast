@@ -580,7 +580,7 @@ QCEW_OWN_TOTAL: str = '0'
 """QCEW ``own_code`` for total-covered (all ownerships) employment."""
 
 # Single published total-covered area row (own_code=0, industry '10' all-industries,
-# agglvl 10) → CES '00' total-nonfarm anchor. Verified 2026-06-17: own_code=0 returns
+# agglvl 10) → CES '00' total-nonfarm anchor. Verified: own_code=0 returns
 # exactly one area row at (agglvl 10, industry '10'). Total-covered ≠ CES nonfarm
 # (incl. agriculture / UI-covered); the reconstruction gate bands the residual (T3/T4).
 QCEW_TOTAL_PULL: dict[str, str] = {

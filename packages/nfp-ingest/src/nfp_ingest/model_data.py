@@ -43,7 +43,7 @@ class ModelDataConfig:
     """Knowability + measurement-metadata knobs for model-data extraction.
 
     Defaults are frozen from the reference implementation's
-    ``NowcastConfig`` (verified live against the old repo, 2026-06-12).
+    ``NowcastConfig`` (verified live against the old repo).
     The pydantic/toml settings system remains a model-package concern;
     the data layer only needs these values.
     """

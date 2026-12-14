@@ -270,7 +270,7 @@ class TestGateHistoryConsistency:
 
         The benchmark-free prints (0,0)/(1,0) carry no annual-benchmark
         ambiguity, so the rebuilt store must reproduce the legacy store's first
-        and second prints to rounding (verified 2026-06-16: 0/2520 diverge on
+        and second prints to rounding (verified: 0/2520 diverge on
         the real stores).  A drift here is a real reconstruction bug — HARD.
         """
         rebuilt, existing = self._good_pair()
@@ -291,7 +291,7 @@ class TestGateHistoryConsistency:
     def test_2_1_divergence_from_legacy_is_soft_not_hard(self) -> None:
         """A (2,1) divergence from the LEGACY store is SOFT, not a hard failure.
 
-        Verified against the real stores (2026-06-16): the legacy benchmark
+        Verified against the real stores: the legacy benchmark
         splice mis-stamped the latest benchmark value under the earliest
         vintage_date (a lookahead bug), so the rebuilt (2,1) — which reproduces
         the literal cesvinall per-benchmark cells to the unit — *correctly*
@@ -1892,7 +1892,7 @@ class TestGatesAgainstRealStore:
         definitional gap, not fidelity).  Maintainer-run: ``@network`` +
         ``@real_store``; self-skips offline / without the rebuilt store.
 
-        REFERENCE CHOICE (fixed 2026-06-16).  An earlier draft fetched the
+        REFERENCE CHOICE.  An earlier draft fetched the
         ``_qtrly_singlefile`` product instead — a DIFFERENT BLS file that
         diverges from the area endpoint on suppression-sensitive small cells
         (Logging 1133 → sector 11 → domain 06, ~768 jobs in 2024), which is a

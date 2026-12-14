@@ -264,7 +264,7 @@ def _total_row(*, year=2024, qtr=1, revision=0, emp=160_000_000):
 def test_qcew_total_maps_to_00():
     """own_code=0 (agglvl 10, industry '10') → CES ('total','00', ownership='total').
 
-    Verified primary source 2026-06-17: own_code=0 returns exactly one area row
+    Verified primary source: own_code=0 returns exactly one area row
     (agglvl_code='10', industry_code='10') at US000.  Jan-2024 = 152,393,725 persons
     = 152,393.725 thousand.  Our fixture uses 160,000,000 persons = 160,000.0 thousand.
     """

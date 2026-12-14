@@ -6,7 +6,7 @@ Usage:
 
 Track A only — the private nowcast. The Aruoba LHS is the private first-to-third
 revision (build_revision_table → industry_code='05'); the regressors are public
-FRED indicators (claims, jolts, biz_apps, nfci, lagged revision) — no ADP. The MZ
+FRED indicators (claims, jolts, biz_apps, nfci, lagged revision). The MZ
 runs only on the model's private nowcast; consensus MZ is deferred to Track B
 (Total). Reads the A5 results parquet (model MZ) and the vintage store (Aruoba LHS
 + design), writes tier1_diagnostics.md / .parquet, prints the gate.
@@ -42,7 +42,7 @@ def main() -> int:
     rev = np.array([r["revision_k"] for r in rev_tbl.iter_rows(named=True)], dtype=float)
 
     # ---- regressors (public FRED: claims momentum, JOLTS, biz_apps, nfci,
-    #      lagged revision) — no ADP ----
+    #      lagged revision) ----
     def _monthly(name: str) -> dict:
         df = read_indicator(name)
         if df is None or df.is_empty():
@@ -60,7 +60,7 @@ def main() -> int:
         claims_mom = {r["m"]: r["mom3"] for r in mm.iter_rows(named=True)}
     lagged_rev = {ref[i]: rev[i - 1] for i in range(1, len(ref))}
     # Public FRED indicators only (X = claims_mom, jolts, biz_apps, nfci,
-    # lagged_revision). No ADP regressor — ADP is removed entirely. A regressor
+    # lagged_revision). A regressor
     # whose series is absent is dropped by build_aruoba_design.
     regressors = {"claims_mom": claims_mom, "jolts": _monthly("jolts"),
                   "biz_apps": _monthly("biz_apps"), "nfci": _monthly("nfci"),

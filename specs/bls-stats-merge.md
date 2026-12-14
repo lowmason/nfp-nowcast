@@ -44,7 +44,7 @@ Locators:
 - **Golden A1, A2, A3** — the port's tier A1, A2 and A3 golden fixtures, held today under the
   legacy store's `golden/` prefixes (M12). Not to be confused with the amendments, which are P1–P12.
 - **ALFRED design** — `specs/completed/alfred_ces_vintages.md`, the record of the consumer's
-  ALFRED frontier work (2026-06-28), whose extraction rule M8 carries unchanged.
+  ALFRED frontier work, whose extraction rule M8 carries unchanged.
 - A bare **V#** is one of this spec's own verification bullets; the producer's are always written
   **BLS V#**.
 
@@ -569,7 +569,7 @@ the lock with it (BLS Req 2), as did the dev group's `xlsxwriter` (plan 21 Devia
   the reference for "Stage n" in this spec's Rollout note. NFP's header instruction to derive its
   own roadmap is replaced by a pointer to this spec.
 - `specs/plans/19-alfred_ces_frontier_patch.md` retires to `specs/plans/completed/` with the note:
-  code merged 2026-06-28, never applied to the store, superseded by M8's ALFRED frontier source.
+  code merged, never applied to the store, superseded by M8's ALFRED frontier source.
 - The stage-spec stamp convention of the superseded roadmap carries over to the new roadmap.
 
 ## Verification — observable outcomes

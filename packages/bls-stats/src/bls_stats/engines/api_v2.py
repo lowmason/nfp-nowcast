@@ -3,7 +3,7 @@
 The API cannot carry full-universe daily increments on one registered key. At 500 queries a
 day and 50 series a query, with one query covering every period of a window up to 20 years,
 queries scale with series count alone. The quota table covers the four registered programs
-(BLS spec Req 2). Its catalog sizes are live measurements from 2026-07-04 (§16 of
+(BLS spec Req 2). Its catalog sizes are live measurements (§16 of
 `specs/completed/bls-stats-spec-asbuilt.md`); catalogs grow, so re-measure before relitigating:
 
 | Program | Catalog series | Queries per release day | Fits 500 a day? |

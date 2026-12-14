@@ -104,7 +104,7 @@ does not reopen claims R refuted. Locators:
   only through R.
 - **I §n / I Pn / I Nn** — `specs/completed/bls-stats-specs-ideal.md`. Principles P1–P9;
   invariants N1–N6 and the 11a/11a′ split are in its §14.2.
-- **AB §n** — `specs/completed/bls-stats-spec-asbuilt.md`. The as-built system as of 2026-08-04; the code
+- **AB §n** — `specs/completed/bls-stats-spec-asbuilt.md`. The as-built system; the code
   is unchanged since 2026-07-05.
 - **U** — owner decisions in the 2026-09-13 synthesis session and the owner review session that
   followed it:
