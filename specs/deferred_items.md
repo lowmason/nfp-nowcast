@@ -662,6 +662,12 @@ branch `s2.2-native-store`). None is a defect in those fixes.
       decision 7 of this work. An Accepted record should change only by supersession. The owner
       confirms the edits or supersedes the two records. Size: quick-fix. Done when: the owner
       has ruled and the records match the ruling.
+- [ ] Decide where the baseline comparisons live after plan 33. The default `code` level runs
+      `outcomes compare`, `golden compare`, W14 and the W8 test count. Each one fails on an
+      intended change until someone re-baselines (`specs/monorepo-baseline.md`,
+      "Re-baselining"). The owner decides whether they stay in the default `code` level or move
+      to an explicit level. Size: design. Done when: the owner has chosen, and `scripts/check.py`,
+      the CI workflow and `CLAUDE.md` follow the choice.
 - [ ] Rule on names that no banned term covers. The old consumer command name `alt-nfp` still
       appears in 7 tracked files, in `specs/` only. Decide whether to ban it or rename it. Also
       the `legacy-export-loss` item above names a home-directory path in lowercase, and the

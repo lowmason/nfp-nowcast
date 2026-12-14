@@ -99,6 +99,53 @@ Notes:
 - Tasks 11 to 13 (names, paths and dates) and Task 12 (`CLAUDE.md` files) change files outside
   the golden inputs. They need no golden delta.
 
+## Re-baselining
+
+The `code` level compares the tree with this baseline. Four steps fail on an intended change:
+
+- `outcomes` fails on a test id that `outcomes-default.tsv` does not hold, or on a changed outcome.
+- `golden` fails on any changed hash, for example new CLI help text.
+- W14 fails when a pair of `uv.lock.pairs` is no longer locked, for example after a version bump.
+- W8 fails when the collected test count plus the ledger's removed test rows is not
+  `BASELINE_TEST_COUNT` in `scripts/check.py`.
+
+Re-baseline only for a change that is on purpose, in the commit that makes the change. Never
+re-baseline to hide a difference that nobody can explain. The steps:
+
+1. Ledger. Add a row to `specs/monorepo-deletion-ledger.md` for each test id that the change
+   removes or moves. A removed test is `removed`, with the test id in Item. A moved test is
+   `moved`, with `old id → new id` in Item. `outcomes compare --moves` and W8 read these rows.
+2. Test count. Run `uv run pytest --collect-only -q -m "" -p no:cacheprovider --no-cov` and read
+   the collected count. Add the number of `removed` ledger rows whose Item holds `::`. Set
+   `BASELINE_TEST_COUNT` in `scripts/check.py` to that sum, and update its comment.
+3. Outcomes. Run
+   `uv run python scripts/check.py outcomes capture specs/monorepo-baseline/outcomes-default.tsv`.
+   No test may fail. The `code` level reads only this file. To keep the record complete, also run
+   `uv run python scripts/check.py outcomes capture specs/monorepo-baseline/outcomes-full.tsv --full`.
+   Update the table "Outcome counts of the two captures in this repository" and the row counts
+   under "Files".
+4. Snapshot fixture. If the snapshot format, `make_synthetic_data` or `model_inputs` changed,
+   first regenerate the committed fixture with the two steps in `CLAUDE.md`. `golden capture`
+   exits 1 while the export differs from the committed fixture.
+5. Goldens, on the baseline machine. Run
+   `uv run python scripts/check.py golden capture specs/monorepo-baseline/goldens.json` on the
+   machine of "Machine fingerprint". A capture on another machine writes that machine's
+   fingerprint, and the posterior is then compared only there. On another machine, capture to a
+   temporary file instead. Copy only the changed keys into `goldens.json`, and keep `posterior`
+   and `posterior/fingerprint` as they are. Update the key count under "Files".
+6. Lock pairs. After an intended change to `uv.lock`, rewrite `uv.lock.pairs` with the same parse
+   as W14:
+   `uv run python -c 'import tomllib; lock = tomllib.load(open("uv.lock", "rb")); print("\n".join(sorted({p["name"] + "==" + p["version"] for p in lock["package"] if "version" in p})))' > specs/monorepo-baseline/uv.lock.pairs`.
+   The new file also holds the check tools that came after the baseline. Update the line count
+   under "Files".
+7. Machine fingerprint. If the baseline machine's platform or jax version changed, recapture the
+   goldens there (step 5) and update "Machine fingerprint".
+8. Run `uv run python scripts/check.py code` and confirm that every step passes. Commit the
+   ledger rows, `scripts/check.py`, the files under `specs/monorepo-baseline/` and this file
+   together. The commit then takes the CI code path.
+
+Only step 5 and step 7 need the baseline machine.
+
 ## Fault demonstrations
 
 
