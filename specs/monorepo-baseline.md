@@ -1,6 +1,6 @@
 # Monorepo baseline
 
-The frozen state before the wiring and cleanup work in `specs/monorepo-wiring-and-cleanup.md`.
+The frozen state before the wiring and cleanup work in `specs/completed/monorepo-wiring-and-cleanup.md`.
 Every later phase compares against the files in `specs/monorepo-baseline/`. They were captured on
 one commit with no other change in between, by `scripts/check.py`.
 
@@ -587,6 +587,33 @@ set `EVENT_NAME=push`, the base as `PUSH_BEFORE_SHA`, the new commit as `HEAD_SH
 
 The same script taken from the workflow before this change printed `code=false (only prose paths
 changed)` for the change to `goldens.json`.
+
+### W13 record files after the plan retired
+
+Plan 33 retired. Its plan moved to `specs/plans/completed/` and its spec to `specs/completed/`.
+`W13_EXEMPT_FILES` in `scripts/check.py` now names both files at their new paths. Each run below
+used the working tree with both files moved and the local banned terms.
+
+Command for each run:
+
+```bash
+python3 scripts/check.py docs
+```
+
+**The old list misses the moved files.** The run: the script from before this change. W13 read
+the two moved record files and failed on the paths that they name and this work deleted. It also
+failed on the two old paths in the script's own list. The run exited 1. Its first and last lines:
+
+```text
+W13 fail scripts/check.py:536 specs/monorepo-wiring-and-cleanup.md
+W13 fail scripts/check.py:537 specs/plans/33-monorepo-wiring-and-cleanup.md
+W13 fail specs/completed/monorepo-wiring-and-cleanup.md:137 scripts/generate_golden_masters.py
+W13 fail 12 missing paths
+docs fail failed: W13
+```
+
+**The new list.** The run: the changed script on the same tree. It printed
+`W13 pass 0 missing paths` and `docs pass all passed`, and exited 0.
 
 ## Banned-terms variable
 
