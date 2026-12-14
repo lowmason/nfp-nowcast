@@ -366,3 +366,50 @@ outcomes compare fail passed=1648 skipped=66 failed=1 error=0 deselected=45 diff
 golden help/nfp-nowcast fail d9df68fa9bc8256dc358c7223cba35afaec3516efc77ee134b9d355a0c1a620d -> 82af7a2ccaf34160115590b8265b07e5651d74a680cf3d92de42a145bd5259dc
 golden compare fail 1 failed
 ```
+
+**Fix round 1.** These runs used the revised script, in a new scratch clone, with the same
+hygiene. Every run exited 1. Lines that print `pass` are left out.
+
+**A step that raises does not stop the run.** The run had no `uv` on `PATH`, so W1 raised. W1
+printed the exception type, D7 still ran, and the summary line printed.
+
+```text
+W1 fail FileNotFoundError: [Errno 2] No such file or directory: 'uv'
+D7 fail scripts/_wedge_diag.py is not a kept script
+D7 fail scripts/generate_golden_masters.py is not a kept script
+D7 fail 2 problems
+code fail failed: W1 D7
+```
+
+**D1, a deleted module and a module that does not parse.** The faults: a tracked module of
+`nfp_lookups` deleted and not staged, and a new staged module with a syntax error. D1 skipped the
+missing file and named the broken one. The block leaves out the lines that the tree already fails.
+
+```text
+D1 fail packages/nfp-nowcast/src/nfp_nowcast/planted.py:1 does not parse
+D1 fail 8 problems
+```
+
+**W6, a missing root test.** The fault: `test_paths.py` of `nfp_lookups` deleted. W6 now fails
+and prints one result line.
+
+```text
+W6 fail scripts/export_snapshot_fixture.py:59 path hack
+W6 fail no root test: packages/nfp-lookups/src/nfp_lookups/tests/test_paths.py missing
+W6 fail 2 problems
+```
+
+**D6, a variable that only a longer name contains.** The fault: a row for `NFP_CONSENSUS` added
+to the variable table of `CLAUDE.md`. Only `NFP_CONSENSUS_PATH` holds that text, so the old
+substring match passed it. The word match fails it.
+
+```text
+D6 fail CLAUDE.md variable NFP_CONSENSUS is read by no .py file
+D6 fail 2 problems
+```
+
+**An empty `--only`.** The runs: `--only ""` and `--only ,`. Both print the same line.
+
+```text
+code fail no ids given
+```

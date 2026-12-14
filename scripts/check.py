@@ -1087,9 +1087,8 @@ def check_w6() -> str:
                  for line in done.stdout.splitlines()]
     missing = [path for path in ROOT_TESTS if not (ROOT / path).is_file()]
     if missing:
-        finish("W6", problems)
-        report("W6", "skipped", f"no root test: {' '.join(missing)} missing")
-        return "fail" if problems else "skipped"
+        problems += [f"no root test: {path} missing" for path in missing]
+        return finish("W6", problems)
     tests = uv_run("pytest", "-q", "-p", "no:cacheprovider", "--no-cov", *ROOT_TESTS)
     if tests.returncode != 0:
         problems.append(f"root tests exited {tests.returncode}: {tail(tests.stdout)}")
@@ -1210,7 +1209,11 @@ def bare_init(path: Path) -> bool:
 
     if path.name != "__init__.py":
         return False
-    for node in ast.parse(path.read_text()).body:
+    try:
+        body = ast.parse(path.read_text()).body
+    except SyntaxError:
+        return False
+    for node in body:
         docstring = isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
         names = getattr(node, "targets", None) or [getattr(node, "target", None)]
         all_list = isinstance(node, (ast.Assign, ast.AnnAssign)) and any(
@@ -1224,8 +1227,10 @@ def bare_init(path: Path) -> bool:
 def check_d1() -> str:
     """D1: no identical pair of tracked ``.py`` files; no top-level name in two members.
 
-    The name scan reads non-test source only (``src/<pkg>``, ``tests`` folders skipped). A
-    duplicate name passes when it is ``main`` or every copy lies in the transport modules.
+    The hash scan skips empty files and bare ``__init__.py`` files. The name scan reads non-test
+    source only (``src/<pkg>``, ``tests`` folders skipped). A duplicate name passes when it is
+    ``main`` or every copy lies in the transport modules. A tracked file missing from the working
+    tree (deleted, not yet staged) is skipped; a file that does not parse is a problem.
     """
     import ast
 
@@ -1233,16 +1238,24 @@ def check_d1() -> str:
     by_hash: dict[str, list[str]] = {}
     for path in tracked_files():
         full = ROOT / path
-        if path.endswith(".py") and full.is_file() and not bare_init(full):
-            by_hash.setdefault(sha256(full.read_bytes()), []).append(path)
+        if not (path.endswith(".py") and full.is_file()):
+            continue
+        data = full.read_bytes()
+        if data.strip() and not bare_init(full):
+            by_hash.setdefault(sha256(data), []).append(path)
     problems += [f"identical: {' '.join(paths)}" for paths in by_hash.values() if len(paths) > 1]
     defined: dict[str, set[tuple[str, str]]] = {}
     for path in tracked_files():
         parts = path.split("/")
         if not (path.endswith(".py") and len(parts) > 3 and parts[0] == "packages"
-                and parts[2] == "src" and "tests" not in parts):
+                and parts[2] == "src" and "tests" not in parts and (ROOT / path).is_file()):
             continue
-        for node in ast.parse((ROOT / path).read_text()).body:
+        try:
+            body = ast.parse((ROOT / path).read_text()).body
+        except SyntaxError as exc:
+            problems.append(f"{path}:{exc.lineno} does not parse")
+            continue
+        for node in body:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 defined.setdefault(node.name, set()).add((parts[1], path))
     for name, places in sorted(defined.items()):
@@ -1363,7 +1376,8 @@ def check_d6() -> str:
     readers = {path: text for path, text in texts.items()
                if path not in ENV_SCAN_SKIP}
     for name in claude_md_variables():
-        if not any(name in text for text in readers.values()):
+        named = re.compile(r"\b" + re.escape(name) + r"\b")
+        if not any(named.search(text) for text in readers.values()):
             problems.append(f"CLAUDE.md variable {name} is read by no .py file")
     return finish("D6", problems)
 
@@ -1433,6 +1447,12 @@ CODE_STEPS = (
 CODE_IDS = ("docs",) + tuple(name for name, _ in CODE_STEPS)
 
 
+def step_error(exc: Exception) -> str:
+    """``<ExceptionType>: <first line of the message>`` for a step that raised."""
+    message = str(exc).splitlines()[0] if str(exc) else ""
+    return f"{type(exc).__name__}: {message}" if message else type(exc).__name__
+
+
 def code(fresh_clone: bool, only: str | None) -> int:
     """Run the ``code`` level: ``docs``, then each step; print the failing ids; return the code.
 
@@ -1440,13 +1460,20 @@ def code(fresh_clone: bool, only: str | None) -> int:
     ``only`` names it.
     """
     chosen = None if only is None else [part.strip() for part in only.split(",") if part.strip()]
+    if chosen is not None and not chosen:
+        report("code", "fail", "no ids given")
+        return 1
     unknown = sorted(set(chosen or []) - set(CODE_IDS))
     if unknown:
         report("code", "fail", f"unknown ids: {' '.join(unknown)}; known: {' '.join(CODE_IDS)}")
         return 1
     failed: list[str] = []
     if chosen is None or "docs" in chosen:
-        failed += docs_failures()
+        try:
+            failed += docs_failures()
+        except Exception as exc:  # noqa: BLE001 - report every step, then carry on
+            report("docs", "fail", step_error(exc))
+            failed.append("docs")
     for name, step in CODE_STEPS:
         if chosen is not None and name not in chosen:
             continue
@@ -1455,8 +1482,8 @@ def code(fresh_clone: bool, only: str | None) -> int:
             continue
         try:
             status = step()
-        except CheckError as exc:
-            report(name, "fail", str(exc).splitlines()[0] if str(exc) else "error")
+        except Exception as exc:  # noqa: BLE001 - report every step, then carry on
+            report(name, "fail", step_error(exc))
             status = "fail"
         if status == "fail":
             failed.append(name)
