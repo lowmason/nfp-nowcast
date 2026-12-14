@@ -1388,6 +1388,7 @@ the commit, and its findings join the diff's.
   `suppressed` and `unsuppressed`) outside the expected footprint and JOLTS's SA tolerance, for
   `routine` events.
 - `benchmark_shape` and `mass_change` are registry values, 0.5 for every program until V13.
+- *Amended 2026-12-14 by merge stage S2.3 (plan 30; owner), Planned departure 3:* `benchmark_reference_period`'s first case counts each seasonality's live series separately, and fires when any seasonality's share is over `benchmark_shape` (JOLTS counts NSA only). A family-wide count cannot fire for a revision of every SA series' history, which is under half of BED's series.
 
 **Errata watching.**
 - A daily `errata refresh` parses the table at `https://www.bls.gov/errata/` (static HTML, every

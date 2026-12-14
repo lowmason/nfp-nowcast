@@ -567,13 +567,22 @@ branch `s2.2-native-store`). None is a defect in those fixes.
       - Deferred at the owner's triage (plan 29, Task 13 Step 5): no known path reaches it.
       Size: quick-fix. Revisit if: a bare `ValueError` from `_event` is seen outside a test.
       > Held at resume (2026-09-25, after S2.2b; owner): unreachable by construction, so no stage reaches its trigger.
-- [ ] Review Minor (plan 29 final review, M4): `docs/bls-stats/concepts/vintage-model.md`'s
+- [x] Review Minor (plan 29 final review, M4): `docs/bls-stats/concepts/vintage-model.md`'s
       out-of-cycle join text omits the "not before `kt_prev(A)`" condition that `native.bind`
       (`bind.py:351`) and A3 both carry.
       - Deferred at the owner's triage (plan 29, Task 13 Step 5): a docs-accuracy gap, not a
         behavior bug.
       Size: quick-fix. Done when: the page's out-of-cycle paragraph states the condition.
       > Folded into `specs/bls-stats-merge-roadmap.md` stage S2.3 at resume (2026-09-25, after S2.2b; owner): its docs edit this page, which names S2.3 on four lines.
+      → closed as moot in plan 30 (2026-12-14): the MkDocs site and the docs folder were removed on 2026-12-13, so the page no longer exists; `native.bind` and A3 carry the condition
+
+## 30-bls-stats-merge-s2.3 — 2026-12-14
+- [ ] Isolation fixture's six `monkeypatch.undo()` sites (plan 30 final review):
+      `tests/native/test_native_commands.py` ×2, `test_native_commit.py` ×3 and `test_native_n6.py` ×1
+      call `monkeypatch.undo()`, which also undoes the root conftest's isolation, since the test shares
+      its `monkeypatch`.
+      - Not a live breach: every later call passes a tmp root, and the CLI tests re-point `NFP_STORE_URI` first.
+      Size: quick-fix. Done when: the isolation fixture patches through its own `MonkeyPatch`, and no test calls `monkeypatch.undo()` on the shared one.
 
 ## 31-bls-stats-merge-s2.4 — 2026-09-27
 - [ ] Retire S2.4's archive-search tools (plan 31, Planned departure 2):

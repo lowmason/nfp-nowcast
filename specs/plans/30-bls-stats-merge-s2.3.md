@@ -1,5 +1,7 @@
 # bls-stats merge, Stage S2.3 — Classification and Delta Rules: `footprint`, `classify` and the Counters Implementation Plan
 
+**Status: COMPLETE (2026-12-14)** — executed via subagent-driven-development; deferred items in specs/deferred_items.md
+
 > **For agentic workers:** REQUIRED SUB-SKILL: implement this plan task-by-task via subagent-driven-development (the default) — or executing-plans when your human partner chose inline execution at the handoff. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 > Roadmap: specs/nfp-nowcast-roadmap.md, Stage S2.3 — on plan completion, tick the stage and re-validate later stages against what shipped.
@@ -218,6 +220,12 @@ At completion, record each of these as a `> Deviation (n):` note, with its reaso
    `t_max_*` becomes the newer of its own and the diff's, and `cli.md` called `findings resolve`
    N6's way out only; both changed with this stage. `native/reads.py` named `prints_as_of`
    "stage S2.3" and `native/catalog.py` "S2.3's catalog diff", which S2.3b and S6.1 now own.
+
+> Deviation (1) (2026-12-14): taken as planned. `releases.feeds._is_benchmark` asks whether a release publishes its family's annual period (Task 8).
+> Deviation (2) (2026-12-14): taken as planned. The probe ran as Task 11, late, after the runner captured both vintages.
+> Deviation (3) (2026-12-14): taken as planned. `benchmark_reference_period`'s first case counts per seasonality (Task 6); A3 carries it.
+> Deviation (4) (2026-12-14): changed by owner decision. The MkDocs site and the docs folder were removed on 2026-12-13, so Task 10's edits to doc pages, Task 11 Step 7's doc-page edit, and every `mkdocs build` were skipped. The `native/` docstring changes stand.
+> Deviation (2026-12-14): Task 12 ran in a worktree on `claude/cool-driscoll-d99e20`, not on `main` in the main checkout, after the repository's history was rewritten. The model package was removed and the baseline re-set (1,697 ids), so the plan's counts, `data/s0-baseline/compare_junit.py` and `allowed_removals.txt` no longer exist. The full gate is `pytest -m "not network"` plus `uv run python scripts/check.py code`; `black` is not installed, so `ruff format --check` stands in.
 
 ## Findings at planning (2026-09-25)
 
@@ -9116,12 +9124,14 @@ gate.
 - Consumes: Tasks 1–11.
 - Produces: `data/s2.3/after-task-final.xml`, and a resolved review.
 
-- [ ] **Step 1: Run the docs gate**
+> Record (2026-12-14), after Task 11, on the worktree: Step 1, interrogate `PASSED` at 100% (mkdocs gone). Step 2, `1599 passed, 69 skipped, 29 deselected` (the skips are the bridge and golden tests, whose export is lost), and `scripts/check.py code`: `outcomes compare pass ... differing=0`, `golden compare pass`, `code pass no step failed`. Step 3, every grep as expected (the control at 101), no cycle, ruff clean. Step 4, `23 passed`. Step 5 ran on 2026-09-26. Step 6, the runner at `b50a254`, the guard's line at 128 vintages, A0–A6 at `specs/bls-stats-spec.md:6` and `specs/bls-stats-spec-roadmap.md:1`, the probe's clone present, tree clean. The kit and the doc-page checks are gone (Deviation 4).
+
+- [x] **Step 1: Run the docs gate**
 
 Run the docs gate (Conventions). Expected: interrogate `PASSED` at 100%; mkdocs `Documentation
 built in …` (Exit 1).
 
-- [ ] **Step 2: Run the full gate**
+- [x] **Step 2: Run the full gate**
 
 Run the full gate (Conventions) with `<N>` = `final`.
 
@@ -9135,7 +9145,7 @@ lines Task 8 added to V1's kit; without them it reports those seven as regressio
 
 If V2 fails, STOP, as at Task 9 Step 3.
 
-- [ ] **Step 3: Check the boundaries and lint**
+- [x] **Step 3: Check the boundaries and lint**
 
 ```bash
 P=packages/bls-stats/src/bls_stats
@@ -9162,7 +9172,7 @@ Expected:
 - the import prints nothing: no cycle;
 - ruff prints `All checks passed!`.
 
-- [ ] **Step 4: Run the Exit's fixture checks by name**
+- [x] **Step 4: Run the Exit's fixture checks by name**
 
 ```bash
 P=packages/bls-stats/src/bls_stats
@@ -9208,7 +9218,7 @@ code before acting on it. A finding that needs a decision is a STOP (checkpoint)
 own commit, followed by its task's gate, then this task's Steps 1–4 again: the full gate re-runs
 after any fix.
 
-- [ ] **Step 6: Confirm the real root, the runner, the kit, the amendments and the tree**
+- [x] **Step 6: Confirm the real root, the runner, the kit, the amendments and the tree**
 
 ```bash
 git -C <runner-dir> log --oneline -1
@@ -9349,6 +9359,7 @@ The stage spec's Handoff section stands. This plan adds what the build settled.
   its module. `releases.feeds.parse_feed` read it, through `spec.profile.benchmark_rule`, to set
   `Release.is_benchmark`; Task 8 re-pointed it at `footprint.annual_period` (Planned departure 1).
   derive-roadmap's next resume records the correction. Nothing in `src/` reads `is_benchmark` now.
+- **QCEW without a `ref_date`** (Minor 9): when a QCEW release gives no `ref_date`, its declared `t_max` falls back to the first vintage's newest period, so the order of its two files decides it.
 - **The imports** stay one way: `native.footprint` imports only `core.periods` and `registry`,
   since `native.events` and `releases.feeds` import it, and nothing on `native.commit`'s chain
   imports `classify`, `bind` or `capture.calendar`, which imports `native.commit`.
