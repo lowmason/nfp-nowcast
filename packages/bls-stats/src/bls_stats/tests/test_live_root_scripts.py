@@ -695,3 +695,17 @@ def test_refresh_keeps_the_old_dev_store_when_the_window_closes_mid_copy(
     assert (result.returncode, result.stderr) == (2, f"STOP: {stop}\n")
     assert not (default / "ledger" / "later").exists()
     assert os.listdir(default.parent) == ["dev-store"]
+
+
+def test_refresh_resolves_a_live_root_named_through_a_linked_parent(
+    world: dict[str, Path],
+) -> None:
+    """A runner root named through a linked parent directory is resolved before the test, so a
+    destination inside its real path is refused."""
+    (world["tmp"] / "via").symlink_to(world["tmp"])
+    (world["runner"] / ".env").write_text(f"NFP_STORE_URI={world['tmp']}/via/live\n")
+    dest = world["live"] / "clone"
+    before = _files(world["live"])
+    result = _run(world, "refresh_dev_store.sh", str(dest))
+    assert (result.returncode, result.stderr) == (2, f"STOP: {dest} is inside the live root\n")
+    assert _files(world["live"]) == before
