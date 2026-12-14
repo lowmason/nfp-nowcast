@@ -1,0 +1,367 @@
+[
+  {
+    "fixture": "ces/ce.industry.gz",
+    "row": {
+      "file_vintage_id": "2b80807c9d0dd7f5569d9ad998c1bcb57b7864ac4798532b45f1ab9b9388e422",
+      "program": "ces",
+      "artifact_key": "ces/ce.industry",
+      "url": "https://download.bls.gov/pub/time.series/ce/ce.industry",
+      "artifact_class": "observed",
+      "wire_sha256": "13fda45ee2e697addf1a9231115a6dcdbf259e3cc9a20f44a548014b613349c3",
+      "content_sha256": "9ad5e0a5426fcbe71d98510e04256bc08fc0e0758427fd4b0c26d8b6358290f2",
+      "blob_key": "raw/blob/sha256=13/fd/13fda45ee2e697addf1a9231115a6dcdbf259e3cc9a20f44a548014b613349c3",
+      "byte_size": 17193,
+      "content_encoding": "gzip",
+      "http_last_modified": "2026-09-11T12:30:00+00:00",
+      "etag": "\"0d41a43e941dd1:0\"",
+      "sequence": 4,
+      "first_observed_at": "2026-09-23T22:46:43.304309+00:00",
+      "release_event_id": null,
+      "parse_state": "pending",
+      "parse_error": null
+    },
+    "cut_from": null
+  },
+  {
+    "fixture": "ces/ce.series.gz",
+    "row": {
+      "file_vintage_id": "76a63c8ca5109394c64c19a09b7fc192c0c2e3842c8ab9a8cb48ee32026144e1",
+      "program": "ces",
+      "artifact_key": "ces/ce.series",
+      "url": "https://download.bls.gov/pub/time.series/ce/ce.series",
+      "artifact_class": "observed",
+      "wire_sha256": "c03099ad74cf670a14afbb720c2f9dd813112ccbb7a04ca6119dbf1ed346427d",
+      "content_sha256": "b06378c45a5fc8f35fcd1b938a5a452f2f20cb582c49d8b2cf6c9d4307269d28",
+      "blob_key": "raw/blob/sha256=c0/30/c03099ad74cf670a14afbb720c2f9dd813112ccbb7a04ca6119dbf1ed346427d",
+      "byte_size": 204841,
+      "content_encoding": "gzip",
+      "http_last_modified": "2026-09-11T12:30:00+00:00",
+      "etag": "\"0d41a43e941dd1:0\"",
+      "sequence": 1,
+      "first_observed_at": "2026-09-23T22:46:31.278269+00:00",
+      "release_event_id": null,
+      "parse_state": "pending",
+      "parse_error": null
+    },
+    "cut_from": null
+  },
+  {
+    "fixture": "jolts/jt.industry.gz",
+    "row": {
+      "file_vintage_id": "dba35a2c5a3df3dd1ee3baae119cb5e7ceb8d66d370c6dd07abc276f8020721d",
+      "program": "jolts",
+      "artifact_key": "jolts/jt.industry",
+      "url": "https://download.bls.gov/pub/time.series/jt/jt.industry",
+      "artifact_class": "observed",
+      "wire_sha256": "b3ac147b24a13cbaccb310802e79f53d0202af97fa613b4b5ad8c11588b8c9ab",
+      "content_sha256": "94c0c48daa6c3e93d898367a944c8357faba6be22c4bf034d99ad587713d3b50",
+      "blob_key": "raw/blob/sha256=b3/ac/b3ac147b24a13cbaccb310802e79f53d0202af97fa613b4b5ad8c11588b8c9ab",
+      "byte_size": 562,
+      "content_encoding": "gzip",
+      "http_last_modified": "2026-09-01T14:00:00+00:00",
+      "etag": "W/\"0f09f2d1a3add1:0\"",
+      "sequence": 5,
+      "first_observed_at": "2026-09-23T22:47:19.357034+00:00",
+      "release_event_id": null,
+      "parse_state": "pending",
+      "parse_error": null
+    },
+    "cut_from": null
+  },
+  {
+    "fixture": "jolts/jt.series.gz",
+    "row": {
+      "file_vintage_id": "36284b3b0a9deb2196b12aeaf8cc4672a95ec828e9a05b245ce3af3670409505",
+      "program": "jolts",
+      "artifact_key": "jolts/jt.series",
+      "url": "https://download.bls.gov/pub/time.series/jt/jt.series",
+      "artifact_class": "observed",
+      "wire_sha256": "e5a8b2dc5c817d8aa79d6fbc4e324c5d9cdba201a49fb106a12601a1fe886cd9",
+      "content_sha256": "a9cdf1bf8ec24c74b3f4c09a16f163da5fb6123b37acf0c6c3113ac9342b11ab",
+      "blob_key": "raw/blob/sha256=e5/a8/e5a8b2dc5c817d8aa79d6fbc4e324c5d9cdba201a49fb106a12601a1fe886cd9",
+      "byte_size": 13046,
+      "content_encoding": "gzip",
+      "http_last_modified": "2026-09-01T14:00:00+00:00",
+      "etag": "\"0f09f2d1a3add1:0\"",
+      "sequence": 1,
+      "first_observed_at": "2026-09-23T22:47:03.329667+00:00",
+      "release_event_id": null,
+      "parse_state": "pending",
+      "parse_error": null
+    },
+    "cut_from": null
+  },
+  {
+    "fixture": "jolts/jt.sizeclass.gz",
+    "row": {
+      "file_vintage_id": "be810ae05e59c35b0523bb45c5b7c0cb481eccb17397bf319bfcf1ded900d594",
+      "program": "jolts",
+      "artifact_key": "jolts/jt.sizeclass",
+      "url": "https://download.bls.gov/pub/time.series/jt/jt.sizeclass",
+      "artifact_class": "observed",
+      "wire_sha256": "3c07c0047c3c34c8af0f883153f7f9e0cb7359ad7c4787082927859f823bd3f0",
+      "content_sha256": "f7a4904fb45d2f7c5f9e3978a1e2207e7b7ada9d04325a2284ae95c0a2cbd348",
+      "blob_key": "raw/blob/sha256=3c/07/3c07c0047c3c34c8af0f883153f7f9e0cb7359ad7c4787082927859f823bd3f0",
+      "byte_size": 171,
+      "content_encoding": "gzip",
+      "http_last_modified": "2026-09-01T14:00:00+00:00",
+      "etag": "\"0f09f2d1a3add1:0\"",
+      "sequence": 9,
+      "first_observed_at": "2026-09-23T22:47:35.382615+00:00",
+      "release_event_id": null,
+      "parse_state": "pending",
+      "parse_error": null
+    },
+    "cut_from": null
+  },
+  {
+    "fixture": "jolts/jt.state.gz",
+    "row": {
+      "file_vintage_id": "0de30467224d958186b7cdfcc5c8701a35b146bbac9743227df6c70989f00d14",
+      "program": "jolts",
+      "artifact_key": "jolts/jt.state",
+      "url": "https://download.bls.gov/pub/time.series/jt/jt.state",
+      "artifact_class": "observed",
+      "wire_sha256": "e0252248f3b12b37c750905e8586320aa77a2c50ae53edd3b07dd26eecebd1f2",
+      "content_sha256": "9abe706a9638003324046af1525eaebc2bdda9c9da715b1a9dd9700beefabecb",
+      "blob_key": "raw/blob/sha256=e0/25/e0252248f3b12b37c750905e8586320aa77a2c50ae53edd3b07dd26eecebd1f2",
+      "byte_size": 666,
+      "content_encoding": "gzip",
+      "http_last_modified": "2026-09-01T14:00:00+00:00",
+      "etag": "\"0f09f2d1a3add1:0\"",
+      "sequence": 10,
+      "first_observed_at": "2026-09-23T22:47:39.390599+00:00",
+      "release_event_id": null,
+      "parse_state": "pending",
+      "parse_error": null
+    },
+    "cut_from": null
+  },
+  {
+    "fixture": "bed/bd.industry.gz",
+    "row": {
+      "file_vintage_id": "df066ec721ff896ff5d400d8649331697e1e83d2ad362c182208acc2c96fa719",
+      "program": "bed",
+      "artifact_key": "bed/bd.industry",
+      "url": "https://download.bls.gov/pub/time.series/bd/bd.industry",
+      "artifact_class": "observed",
+      "wire_sha256": "3e6dda8ce03f1195a474f11ad1964241c2099095787ea1340cb04594711d8183",
+      "content_sha256": "6dec181f5061346f6e45b95912e99953e3b78c33709d2768fede2362e7d7c144",
+      "blob_key": "raw/blob/sha256=3e/6d/3e6dda8ce03f1195a474f11ad1964241c2099095787ea1340cb04594711d8183",
+      "byte_size": 1787,
+      "content_encoding": "gzip",
+      "http_last_modified": "2026-07-29T14:00:00+00:00",
+      "etag": "\"070948b621fdd1:0\"",
+      "sequence": 6,
+      "first_observed_at": "2026-09-23T22:48:07.436507+00:00",
+      "release_event_id": null,
+      "parse_state": "pending",
+      "parse_error": null
+    },
+    "cut_from": null
+  },
+  {
+    "fixture": "bed/bd.series.gz",
+    "row": {
+      "file_vintage_id": "e0d96c93acb888d59fde52d90f44050265d50b27c49f93559effb67f55a06f04",
+      "program": "bed",
+      "artifact_key": "bed/bd.series",
+      "url": "https://download.bls.gov/pub/time.series/bd/bd.series",
+      "artifact_class": "observed",
+      "wire_sha256": "a0df6cabc767dd74b95ec546e2eaa71af8988f8618ca7f64c44582d4af7a62e3",
+      "content_sha256": "ea09556dc0e36a37b3946c56913a2007125e1f61e70938482b64f8768da7a8ed",
+      "blob_key": "raw/blob/sha256=a0/df/a0df6cabc767dd74b95ec546e2eaa71af8988f8618ca7f64c44582d4af7a62e3",
+      "byte_size": 259883,
+      "content_encoding": "gzip",
+      "http_last_modified": "2026-07-29T14:00:00+00:00",
+      "etag": "\"070948b621fdd1:0\"",
+      "sequence": 1,
+      "first_observed_at": "2026-09-23T22:47:47.403199+00:00",
+      "release_event_id": null,
+      "parse_state": "pending",
+      "parse_error": null
+    },
+    "cut_from": null
+  },
+  {
+    "fixture": "bed/bd.sizeclass.gz",
+    "row": {
+      "file_vintage_id": "c092643ef46096eb0502aedb4a22c6b093f6fc579ba9c7f01057db7a9a85aa13",
+      "program": "bed",
+      "artifact_key": "bed/bd.sizeclass",
+      "url": "https://download.bls.gov/pub/time.series/bd/bd.sizeclass",
+      "artifact_class": "observed",
+      "wire_sha256": "52c051451f387c4d274174c9208e5ddb96380c7441679435ec23b4ddd54bf33f",
+      "content_sha256": "43fc953375071a7d1d4235bb576b1c5eb5868182139ae98deeb5a37b3919f20f",
+      "blob_key": "raw/blob/sha256=52/c0/52c051451f387c4d274174c9208e5ddb96380c7441679435ec23b4ddd54bf33f",
+      "byte_size": 248,
+      "content_encoding": "gzip",
+      "http_last_modified": "2026-07-29T14:00:00+00:00",
+      "etag": "\"070948b621fdd1:0\"",
+      "sequence": 12,
+      "first_observed_at": "2026-09-23T22:48:31.473360+00:00",
+      "release_event_id": null,
+      "parse_state": "pending",
+      "parse_error": null
+    },
+    "cut_from": null
+  },
+  {
+    "fixture": "bed/bd.state.gz",
+    "row": {
+      "file_vintage_id": "b79c897abea1a4c9825e21d8703f618a6a0b2eebdb0453212a360c28a3f060d8",
+      "program": "bed",
+      "artifact_key": "bed/bd.state",
+      "url": "https://download.bls.gov/pub/time.series/bd/bd.state",
+      "artifact_class": "observed",
+      "wire_sha256": "121ea3c8951024acc38d311f303ca0b9b6b1a644100eabbd3544d31d8dc623ee",
+      "content_sha256": "c9ac6e75f4767c84ae18c19faaf7f172c9008a0bc689d7863783563af76a2c83",
+      "blob_key": "raw/blob/sha256=12/1e/121ea3c8951024acc38d311f303ca0b9b6b1a644100eabbd3544d31d8dc623ee",
+      "byte_size": 501,
+      "content_encoding": "gzip",
+      "http_last_modified": "2026-07-29T14:00:00+00:00",
+      "etag": "\"070948b621fdd1:0\"",
+      "sequence": 13,
+      "first_observed_at": "2026-09-23T22:48:35.477928+00:00",
+      "release_event_id": null,
+      "parse_state": "pending",
+      "parse_error": null
+    },
+    "cut_from": null
+  },
+  {
+    "fixture": "ces/ce.data.0.AllCESSeries.gz",
+    "row": {
+      "file_vintage_id": "5d70d0dcdbdd620c6197538134a533ff6c51edace67a924d77837b3b3629d5b8",
+      "program": "ces",
+      "artifact_key": "ces/ce.data.0.AllCESSeries",
+      "url": "https://download.bls.gov/pub/time.series/ce/ce.data.0.AllCESSeries",
+      "artifact_class": "observed",
+      "wire_sha256": "c01ba233b9d04e407522ff2bc5d8e92f54016f0ae86667479c901a7563e6807c",
+      "content_sha256": "76bf8bcd110e316e27c277d1dfa57f8746cbba9aab21589bf6918bda0c66c698",
+      "blob_key": "raw/blob/sha256=c0/1b/c01ba233b9d04e407522ff2bc5d8e92f54016f0ae86667479c901a7563e6807c",
+      "byte_size": 16351,
+      "content_encoding": "gzip",
+      "http_last_modified": "2026-09-11T12:30:00+00:00",
+      "etag": "\"0d41a43e941dd1:0\"",
+      "sequence": 8,
+      "first_observed_at": "2026-09-23T22:46:59.324222+00:00",
+      "release_event_id": null,
+      "parse_state": "pending",
+      "parse_error": null
+    },
+    "cut_from": {
+      "file_vintage_id": "3104442112ebaeae76aba8e2481a9120df2304e941313d63f7443695e2d0d4a0",
+      "content_sha256": "8f1e51a8d311d2165d80db57e34a3bc2dc6f061ca24227e3bd49f1d836db0f12",
+      "rule": "the header; every row of the series whose sha256 starts with 0, in the file's two latest regular periods; and those series' annual rows (M13, Q05, A01) in the latest year that has any"
+    }
+  },
+  {
+    "fixture": "jolts/jt.data.1.AllItems.gz",
+    "row": {
+      "file_vintage_id": "b6cd047638f643bbd772a846b370f036aa74b35d0c69f4155bf1a9c3873045d9",
+      "program": "jolts",
+      "artifact_key": "jolts/jt.data.1.AllItems",
+      "url": "https://download.bls.gov/pub/time.series/jt/jt.data.1.AllItems",
+      "artifact_class": "observed",
+      "wire_sha256": "c21349a81de86970147bbe9cbda5e4e4e05ba18de952fe17499cb95702575d14",
+      "content_sha256": "02b4416c90e52bcfc3cb28e24f1c15335bef4cf3cf13b607ccb0289cf8032046",
+      "blob_key": "raw/blob/sha256=c2/13/c21349a81de86970147bbe9cbda5e4e4e05ba18de952fe17499cb95702575d14",
+      "byte_size": 1385,
+      "content_encoding": "gzip",
+      "http_last_modified": "2026-09-01T14:00:00+00:00",
+      "etag": "\"0f09f2d1a3add1:0\"",
+      "sequence": 11,
+      "first_observed_at": "2026-09-23T22:47:43.397748+00:00",
+      "release_event_id": null,
+      "parse_state": "pending",
+      "parse_error": null
+    },
+    "cut_from": {
+      "file_vintage_id": "a26bc795ceb4e5f37c8cc112bea6c0dd6e5ac9bc556275482cf27588d1fb52b0",
+      "content_sha256": "140d40f5723daad80bb0b185aadc27f7ce796e2048861de737259c621b4ec64d",
+      "rule": "the header; every row of the series whose sha256 starts with 0, in the file's two latest regular periods; and those series' annual rows (M13, Q05, A01) in the latest year that has any"
+    }
+  },
+  {
+    "fixture": "bed/bd.data.1.AllItems.gz",
+    "row": {
+      "file_vintage_id": "053155b3c31c63bd3d42310b584af8c16bbec2f2210089d0a16fb60d66644668",
+      "program": "bed",
+      "artifact_key": "bed/bd.data.1.AllItems",
+      "url": "https://download.bls.gov/pub/time.series/bd/bd.data.1.AllItems",
+      "artifact_class": "observed",
+      "wire_sha256": "60959e2fa8ae4a2617e5b86d56703111ef5da75b5b6a50ef70ccec9e44d271a3",
+      "content_sha256": "42285bee11df197cf58e6ee5a0009c83e24b10bbd9f61c5b6e1c24b587e60c29",
+      "blob_key": "raw/blob/sha256=60/95/60959e2fa8ae4a2617e5b86d56703111ef5da75b5b6a50ef70ccec9e44d271a3",
+      "byte_size": 24382,
+      "content_encoding": "gzip",
+      "http_last_modified": "2026-07-29T14:00:00+00:00",
+      "etag": "\"070948b621fdd1:0\"",
+      "sequence": 15,
+      "first_observed_at": "2026-09-23T22:48:43.487450+00:00",
+      "release_event_id": null,
+      "parse_state": "pending",
+      "parse_error": null
+    },
+    "cut_from": {
+      "file_vintage_id": "60d6d57df7c5040f147c8b017caf3d36690907a882cfd7b24e6cfc02d5d2c2c6",
+      "content_sha256": "88ff1e867c714f85d68d565f14b1a98e616e6eb91d894544743d58623bcd4055",
+      "rule": "the header; every row of the series whose sha256 starts with 0, in the file's two latest regular periods; and those series' annual rows (M13, Q05, A01) in the latest year that has any"
+    }
+  },
+  {
+    "fixture": "qcew/2025_qtrly_singlefile.zip",
+    "row": {
+      "file_vintage_id": "1e3fe643ecc77bbe424122f5282c4fbd37f81acf390779e3f5f16d096f283ebf",
+      "program": "qcew",
+      "artifact_key": "qcew/2025_qtrly_singlefile.zip",
+      "url": "https://data.bls.gov/cew/data/files/2025/csv/2025_qtrly_singlefile.zip",
+      "artifact_class": "observed",
+      "wire_sha256": "1d05b4f71100fadce2489e5478f7e261c1176b6d3d4ccce9b9cfbb3f03eb8c9d",
+      "content_sha256": "1d05b4f71100fadce2489e5478f7e261c1176b6d3d4ccce9b9cfbb3f03eb8c9d",
+      "blob_key": "raw/blob/sha256=1d/05/1d05b4f71100fadce2489e5478f7e261c1176b6d3d4ccce9b9cfbb3f03eb8c9d",
+      "byte_size": 48225,
+      "content_encoding": null,
+      "http_last_modified": "2026-08-21T13:22:41+00:00",
+      "etag": "\"111b1be9-6598e87f03e26\"",
+      "sequence": 45,
+      "first_observed_at": "2026-09-23T22:54:51.155683+00:00",
+      "release_event_id": null,
+      "parse_state": "pending",
+      "parse_error": null
+    },
+    "cut_from": {
+      "file_vintage_id": "8d768021f05f0e6de419e5db15ed0e334fd0a32e76d020d04f06e140a1c9c664",
+      "content_sha256": "207db563cdd331055b55140786d8209da1e6ef5fbcfa61f039718db5e4f4afb2",
+      "rule": "the header; Q1 rows at US000, 11000, 72000 and 01001: every row at agglvl 10-14, 21-24, 50-54, 61-62 and 70-74, and at deeper levels the industries whose sha256 starts with 0, every all-nines code, and 1133, 113310, 814 and 8141"
+    }
+  },
+  {
+    "fixture": "qcew/2025_q1_by_size.zip",
+    "row": {
+      "file_vintage_id": "691a4c55d741d9846ce963df60101f19dd54af1fc8388d2a5ae53414aca522bb",
+      "program": "qcew",
+      "artifact_key": "qcew/2025_q1_by_size.zip",
+      "url": "https://data.bls.gov/cew/data/files/2025/csv/2025_q1_by_size.zip",
+      "artifact_class": "observed",
+      "wire_sha256": "51029e70a31c22e5d21124aab7f8cf926783a18d23ec2b9a3691155902e36c72",
+      "content_sha256": "51029e70a31c22e5d21124aab7f8cf926783a18d23ec2b9a3691155902e36c72",
+      "blob_key": "raw/blob/sha256=51/02/51029e70a31c22e5d21124aab7f8cf926783a18d23ec2b9a3691155902e36c72",
+      "byte_size": 80771,
+      "content_encoding": null,
+      "http_last_modified": "2026-08-21T13:00:59+00:00",
+      "etag": "\"1634a0-6598e3a5fb564\"",
+      "sequence": 46,
+      "first_observed_at": "2026-09-23T22:55:04.050144+00:00",
+      "release_event_id": null,
+      "parse_state": "pending",
+      "parse_error": null
+    },
+    "cut_from": {
+      "file_vintage_id": "9e5693f8c40c401235805485b67f6293f7197d46d539278068af53c360ac806b",
+      "content_sha256": "a844bb10c1ff68f9130214f091648d40b598da3a358769736092e802a26a0828",
+      "rule": "the header; Q1 rows at US000, 11000, 72000 and 01001: every row at agglvl 10-14, 21-24, 50-54, 61-62 and 70-74, and at deeper levels the industries whose sha256 starts with 0, every all-nines code, and 1133, 113310, 814 and 8141"
+    }
+  }
+]

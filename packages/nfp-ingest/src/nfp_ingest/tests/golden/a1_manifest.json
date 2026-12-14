@@ -1,0 +1,228 @@
+{
+  "provenance": {
+    "generator": "scripts/regen_golden_rebuild.py (deleted 2026-12-13)",
+    "generated_on": "2026-09-21",
+    "store_uri": "s3://example-bucket/store",
+    "repo_commit": "cd72f24f952d3cdc9b65f5c4330c166ced40fbd4",
+    "polars_version": "1.41.2",
+    "numpy_version": "2.3.5",
+    "start_year": 2017,
+    "end_year": 2026,
+    "divergence": "rebuilt store (s3://example-bucket/store-rebuild): 2017+ history (vs frozen-ref 2012+), QCEW reconstructed crosswalk values, ownership/00-anchor/NSA store schema normalized to PANEL_SCHEMA by transform_to_panel (panel columns unchanged; values + row counts differ). Oct-2025 shutdown delayed the Sep+Oct CES prints, shifting the ref_date-gap expected-failure from 2026-02-12 (frozen ref) to 2026-01-12 (rebuilt; 2026-02-12 backfills). 2026-09-21 re-baseline: benchmark restatements are masked from censored panels (model spec \u00a77.2), removing the 41-50 cross-generation 2017-01 rows per A1 horizon; A2 calendars now start 2017-02 (T-1; cyclical z-scores re-centred over that window)."
+  },
+  "fixtures": {
+    "panel_asof_2020-05-12.parquet": {
+      "kind": "censored_panel",
+      "as_of_ref": "2020-05-12",
+      "rows": 3428,
+      "columns": [
+        "period",
+        "geographic_type",
+        "geographic_code",
+        "industry_code",
+        "industry_level",
+        "source",
+        "source_type",
+        "growth",
+        "employment_level",
+        "is_seasonally_adjusted",
+        "vintage_date",
+        "revision_number",
+        "is_final",
+        "publication_lag_months",
+        "coverage_ratio"
+      ],
+      "sha256": "493eeb6e35074933c4bda5308184ae2d391f94bffbfd27f7e0a22f4903f814dd"
+    },
+    "panel_asof_2023-07-12.parquet": {
+      "kind": "censored_panel",
+      "as_of_ref": "2023-07-12",
+      "rows": 7034,
+      "columns": [
+        "period",
+        "geographic_type",
+        "geographic_code",
+        "industry_code",
+        "industry_level",
+        "source",
+        "source_type",
+        "growth",
+        "employment_level",
+        "is_seasonally_adjusted",
+        "vintage_date",
+        "revision_number",
+        "is_final",
+        "publication_lag_months",
+        "coverage_ratio"
+      ],
+      "sha256": "68ec01bb6df297807db64256d914e6f8539f2becc3952cf885576bf2409e4a71"
+    },
+    "panel_asof_2024-09-12.parquet": {
+      "kind": "censored_panel",
+      "as_of_ref": "2024-09-12",
+      "rows": 8384,
+      "columns": [
+        "period",
+        "geographic_type",
+        "geographic_code",
+        "industry_code",
+        "industry_level",
+        "source",
+        "source_type",
+        "growth",
+        "employment_level",
+        "is_seasonally_adjusted",
+        "vintage_date",
+        "revision_number",
+        "is_final",
+        "publication_lag_months",
+        "coverage_ratio"
+      ],
+      "sha256": "6dd692633bca3626fa4388c31489900c655a69bd4f28b0bc5ffe9299e6d6a195"
+    },
+    "panel_asof_2024-12-12.parquet": {
+      "kind": "censored_panel",
+      "as_of_ref": "2024-12-12",
+      "rows": 8666,
+      "columns": [
+        "period",
+        "geographic_type",
+        "geographic_code",
+        "industry_code",
+        "industry_level",
+        "source",
+        "source_type",
+        "growth",
+        "employment_level",
+        "is_seasonally_adjusted",
+        "vintage_date",
+        "revision_number",
+        "is_final",
+        "publication_lag_months",
+        "coverage_ratio"
+      ],
+      "sha256": "5331586ca31014f97243a13f7a7770849a7d8b3cb9b075c6059d393b6666dd41"
+    },
+    "panel_asof_2025-02-12.parquet": {
+      "kind": "censored_panel",
+      "as_of_ref": "2025-02-12",
+      "rows": 8786,
+      "columns": [
+        "period",
+        "geographic_type",
+        "geographic_code",
+        "industry_code",
+        "industry_level",
+        "source",
+        "source_type",
+        "growth",
+        "employment_level",
+        "is_seasonally_adjusted",
+        "vintage_date",
+        "revision_number",
+        "is_final",
+        "publication_lag_months",
+        "coverage_ratio"
+      ],
+      "sha256": "b8363b509f52b80b22b84f8cde797eb62ba14b4a42e678927f2af15ef6d4b809"
+    },
+    "panel_asof_2025-03-12.parquet": {
+      "kind": "censored_panel",
+      "as_of_ref": "2025-03-12",
+      "rows": 8948,
+      "columns": [
+        "period",
+        "geographic_type",
+        "geographic_code",
+        "industry_code",
+        "industry_level",
+        "source",
+        "source_type",
+        "growth",
+        "employment_level",
+        "is_seasonally_adjusted",
+        "vintage_date",
+        "revision_number",
+        "is_final",
+        "publication_lag_months",
+        "coverage_ratio"
+      ],
+      "sha256": "1dd9aa0763bf59fa3e9eac4da1d865554f2f420766c11fca6a0581e9bb645b90"
+    },
+    "panel_asof_2025-07-12.parquet": {
+      "kind": "censored_panel",
+      "as_of_ref": "2025-07-12",
+      "rows": 9290,
+      "columns": [
+        "period",
+        "geographic_type",
+        "geographic_code",
+        "industry_code",
+        "industry_level",
+        "source",
+        "source_type",
+        "growth",
+        "employment_level",
+        "is_seasonally_adjusted",
+        "vintage_date",
+        "revision_number",
+        "is_final",
+        "publication_lag_months",
+        "coverage_ratio"
+      ],
+      "sha256": "d48b1b23cfb6547e6d1d6ed0a1cef6920ee67d4f26ce26e1ed5468f1ef9d76b5"
+    },
+    "panel_asof_2025-11-12.parquet": {
+      "kind": "censored_panel",
+      "as_of_ref": "2025-11-12",
+      "rows": 9512,
+      "columns": [
+        "period",
+        "geographic_type",
+        "geographic_code",
+        "industry_code",
+        "industry_level",
+        "source",
+        "source_type",
+        "growth",
+        "employment_level",
+        "is_seasonally_adjusted",
+        "vintage_date",
+        "revision_number",
+        "is_final",
+        "publication_lag_months",
+        "coverage_ratio"
+      ],
+      "sha256": "d7e94cb0206ffb682d673da86cfc0c9fae2cbb59a1c6076ec6148dcc906dba16"
+    },
+    "panel_asof_2026-02-12.parquet": {
+      "kind": "censored_panel",
+      "as_of_ref": "2026-02-12",
+      "rows": 9914,
+      "columns": [
+        "period",
+        "geographic_type",
+        "geographic_code",
+        "industry_code",
+        "industry_level",
+        "source",
+        "source_type",
+        "growth",
+        "employment_level",
+        "is_seasonally_adjusted",
+        "vintage_date",
+        "revision_number",
+        "is_final",
+        "publication_lag_months",
+        "coverage_ratio"
+      ],
+      "sha256": "c408b1e583f5f2c201ebbc080ce4dc68361b9463c67996526f7452ebc6666426"
+    }
+  },
+  "expected_failures": [
+    {
+      "as_of_ref": "2026-01-12",
+      "error_contains": "ref_date gap"
+    }
+  ]
+}

@@ -1,17 +1,120 @@
 [project]
-name = "nfp-nowcast"
+name = "nfp-nowcast-workspace"
 version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
+description = "Bayesian time series estimation for employment and payroll indices"
+requires-python = ">=3.12"
+license = {text = "MIT"}
 authors = [
-    { name = "Lowell Mason", email = "mason.lowell@mac.com" }
+    {name = "Lowell Mason", email = "mason.lowell@mac.com"}
 ]
-requires-python = ">=3.13"
-dependencies = []
+keywords = ["bayesian", "time-series", "jax", "employment-statistics"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
 
-[project.scripts]
-nfp-nowcast = "nfp_nowcast:main"
+dependencies = [
+    "bls-stats",
+    "nfp-lookups",
+    "nfp-download",
+    "nfp-ingest",
+    "nfp-vintages",
+    "[removed]",
+    "nfp-nowcast",
+]
 
-[build-system]
-requires = ["uv_build>=0.13.1,<0.14.0"]
-build-backend = "uv_build"
+# No build-system: this is a virtual workspace root (no installable package).
+# Dev tooling lives in [dependency-groups] below (uv-native; extras on a
+# virtual root are inert).
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+bls-stats = { workspace = true }
+nfp-lookups = { workspace = true }
+nfp-download = { workspace = true }
+nfp-ingest = { workspace = true }
+nfp-vintages = { workspace = true }
+[removed] = { workspace = true }
+nfp-nowcast = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+    "ipython>=8.0.0",
+    "jupyter>=1.0.0",
+    "python-dotenv>=1.2.2",
+    "moto[server]>=5.1",
+    "interrogate>=1.7.0",
+]
+
+
+[tool.interrogate]
+fail-under = 100
+ignore-init-method = true
+ignore-magic = true
+ignore-private = true
+ignore-semiprivate = true
+ignore-property-decorators = true
+ignore-nested-functions = true
+ignore-module = true
+exclude = ["packages/*/src/*/tests", "scripts", "build", "dist"]
+verbose = 1
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["specs/completed/bls-stats-stage1-probes"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+]
+ignore = [
+    "E501",  # line too long (handled by black)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+"packages/nfp-vintages/src/nfp_vintages/__main__.py" = ["B008"]  # typer.Option in defaults is idiomatic
+"packages/*/src/*/tests/**" = ["B017", "B011"]  # blind exception + assert False are common in tests
+
+[tool.pytest.ini_options]
+testpaths = ["packages"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-m 'not network and not slow'"
+markers = [
+    "network: live BLS, FRED or Census servers (deselected by default; run explicitly)",
+    "slow: full-size files or long-running, including the MCMC smoke tests (deselected by default)",
+    "real_store: read-only; needs a live store root: NFP_STORE_URI's (self-skips when unset or when the root lacks the table the test reads: ledger/file_vintage for S2.1's capture-plane tests, S2.2's V2 check and S2.2b's real-archive checks, ledger/release_event for S2.2c's native-store tests) or, for the legacy consumer tests of S0-S5, NFP_LEGACY_STORE_URI's (self-skips when unset). Exempt from the conftest isolation.",
+]
+
+[tool.mypy]
+python_version = "3.12"
+warn_unused_configs = true
+ignore_missing_imports = true
+# Research codebase that leans on dynamic libraries (Polars expressions).
+# We rely on tests + ruff for correctness and keep mypy as a soft check.
+disallow_untyped_defs = false
+warn_return_any = false
+check_untyped_defs = false

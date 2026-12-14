@@ -1,0 +1,5 @@
+industry_code,industry_type,composite,note
+1029,unclassified,false,the unclassified supersector
+99,unclassified,false,NAICS 99: the unclassified sector
+999,unclassified,false,NAICS 999: the unclassified subsector
+9999,unclassified,false,NAICS 9999: the unclassified industry group
