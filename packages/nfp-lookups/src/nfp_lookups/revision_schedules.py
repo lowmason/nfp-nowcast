@@ -161,8 +161,16 @@ CES_REVISIONS: list[RevisionSpec] = [
 # ---------------------------------------------------------------------------
 
 
-def _offset_month(d: date, months: int) -> date:
-    """Add *months* to a date, returning the 1st of the resulting month."""
+def offset_month(d: date, months: int) -> date:
+    """Add *months* to a date, returning the 1st of the resulting month.
+
+    Args:
+        d: Starting date. Its day is ignored.
+        months: Number of months to add. May be negative.
+
+    Returns:
+        The first day of the month that lies *months* after ``d``.
+    """
     total = d.month + months
     year = d.year + (total - 1) // 12
     month = ((total - 1) % 12) + 1
@@ -210,7 +218,7 @@ def _build_monthly_revision_rows(
                     'pub_date': release_dates[ref],
                 })
             else:
-                forward_month = _offset_month(ref, rev_num)
+                forward_month = offset_month(ref, rev_num)
                 if forward_month in release_dates:
                     rows.append({
                         'ref_month': ref,

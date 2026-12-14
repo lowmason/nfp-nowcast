@@ -31,7 +31,7 @@ from nfp_lookups.indicator_config import (
     CyclicalIndicator,
 )
 from nfp_lookups.paths import INDICATORS_DIR, storage_options_for
-from nfp_lookups.revision_schedules import get_noise_multiplier
+from nfp_lookups.revision_schedules import get_noise_multiplier, offset_month
 
 from nfp_ingest.panel import build_panel
 
@@ -62,14 +62,6 @@ def _date_to_era(d: date, breaks: list[date]) -> int:
         if d < brk:
             return i
     return len(breaks)
-
-
-def _offset_month(d: date, months: int) -> date:
-    """Add *months* to a date, returning the 1st of the resulting month."""
-    total = d.month + months
-    year = d.year + (total - 1) // 12
-    month = ((total - 1) % 12) + 1
-    return date(year, month, 1)
 
 
 def build_model_data(
@@ -406,7 +398,7 @@ def panel_to_model_data(
                 continue
             lag = publication_lags.get(ind.name, 1)
             for i, d in enumerate(dates):
-                if _offset_month(d, lag) > as_of:
+                if offset_month(d, lag) > as_of:
                     arr[i:] = 0.0
                     break
 
