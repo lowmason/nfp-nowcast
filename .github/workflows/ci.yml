@@ -105,6 +105,38 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Install the workspace
         run: uv sync --frozen
+      # TEMPORARY diagnostic. Remove before the final commit.
+      - name: Diagnose the snapshot golden
+        continue-on-error: true
+        run: |
+          uv run python - <<'PY'
+          import platform, sys, tempfile, subprocess
+          from pathlib import Path
+          import numpy as np
+          print("DIAG numpy", np.__version__, platform.machine())
+          tmp = Path(tempfile.mkdtemp())
+          subprocess.run([sys.executable, "scripts/export_snapshot_fixture.py", str(tmp)], check=True)
+          ref = Path("packages/[removed]/src/[removed]/tests/golden/snapshot_contract")
+          with np.load(tmp / "snapshot_arrays.npz") as new, np.load(ref / "snapshot_arrays.npz") as old:
+              for k in sorted(old.files):
+                  a, b = old[k], new[k]
+                  if a.dtype != b.dtype or a.shape != b.shape:
+                      print("DIAG", k, "dtype/shape", a.dtype, a.shape, b.dtype, b.shape)
+                      continue
+                  if a.dtype.kind != "f":
+                      print("DIAG", k, "equal", np.array_equal(a, b))
+                      continue
+                  m = np.isfinite(a) & np.isfinite(b)
+                  nan_same = np.array_equal(np.isnan(a), np.isnan(b))
+                  diff = int((a[m] != b[m]).sum())
+                  absd = float(np.max(np.abs(a[m] - b[m]))) if m.any() else 0.0
+                  rel = float(np.max(np.abs(a[m] - b[m]) / np.maximum(np.abs(a[m]), 1e-300)))
+                  ulp = int(np.max(np.abs(a[m].view(np.int64) - b[m].view(np.int64))))
+                  print("DIAG", k, "differing", diff, "of", a.size, "nan_same", nan_same,
+                        "maxabs", absd, "maxrel", rel, "maxulp", ulp)
+                  if diff:
+                      print("DIAGHEX", k, " ".join(float(x).hex() for x in b))
+          PY
       # The code level runs the docs level first, so it needs the banned terms too.
       # D1, D2, D3, D6 and D7 are the Phase 3 dead-code checks. They fail until Phase 3 ends.
       # Remove the --except flag when Phase 3 ends.
