@@ -69,7 +69,7 @@
 
 ## Decisions
 
-None.
+- **D1** (owner, plan review, 2026-12-13): open items 1–13 approved with their defaults. Applied in: Tasks 1-22.
 
 ---
 
