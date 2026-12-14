@@ -42,6 +42,14 @@ its hash under `posterior/fingerprint` in `goldens.json`:
   snapshot-contract files and whether they equal the committed fixture, the producer's parsed
   fixtures and archive blobs, the help text of the three CLIs and each subcommand, and the
   posterior summary with its fingerprint.
+- The two `.npz` keys hash float arrays as text, rounded to 10 significant digits. Integer and
+  boolean arrays are hashed as raw bytes. The reason: the synthetic draws differ in the last bits
+  between this machine (arm64) and the Linux CI runner (x86_64), with the same numpy 2.3.5. Only
+  the three arrays drawn with a nonzero mean differ: `g_ces_sa` (12 of 40 values, at most 6
+  ULP), `g_ces_nsa` (8 of 40, at most 16 ULP) and `g_qcew` (8 of 40, at most 3 ULP). The largest
+  relative difference is 2.1e-15. The pattern fits a fused multiply-add in `loc + scale * z` on
+  one build only. At 10 digits the two platforms give the same hash. The two keys share one hash
+  because both files hold the same 15 arrays.
 - `specs/monorepo-baseline/outcomes-default.tsv`: the outcome of every test id in the default
   suite (1,715 rows).
 - `specs/monorepo-baseline/outcomes-full.tsv`: the outcome of every test id in one full run with
@@ -366,6 +374,20 @@ outcomes compare fail passed=1648 skipped=66 failed=1 error=0 deselected=45 diff
 golden help/nfp-nowcast fail d9df68fa9bc8256dc358c7223cba35afaec3516efc77ee134b9d355a0c1a620d -> 82af7a2ccaf34160115590b8265b07e5651d74a680cf3d92de42a145bd5259dc
 golden compare fail 1 failed
 ```
+
+**golden, the rounded snapshot hash.** The fault: the mean of `g_ces_sa` in
+`[removed]/synthetic.py` changed from 0.0015 to 0.0016. The rounded hash still catches it, and the
+posterior moves with it.
+
+```text
+golden posterior fail c7cb57c34e5a2cb8a84dc0966aff08f45b0918669afd04aa1a08817a4844b87d -> 2ce88eedb1af77ac304ab59b13f2cdcc1ace324a2bafdee8fc48a76caebdd5b7
+golden snapshot/equals_committed fail true -> false
+golden snapshot/expected_arrays.npz fail f4c1fbc329e472039b11da3a0c9cff291d5aa1dea6436c0b09e4d4a320d10abc -> fa927e9e1dc9af287d989a42a301a51f12f960dab319a09c9173f3dae7a0a9ed
+golden snapshot/snapshot_arrays.npz fail f4c1fbc329e472039b11da3a0c9cff291d5aa1dea6436c0b09e4d4a320d10abc -> fa927e9e1dc9af287d989a42a301a51f12f960dab319a09c9173f3dae7a0a9ed
+golden compare fail 4 failed
+```
+
+A relative change of 1e-8 to one value of `g_qcew` also changes the hash.
 
 **Fix round 1.** These runs used the revised script, in a new scratch clone, with the same
 hygiene. Every run exited 1. Lines that print `pass` are left out.

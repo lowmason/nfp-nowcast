@@ -127,11 +127,20 @@ def sha256(data: bytes | str) -> str:
 # --------------------------------------------------------------------------- golden hashes
 
 
+#: Significant digits kept when a float array is hashed. The synthetic draws differ in the last
+#: bits across platforms (an FMA in numpy's ``normal`` on one build and not on another): at most
+#: 16 ULP, a relative difference of 2.1e-15. Ten digits sit far above that noise and far below
+#: any real change to the data.
+FLOAT_HASH_DIGITS = 10
+
+
 def content_hash_npz(path: Path) -> str:
     """Hash an ``.npz`` by its arrays, not its bytes (which embed zip timestamps).
 
-    SHA-256 over the arrays sorted by name, each contributing its name, ``dtype.str``, shape and
-    raw bytes. Every array loads with ``allow_pickle=False``.
+    SHA-256 over the arrays sorted by name, each contributing its name, ``dtype.str`` and shape,
+    then its content. Integer and boolean arrays contribute their raw bytes. Float arrays
+    contribute each element as text rounded to ``FLOAT_HASH_DIGITS`` significant digits, so the
+    hash ignores last-bit noise across platforms. Every array loads with ``allow_pickle=False``.
     """
     import numpy as np
 
@@ -142,7 +151,11 @@ def content_hash_npz(path: Path) -> str:
             for part in (name, array.dtype.str, repr(array.shape)):
                 digest.update(part.encode())
                 digest.update(b"\0")
-            digest.update(array.tobytes())
+            if array.dtype.kind == "f":
+                text = " ".join(f"{x:.{FLOAT_HASH_DIGITS - 1}e}" for x in array.ravel().tolist())
+                digest.update(text.encode())
+            else:
+                digest.update(array.tobytes())
             digest.update(b"\0")
     return digest.hexdigest()
 
