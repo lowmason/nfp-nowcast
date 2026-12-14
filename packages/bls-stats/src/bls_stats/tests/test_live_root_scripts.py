@@ -418,3 +418,280 @@ def test_promote_refuses_a_malformed_step(
     """A step with the wrong arguments, or no known step, is refused with the usage."""
     result = _run(world, "promote_runner.sh", *args, agent="")
     assert (result.returncode, result.stderr, result.stdout) == (2, f"STOP: {stop}\n", "")
+
+
+def _git(cwd: Path, *args: str) -> str:
+    """Run git in `cwd` with a throwaway identity and return its stripped output."""
+    command = ["git", "-C", str(cwd), "-c", "user.name=t", "-c", "user.email=t@example.com"]
+    return subprocess.run(
+        [*command, *args], check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+
+def _commit(repo: Path, files: dict[str, str], message: str) -> str:
+    """Write `files` under `repo`, commit them, and return the new commit's SHA."""
+    for name, text in files.items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(text)
+    _git(repo, "add", "-A", *files)
+    _git(repo, "commit", "-q", "-m", message)
+    return _git(repo, "rev-parse", "HEAD")
+
+
+def _runner_world(world: dict[str, Path], changed: str = "packages/p/mod.py") -> list[str]:
+    """Make the repository three commits on `main`, the second changing `changed`, and the
+    runner a git checkout of the first, with fakes of `uv` and the runner's interpreter."""
+    repo, runner, tmp = world["repo"], world["runner"], world["tmp"]
+    _git(repo, "init", "-q", "-b", "main")
+    base = {".gitignore": ".env\n.venv/\n", "uv.lock": "1\n", "packages/p/pyproject.toml": "1\n"}
+    commits = [_commit(repo, {**base, "packages/p/mod.py": "1\n"}, "one")]
+    commits.append(_commit(repo, {changed: "2\n"}, "two"))
+    commits.append(_commit(repo, {"packages/p/mod.py": "3\n"}, "three"))
+    _git(runner, "init", "-q")
+    _git(runner, "fetch", "-q", str(repo), "main")
+    _git(runner, "checkout", "-q", "--detach", commits[0])
+    python = runner / ".venv" / "bin" / "python"
+    python.parent.mkdir(parents=True)
+    python.write_text(f"#!/bin/sh\ncat {tmp}/resolved\n")
+    python.chmod(0o755)
+    (tmp / "resolved").write_text(f"{world['live']}\n")
+    uv = world["fakes"] / "uv"
+    uv.write_text(f'#!/bin/sh\necho "uv $*" >> {tmp}/uv.log\n[ ! -f {tmp}/uv-fails ]\n')
+    uv.chmod(0o755)
+    return commits
+
+
+def test_promote_move_checks_the_runner_out_and_names_the_live_root(
+    world: dict[str, Path],
+) -> None:
+    """`move` checks the runner out at the commit, syncs it offline, and ends with the runner's
+    commit line, the commit it came from and the live root it resolves."""
+    one, two, _ = _runner_world(world)
+    result = _run(world, "promote_runner.sh", "move", two, agent="")
+    assert result.returncode == 0, result.stderr
+    line = _git(world["runner"], "log", "--oneline", "-1")
+    assert result.stdout.splitlines()[-1] == (
+        f"moved: the runner is at {line}, from {one[:7]}; it resolves {world['live']}"
+    )
+    assert _git(world["runner"], "rev-parse", "HEAD") == two
+    assert (
+        world["tmp"] / "uv.log"
+    ).read_text() == "uv sync --frozen --offline --package bls-stats\n"
+
+
+@pytest.mark.parametrize("changed", ["uv.lock", "packages/p/pyproject.toml"])
+def test_promote_move_refuses_a_changed_manifest_since_the_runners_commit(
+    world: dict[str, Path], changed: str
+) -> None:
+    """A lock or package manifest that differs between the runner's commit and the target
+    needs the network, so `move` refuses, even when the target is the checkout's own HEAD."""
+    one, two, _ = _runner_world(world, changed)
+    _git(world["repo"], "reset", "-q", "--hard", two)
+    result = _run(world, "promote_runner.sh", "move", two, agent="")
+    expected = (
+        f"STOP: uv.lock or a package manifest changed since {one[:7]}: the sync needs the network\n"
+    )
+    assert (result.returncode, result.stderr) == (2, expected)
+    assert _git(world["runner"], "rev-parse", "HEAD") == one
+
+
+def test_promote_move_refuses_an_unclean_runner(world: dict[str, Path]) -> None:
+    """A runner with an untracked or changed file is never checked out over."""
+    one, two, _ = _runner_world(world)
+    (world["runner"] / "stray.txt").write_text("")
+    result = _run(world, "promote_runner.sh", "move", two, agent="")
+    assert (result.returncode, result.stderr) == (2, "STOP: the runner's tree is not clean\n")
+    assert _git(world["runner"], "rev-parse", "HEAD") == one
+
+
+def test_promote_move_refuses_a_runner_that_resolves_another_root(world: dict[str, Path]) -> None:
+    """In launchd's bare environment the runner must resolve the live root itself."""
+    _, two, _ = _runner_world(world)
+    other = world["tmp"] / "other"
+    (world["tmp"] / "resolved").write_text(f"{other}\n")
+    result = _run(world, "promote_runner.sh", "move", two, agent="")
+    expected = f"STOP: in launchd's bare environment the runner resolves {other}\n"
+    assert (result.returncode, result.stderr) == (2, expected)
+
+
+def test_promote_move_refuses_a_failed_sync_and_a_missing_commit(world: dict[str, Path]) -> None:
+    """`move` refuses a name that is no commit, and stops when the offline sync fails."""
+    _, two, _ = _runner_world(world)
+    missing = _run(world, "promote_runner.sh", "move", "nope", agent="")
+    assert (missing.returncode, missing.stderr) == (2, "STOP: nope is not a commit\n")
+    (world["tmp"] / "uv-fails").write_text("")
+    failed = _run(world, "promote_runner.sh", "move", two, agent="")
+    assert (failed.returncode, failed.stderr) == (2, f"STOP: uv sync failed at {two}\n")
+
+
+def _resume_world(world: dict[str, Path]) -> Path:
+    """Give the fake `launchctl` a `bootstrap` case, add a fake `plutil`, and write the agent's
+    plist under the temporary `HOME`; return the plist's path."""
+    bootstrap = (
+        '  bootstrap) [ -f "$FAKE_STATE.refuse" ] && exit 5\n'
+        '    [ -f "$FAKE_STATE.mute" ] || echo - > "$FAKE_STATE"\n'
+        '    echo "bootstrap $2 $3" >> "$FAKE_STATE.log" ;;\n'
+    )
+    launchctl = FAKE_LAUNCHCTL.replace("  *) exit 64", bootstrap + "  *) exit 64")
+    (world["fakes"] / "launchctl").write_text(launchctl)
+    plutil = world["fakes"] / "plutil"
+    plutil.write_text('#!/bin/sh\n[ "$1" = -lint ] && grep -q \'<plist\' "$2"\n')
+    plutil.chmod(0o755)
+    plist = world["tmp"] / "Library" / "LaunchAgents" / f"{LABEL}.plist"
+    plist.parent.mkdir(parents=True)
+    plist.write_text("<plist></plist>\n")
+    return plist
+
+
+def test_promote_resume_bootstraps_the_agent(world: dict[str, Path]) -> None:
+    """`resume` lints the plist and bootstraps it into the user's GUI domain."""
+    plist = _resume_world(world)
+    result = _run(world, "promote_runner.sh", "resume", agent="")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.startswith("resumed at ")
+    log = (world["tmp"] / "agent.log").read_text()
+    assert log == f"bootstrap gui/{os.getuid()} {plist}\n"
+
+
+@pytest.mark.parametrize(
+    ("agent", "setup", "stop"),
+    [
+        ("-", None, "the agent is already loaded"),
+        ("", "bad-plist", "{plist} does not lint"),
+        ("", "agent.refuse", "bootstrap failed"),
+        ("", "agent.mute", "the agent is not listed"),
+    ],
+)
+def test_promote_resume_refuses(
+    world: dict[str, Path], agent: str, setup: str | None, stop: str
+) -> None:
+    """`resume` refuses a loaded agent, a plist that does not lint, a failed bootstrap, and an
+    agent that is not listed after it."""
+    plist = _resume_world(world)
+    if setup == "bad-plist":
+        plist.write_text("not a property list\n")
+    elif setup is not None:
+        (world["tmp"] / setup).write_text("")
+    result = _run(world, "promote_runner.sh", "resume", agent=agent)
+    assert (result.returncode, result.stderr) == (2, f"STOP: {stop.format(plist=plist)}\n")
+
+
+def test_promote_run_names_the_live_root_on_stderr(world: dict[str, Path]) -> None:
+    """`run`'s stderr line names the commit and the live root, never the caller's store."""
+    _main_checkout(world)
+    result = _run(world, "promote_runner.sh", "run", "store", "info", agent="")
+    short = _git(world["repo"], "rev-parse", "--short", "HEAD")
+    expected = f"run: bls-stats store info at {short}, NFP_STORE_URI={world['live']}\n"
+    assert (result.returncode, result.stderr) == (0, expected)
+
+
+def test_refresh_refuses_a_destination_inside_a_live_root_with_a_trailing_slash(
+    world: dict[str, Path],
+) -> None:
+    """A trailing slash on the runner's root does not hide a destination inside it."""
+    (world["runner"] / ".env").write_text(f"NFP_STORE_URI={world['live']}/\n")
+    dest = world["live"] / "clone"
+    before = _files(world["live"])
+    result = _run(world, "refresh_dev_store.sh", str(dest))
+    assert (result.returncode, result.stderr) == (2, f"STOP: {dest} is inside the live root\n")
+    assert _files(world["live"]) == before
+
+
+def test_refresh_trims_a_trailing_slash_from_the_live_root(world: dict[str, Path]) -> None:
+    """A runner root with a trailing slash still clones, and names the root without it."""
+    (world["runner"] / ".env").write_text(f"NFP_STORE_URI={world['live']}/\n")
+    dest = world["tmp"] / "clone"
+    result = _run(world, "refresh_dev_store.sh", str(dest))
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.endswith(f", cloned from {world['live']}\n")
+    assert _files(dest) == _files(world["live"])
+
+
+@pytest.mark.parametrize(
+    ("dest", "stop"),
+    [
+        ("{live}/./clone", "{dest} is inside the live root"),
+        ("{tmp}/live/../live/clone", "{dest} is inside the live root"),
+        ("{tmp}/alias/clone", "{dest} is inside the live root"),
+        ("{tmp}/gone/../live/clone", "{dest} is not a plain path"),
+    ],
+)
+def test_refresh_resolves_the_destination_before_the_live_root_test(
+    world: dict[str, Path], dest: str, stop: str
+) -> None:
+    """`.` and `..` segments, and a parent that links into the live root, do not hide a
+    destination inside it; `..` below a missing directory is refused outright."""
+    (world["tmp"] / "alias").symlink_to(world["live"])
+    path = dest.format(live=world["live"], tmp=world["tmp"])
+    before = _files(world["live"])
+    result = _run(world, "refresh_dev_store.sh", path)
+    assert (result.returncode, result.stderr) == (2, f"STOP: {stop.format(dest=path)}\n")
+    assert _files(world["live"]) == before
+    assert not (world["tmp"] / "gone").exists()
+
+
+@pytest.mark.parametrize("script", ["refresh_dev_store.sh", "promote_runner.sh"])
+def test_both_scripts_refuse_a_linked_live_root_with_a_trailing_slash(
+    world: dict[str, Path], script: str
+) -> None:
+    """A trailing slash makes `[ -L ]` follow the link, so the scripts trim it first."""
+    link = world["tmp"] / "linked-live"
+    link.symlink_to(world["live"])
+    (world["runner"] / ".env").write_text(f"NFP_STORE_URI={link}/\n")
+    args = [str(world["tmp"] / "clone")] if script == "refresh_dev_store.sh" else ["root"]
+    result = _run(world, script, *args)
+    assert (result.returncode, result.stderr) == (2, f"STOP: {link} is not a store root\n")
+
+
+def test_promote_root_trims_a_trailing_slash(world: dict[str, Path]) -> None:
+    """`root` prints the runner's root without a trailing slash."""
+    (world["runner"] / ".env").write_text(f"NFP_STORE_URI={world['live']}//\n")
+    result = _run(world, "promote_runner.sh", "root")
+    assert (result.returncode, result.stdout) == (0, f"{world['live']}\n")
+
+
+def _late_fakes(world: dict[str, Path], target: str, value: str) -> None:
+    """Make the fake `date` read a clock file when one exists, and add a fake `cp` that copies,
+    then writes `value` to `target` under the temporary directory: the slot opens, or a cycle
+    starts, while the clone is made."""
+    tmp = world["tmp"]
+    (world["fakes"] / "date").write_text(
+        f'#!/bin/sh\nif [ -f {tmp}/clock ]; then cat {tmp}/clock; else echo "$FAKE_HHMM"; fi\n'
+    )
+    cp = world["fakes"] / "cp"
+    cp.write_text(f'#!/bin/sh\n/bin/cp "$@" || exit $?\necho {value} > {tmp}/{target}\n')
+    cp.chmod(0o755)
+
+
+LATE = [
+    ("clock", "1100", "inside the agent's slot, 10:45-11:30 ET"),
+    ("agent", "4242", "the agent is running a cycle (PID 4242)"),
+]
+
+
+@pytest.mark.parametrize(("target", "value", "stop"), LATE)
+def test_refresh_checks_the_slot_and_the_agent_again_after_the_copy(
+    world: dict[str, Path], target: str, value: str, stop: str
+) -> None:
+    """A slot that opens, or a cycle that starts, during the copy discards the clone."""
+    _late_fakes(world, target, value)
+    dest = world["tmp"] / "clones" / "late"
+    result = _run(world, "refresh_dev_store.sh", str(dest), hhmm="1040")
+    assert (result.returncode, result.stderr, result.stdout) == (2, f"STOP: {stop}\n", "")
+    assert not dest.exists()
+    assert os.listdir(dest.parent) == []
+
+
+@pytest.mark.parametrize(("target", "value", "stop"), LATE)
+def test_refresh_keeps_the_old_dev_store_when_the_window_closes_mid_copy(
+    world: dict[str, Path], target: str, value: str, stop: str
+) -> None:
+    """The default dev store is left as it was when the late check refuses."""
+    default = world["repo"] / "data" / "dev-store"
+    assert _run(world, "refresh_dev_store.sh").returncode == 0
+    (world["live"] / "ledger" / "later").write_text("a capture after the first clone")
+    _late_fakes(world, target, value)
+    result = _run(world, "refresh_dev_store.sh", hhmm="1040")
+    assert (result.returncode, result.stderr) == (2, f"STOP: {stop}\n")
+    assert not (default / "ledger" / "later").exists()
+    assert os.listdir(default.parent) == ["dev-store"]

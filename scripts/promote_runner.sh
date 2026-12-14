@@ -20,6 +20,11 @@
 set -u
 repo=$(cd "$(dirname "$0")/.." && pwd -P)
 stop() { echo "STOP: $*" >&2; exit 2; }
+trim() {
+  local path=$1
+  while [ "${#path}" -gt 1 ] && [ "${path%/}" != "$path" ]; do path=${path%/}; done
+  echo "$path"
+}
 local_key() { [ -f "$repo/.env" ] && sed -n "s/^$1=//p" "$repo/.env" | tail -1; }
 runner=${PROMOTE_RUNNER_DIR:-$(local_key NFP_RUNNER_DIR)}
 label=${PROMOTE_AGENT_LABEL:-$(local_key NFP_AGENT_LABEL)}
@@ -31,7 +36,7 @@ live_root() {
   local env_file=$runner/.env value
   if [ -L "$env_file" ] || [ ! -f "$env_file" ]; then stop "$env_file is not the runner's own .env"; fi
   [ "$(grep -c '^NFP_STORE_URI=' "$env_file")" = 1 ] || stop "$env_file names no single NFP_STORE_URI"
-  value=$(sed -n 's/^NFP_STORE_URI=//p' "$env_file")
+  value=$(trim "$(sed -n 's/^NFP_STORE_URI=//p' "$env_file")")
   case "$value" in /*) ;; *) stop "the runner's NFP_STORE_URI is not an absolute path" ;; esac
   if [ -L "$value" ] || [ ! -d "$value/ledger" ]; then stop "$value is not a store root"; fi
   echo "$value"
