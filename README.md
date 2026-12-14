@@ -11,10 +11,9 @@ The new nowcast is `packages/nfp-nowcast`. It is a stub today. The roadmap
 [`specs/nfp-nowcast-roadmap.md`](specs/nfp-nowcast-roadmap.md) builds it, and the design is in
 [`specs/nfp-nowcast-methodology.md`](specs/nfp-nowcast-methodology.md).
 
-The other packages came in as snapshot imports, with no history:
-- `bls-stats`, `nfp-download`, `nfp-ingest`, `nfp-lookups` and `nfp-vintages` are the data layer,
-  evaluation harness and BLS producer;
-- `[removed]` is the earlier JAX/NumPyro inference layer.
+The other packages came in as snapshot imports, with no history.
+`bls-stats`, `nfp-download`, `nfp-ingest`, `nfp-lookups` and `nfp-vintages` are the data layer,
+evaluation harness and BLS producer.
 
 That code is for possible use by the nowcast. It counts as built only where a stage spec adopts
 it. Its staged roadmap makes `bls-stats` the single BLS capture, store and CES-coding layer
@@ -28,8 +27,7 @@ See [specs/](specs/) for the design record.
 
 ## Layout
 
-A [uv](https://docs.astral.sh/uv/) workspace of seven members (`members = ["packages/*"]`). The
-model package, `[removed]`, is a workspace member. It imports no `nfp_*` package.
+A [uv](https://docs.astral.sh/uv/) workspace of six members (`members = ["packages/*"]`).
 
 The target graph is layered: `bls-stats` produces, `nfp-ingest` and `nfp-vintages` consume, and
 `nfp-lookups` holds consumer reference data. Until the consumer is re-pointed (merge roadmap stage
@@ -38,8 +36,6 @@ S5), it keeps its original chain and reads the frozen legacy store through a rea
 ```
 bls-stats                                           (producer; imports no nfp_* package)
 nfp-lookups  →  nfp-download  →  nfp-ingest  →  nfp-vintages       (consumer, until S5)
-                                     ⇣ (arrays / snapshots only, no import)
-                                 [removed]   (workspace package; jax / numpyro / numpy only)
 
 nfp-nowcast                                         (the new nowcast; a stub today)
 ```
@@ -51,7 +47,6 @@ nfp-nowcast                                         (the new nowcast; a stub tod
 | [`nfp-download`](packages/nfp-download/) | HTTP clients and scrapers for BLS and FRED (folds into `bls-stats` by stage S5) |
 | [`nfp-ingest`](packages/nfp-ingest/) | Legacy-store reader, as-of censoring, panel construction, ModelData snapshots |
 | [`nfp-vintages`](packages/nfp-vintages/) | Evaluation (scoreboard, diagnostics, competitors) and the `nfp-vintages` CLI |
-| [`[removed]`](packages/[removed]/) | JAX/NumPyro inference: `ModelData` arrays in, posterior out. Imports only jax, numpyro and numpy; importing it enables global float64 |
 | [`nfp-nowcast`](packages/nfp-nowcast/) | The new nowcast, built by `specs/nfp-nowcast-roadmap.md`. Only a stub exists today |
 
 Each package has a `CLAUDE.md` with its internal map.

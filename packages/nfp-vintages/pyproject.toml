@@ -28,7 +28,6 @@ build-backend = "hatchling.build"
 nfp-lookups = { workspace = true }
 nfp-download = { workspace = true }
 nfp-ingest = { workspace = true }
-[removed] = { workspace = true }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/nfp_vintages"]
@@ -37,8 +36,6 @@ exclude = ["src/nfp_vintages/tests"]
 [dependency-groups]
 test = [
     "pytest>=7.0.0",
-    "[removed]",
-    "numpyro>=0.16.1",
     "deltalake>=0.19",
     "s3fs>=2026.4.0",
     "boto3>=1.35",

@@ -22,7 +22,6 @@ dependencies = [
     "nfp-download",
     "nfp-ingest",
     "nfp-vintages",
-    "[removed]",
     "nfp-nowcast",
 ]
 
@@ -39,7 +38,6 @@ nfp-lookups = { workspace = true }
 nfp-download = { workspace = true }
 nfp-ingest = { workspace = true }
 nfp-vintages = { workspace = true }
-[removed] = { workspace = true }
 nfp-nowcast = { workspace = true }
 
 [dependency-groups]
@@ -71,7 +69,7 @@ verbose = 1
 # A true orphan is never listed here: it stays a D2 hit until it is removed or ruled kept.
 [tool.vulture]
 paths = ["packages/bls-stats/src", "packages/nfp-download/src", "packages/nfp-ingest/src",
-         "packages/nfp-lookups/src", "packages/[removed]/src", "packages/nfp-nowcast/src",
+         "packages/nfp-lookups/src", "packages/nfp-nowcast/src",
          "packages/nfp-vintages/src", "scripts"]
 min_confidence = 60
 ignore_decorators = [
@@ -161,6 +159,6 @@ python_functions = ["test_*"]
 addopts = "-m 'not network and not slow'"
 markers = [
     "network: live BLS, FRED or Census servers (deselected by default; run explicitly)",
-    "slow: full-size files or long-running, including the MCMC smoke tests (deselected by default)",
+    "slow: full-size files or long-running (deselected by default)",
     "real_store: read-only; needs a live store root: NFP_STORE_URI's (self-skips when unset or when the root lacks the table the test reads: ledger/file_vintage for S2.1's capture-plane tests, S2.2's V2 check and S2.2b's real-archive checks, ledger/release_event for S2.2c's native-store tests) or, for the legacy consumer tests of S0-S5, NFP_LEGACY_STORE_URI's (self-skips when unset). Exempt from the conftest isolation.",
 ]

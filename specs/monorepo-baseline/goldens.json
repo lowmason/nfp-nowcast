@@ -37,12 +37,5 @@
   "help/nfp-vintages": "53349e0474a15bc96016a54d320789ffdf51e50c9be9b5e06a07024333a4ccd2",
   "help/nfp-vintages indicators": "108665376af3e6fa3ed02eec5107719a28f629c204ebee669ad5c305c5b9e31f",
   "help/nfp-vintages snapshot": "fa0322fa5ceaf5fce81657cff9752614e186130817d1de45ef516058452c137e",
-  "help/nfp-vintages status": "847547f8f0bb6c3f350c3c0d9a1b145d8995f6f770965e8d2dc1958818c9f1f7",
-  "posterior": "c7cb57c34e5a2cb8a84dc0966aff08f45b0918669afd04aa1a08817a4844b87d",
-  "posterior/fingerprint": "{\"jax\": \"0.10.1\", \"machine\": \"arm64\", \"platform\": \"macOS-27.2.1-arm64-arm-64bit\"}",
-  "snapshot/equals_committed": "true",
-  "snapshot/expected_arrays.npz": "f4c1fbc329e472039b11da3a0c9cff291d5aa1dea6436c0b09e4d4a320d10abc",
-  "snapshot/expected_meta.json": "948f0c836f7d70a2c38ac89aadeb98baf284cd758fa579a226ae7feadc80b9b2",
-  "snapshot/snapshot_arrays.npz": "f4c1fbc329e472039b11da3a0c9cff291d5aa1dea6436c0b09e4d4a320d10abc",
-  "snapshot/snapshot_meta.json": "e7e5e983e7794f8540a2484855d264c574de8f486ef0555c8074556fafeac879"
+  "help/nfp-vintages status": "847547f8f0bb6c3f350c3c0d9a1b145d8995f6f770965e8d2dc1958818c9f1f7"
 }

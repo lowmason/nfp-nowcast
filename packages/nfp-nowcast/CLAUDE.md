@@ -8,7 +8,7 @@ The new nowcast of US nonfarm payrolls. This package is a stub today.
 
 - Roadmap: `specs/nfp-nowcast-roadmap.md` builds it, stage by stage.
 - Design: `specs/nfp-nowcast-methodology.md`.
-- Inference: the JAX/NumPyro layer is `packages/[removed]`. Nothing here imports it yet.
+- Inference: no package in the workspace does inference yet.
 
 ## Key Commands
 

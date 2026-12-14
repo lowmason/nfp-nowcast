@@ -15,10 +15,7 @@ lives in `nfp_download.bls.bulk` since the A2 seam fix). Provides:
   (`scoreboard.py`), Aruoba revision + Mincer–Zarnowitz diagnostics +
   `pooled_first_print_bias` (the §5A post-hoc offset δ) (`diagnostics.py`), and the
   competitor adapters (`competitors/naive.py` random-walk + trailing-mean floors;
-  `competitors/consensus.py` `load_consensus`/`Consensus`). The §5A offset surfaces
-  in `run_a5_backtest.py:cmd_score` as a `model_5a` competitor row (point + draws
-  shifted by δ). Evaluation-side
-  only — shippable code imports no `[removed]`; the harness tests `test_parity_golden.py` and `test_total_backtest_smoke.py` do.
+  `competitors/consensus.py` `load_consensus`/`Consensus`). Evaluation-side only: nothing here imports model code.
 - **Track B — Total assembly** (`assembly.py`, `wedge_diagnostics.py`):
   `assemble_total()` convolves the private nowcast posterior with the government
   **wedge** posterior into a Total-NFP posterior; `score_total()` scores it vs the
@@ -93,7 +90,7 @@ Downloads (`download_ces`, `download_qcew`, `download_qcew_bulk`) moved to
 - **Views** (`views.py`): pure Polars operations on vintage DataFrames. `real_time_view()` returns what was known at a given date. `final_view()` returns latest available revision.
 - **Evaluation** (`evaluation.py`): `vintage_diff()` computes revision magnitudes. `build_noise_multiplier_vector()` constructs empirical noise multipliers by source and revision. Uses `nfp_lookups.revision_schedules` for CES/QCEW revision specs.
 - **CLI** (`__main__.py`): typer app with `snapshot` (hash-pinned ModelData, day-12), `status` (read-only legacy-store coverage + uncaptured alarm; `--store` overrides the bridge until S5) and `indicators` (FRED indicator refresh under `NFP_DATA_URI`). The entry callback loads `<NFP_BASE_DIR>/.env` via `nfp_lookups.paths.dotenv_path()`. Forward capture is the producer's (`bls-stats ingest`); the legacy rebuild (`build_store.py`, `rebuild_store.py`, `rebuild_gates.py`, the bootstrap-store script) is frozen and retires in S3/S5.
-- **Total assembly seam** (`assembly.py`, Track B): the private nowcast draws are in **growth/index space**, the wedge draws are native **change-k** — `assemble_total` converts the private leg via `scoreboard.change_draws_k` (using a **first-finite** `(base_index, idx_to_level)` anchor from `nfp_ingest.model_data.levels_provenance`, to avoid the `base_index` NaN class) and resamples it to the **wedge** draw count before the element-wise add. The two MCMC fits are independent (no shared seed); pairing is positional after resample. A residual-coupling knob exists but is **default off** (point-invariant). Consumed by `scripts/run_a5_backtest.py:cmd_total`.
+- **Total assembly seam** (`assembly.py`, Track B): the private nowcast draws are in **growth/index space**, the wedge draws are native **change-k** — `assemble_total` converts the private leg via `scoreboard.change_draws_k` (using a **first-finite** `(base_index, idx_to_level)` anchor from `nfp_ingest.model_data.levels_provenance`, to avoid the `base_index` NaN class) and resamples it to the **wedge** draw count before the element-wise add. The two MCMC fits are independent (no shared seed); pairing is positional after resample. A residual-coupling knob exists but is **default off** (point-invariant). No caller in this repository runs it today.
 
 ## Data Layout
 
@@ -125,8 +122,6 @@ data/
 
 Tests live in `src/nfp_vintages/tests/` within this package:
 - `test_vintages.py` — vintage view & evaluation tests
-- `test_parity_golden.py` — A3 posterior-parity spot check, moved from [removed] in the repo split (opt-in `NFP_A3_PARITY=1` + `NFP_LEGACY_STORE_URI` at the export's `store-prev`; frozen pre-rebuild; `slow` + `real_store`; manifest in `src/nfp_vintages/tests/golden/`)
-- `test_total_backtest_smoke.py` — government-wedge fit convergence on the real store (`slow` + `real_store`; imports `[removed].wedge`)
 - (download transport tests moved to `packages/nfp-download/src/nfp_download/tests/bls/test_bulk_network.py`)
 - `test_cli_commands.py` — the S0 command set
 - `test_store_safety_net.py` — V3's consumer-side isolation self-test

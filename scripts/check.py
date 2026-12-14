@@ -4,8 +4,7 @@
 Levels (subcommands):
 
 - ``golden capture <out.json>`` / ``golden compare <baseline.json>``: content hashes of the
-  golden outputs (snapshot-contract fixture, parsed producer fixtures, CLI help text, posterior
-  summary).
+  golden outputs (parsed producer fixtures and CLI help text).
 - ``outcomes capture <out.tsv> [--full]`` / ``outcomes compare <baseline.tsv> [--full]
   [--moves <ledger.md>]``: the outcome of every test id.
 - ``docs``: W5 (banned terms, home paths, early work dates), W9 (the ``CLAUDE.md`` hierarchy),
@@ -46,19 +45,6 @@ import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPORTER = ROOT / "scripts" / "export_snapshot_fixture.py"
-COMMITTED_SNAPSHOT = (
-    ROOT / "packages" / "[removed]" / "src" / "[removed]" / "tests" / "golden" / "snapshot_contract"
-)
-SNAPSHOT_FILES = (
-    "expected_arrays.npz",
-    "expected_meta.json",
-    "snapshot_arrays.npz",
-    "snapshot_meta.json",
-)
-POSTERIOR_SCRIPT = (
-    ROOT / "packages" / "[removed]" / "src" / "[removed]" / "tests" / "golden_posterior.py"
-)
 BLS_FIXTURES = ROOT / "packages" / "bls-stats" / "src" / "bls_stats" / "tests" / "fixtures"
 
 #: LABSTAT file prefix -> the `program` argument of `parse_labstat`.
@@ -111,9 +97,6 @@ HOME_PATH_ALLOWED = {
     ),
 }
 
-POSTERIOR_KEY = "posterior"
-FINGERPRINT_KEY = "posterior/fingerprint"
-
 OUTCOMES = ("passed", "skipped", "failed", "error")
 SUMMARY_COUNT = re.compile(r"(\d+) (passed|skipped|failed|errors?|deselected|xfailed|xpassed)")
 
@@ -137,62 +120,6 @@ def sha256(data: bytes | str) -> str:
 # --------------------------------------------------------------------------- golden hashes
 
 
-#: Significant digits kept when a float array is hashed. This is a tolerance on the two snapshot
-#: ``.npz`` keys, on every machine. The synthetic draws differ in the last bits across platforms
-#: (an FMA in numpy's ``normal`` on one build only): at most 16 ULP, relative 2.1e-15.
-#: A relative change of 1e-9 or more to any value is caught. Near 1e-10 it is caught only
-#: sometimes. At 1e-11 or less it is almost never caught.
-#: The rounding does not make the hash fully platform-proof. A value within noise of a rounding
-#: boundary can still flip it: about 1 value in 10**5 at 16 ULP. That is about 1e-3 for each
-#: change of the data, the seed or numpy. If CI then fails on these two keys with no real
-#: difference, compare the hex dump of the values. Or gate the keys on the machine fingerprint,
-#: as the posterior is gated.
-FLOAT_HASH_DIGITS = 10
-
-
-def content_hash_npz(path: Path) -> str:
-    """Hash an ``.npz`` by its arrays, not its bytes (which embed zip timestamps).
-
-    SHA-256 over the arrays sorted by name, each contributing its name, ``dtype.str`` and shape,
-    then its content. Integer and boolean arrays contribute their raw bytes. Float arrays
-    contribute each element as text rounded to ``FLOAT_HASH_DIGITS`` significant digits, so the
-    hash ignores last-bit noise across platforms. Every array loads with ``allow_pickle=False``.
-    """
-    import numpy as np
-
-    digest = hashlib.sha256()
-    with np.load(path, allow_pickle=False) as npz:
-        for name in sorted(npz.files):
-            array = np.ascontiguousarray(npz[name])
-            for part in (name, array.dtype.str, repr(array.shape)):
-                digest.update(part.encode())
-                digest.update(b"\0")
-            if array.dtype.kind == "f":
-                text = " ".join(f"{x:.{FLOAT_HASH_DIGITS - 1}e}" for x in array.ravel().tolist())
-                digest.update(text.encode())
-            else:
-                digest.update(array.tobytes())
-            digest.update(b"\0")
-    return digest.hexdigest()
-
-
-def content_hash_json(path: Path) -> str:
-    """Hash a JSON file's content, sorted, without its top-level ``generator`` key."""
-    obj = json.loads(path.read_text())
-    if isinstance(obj, dict):
-        obj.pop("generator", None)
-    return sha256(json.dumps(obj, sort_keys=True))
-
-
-def content_hash(path: Path) -> str:
-    """Content hash of a snapshot-contract file, by its suffix."""
-    if path.suffix == ".npz":
-        return content_hash_npz(path)
-    if path.suffix == ".json":
-        return content_hash_json(path)
-    raise CheckError(f"no content hash for {path.name}")
-
-
 def frame_hash(df) -> str:
     """Hash a Polars frame: its schema, then its rows sorted by every column, as CSV."""
     return sha256(str(df.schema) + "\n" + df.sort(df.columns).write_csv())
@@ -204,23 +131,6 @@ def records_hash(items: list) -> str:
         json.dumps(dataclasses.asdict(item), sort_keys=True, default=str) for item in items
     )
     return sha256(json.dumps(rows))
-
-
-def snapshot_goldens() -> dict[str, str]:
-    """Hash the four files the snapshot exporter writes, and check them against the commit."""
-    goldens: dict[str, str] = {}
-    with tempfile.TemporaryDirectory() as tmp:
-        out = Path(tmp)
-        run([sys.executable, str(EXPORTER), str(out)])
-        written = sorted(p.name for p in out.iterdir())
-        if written != sorted(SNAPSHOT_FILES):
-            raise CheckError(f"the exporter wrote {written}, expected {sorted(SNAPSHOT_FILES)}")
-        equal = True
-        for name in SNAPSHOT_FILES:
-            goldens[f"snapshot/{name}"] = content_hash(out / name)
-            equal &= goldens[f"snapshot/{name}"] == content_hash(COMMITTED_SNAPSHOT / name)
-    goldens["snapshot/equals_committed"] = "true" if equal else "false"
-    return goldens
 
 
 def bls_goldens() -> dict[str, str]:
@@ -312,24 +222,10 @@ def help_goldens() -> dict[str, str]:
     return {f"help/{key}": sha256(text) for key, text in sorted(texts.items())}
 
 
-def posterior_goldens() -> dict[str, str]:
-    """Hash the posterior summary script's JSON, with its fingerprint stored beside the hash."""
-    env = dict(os.environ, JAX_PLATFORMS="cpu")
-    stdout = run([sys.executable, str(POSTERIOR_SCRIPT)], env=env)
-    try:
-        payload = json.loads(stdout)
-    except json.JSONDecodeError as exc:
-        raise CheckError(f"the posterior script printed more than its JSON: {exc}") from exc
-    return {
-        POSTERIOR_KEY: sha256(json.dumps(payload, sort_keys=True)),
-        FINGERPRINT_KEY: json.dumps(payload["fingerprint"], sort_keys=True),
-    }
-
-
 def capture_goldens() -> dict[str, str]:
-    """Capture every golden key: snapshot, producer fixtures, help text and posterior."""
+    """Capture every golden key: producer fixtures and help text."""
     goldens: dict[str, str] = {}
-    for part in (snapshot_goldens, bls_goldens, help_goldens, posterior_goldens):
+    for part in (bls_goldens, help_goldens):
         goldens.update(part())
     return dict(sorted(goldens.items()))
 
@@ -338,9 +234,6 @@ def golden_capture(out: Path) -> int:
     """Write the golden hashes to ``out`` as JSON."""
     goldens = capture_goldens()
     out.write_text(json.dumps(goldens, indent=2, sort_keys=True) + "\n")
-    if goldens["snapshot/equals_committed"] != "true":
-        report("golden snapshot/equals_committed", "fail", "export differs from committed fixture")
-        return 1
     report("golden capture", "pass", f"{len(goldens)} keys -> {out}")
     return 0
 
@@ -354,11 +247,6 @@ def golden_compare(baseline_path: Path, limit: int | None = None) -> int:
     current = capture_goldens()
     failed = printed = 0
     for key in sorted(set(baseline) | set(current)):
-        if key == FINGERPRINT_KEY:
-            continue
-        if key == POSTERIOR_KEY and baseline.get(FINGERPRINT_KEY) != current.get(FINGERPRINT_KEY):
-            report("golden posterior", "skipped", "fingerprint differs")
-            continue
         if key not in current:
             status, detail = "fail", "missing from this capture"
         elif key not in baseline:
@@ -865,27 +753,15 @@ DEFAULT_OUTCOMES = BASELINE_DIR / "outcomes-default.tsv"
 BASELINE_GOLDENS = BASELINE_DIR / "goldens.json"
 LOCK_PAIRS = BASELINE_DIR / "uv.lock.pairs"
 LEDGER = ROOT / "specs" / "monorepo-deletion-ledger.md"
-#: The test ids of the baseline collection (``specs/monorepo-baseline.md``: 1,731 rows of the full
-#: run plus 29 ``network`` tests).
-BASELINE_TEST_COUNT = 1760
+#: The test ids of the baseline collection (``specs/monorepo-baseline.md``: 1,668 rows of the full
+#: run plus 29 ``network`` tests). Re-baselined from 1,760 on 2026-12-14, when the model package
+#: and its 63 tests left the repository.
+BASELINE_TEST_COUNT = 1697
 #: At most this many offending items print per failing id; a count of the rest follows.
 MAX_LISTED = 10
 
-#: The model dependents of the spec's "Named exceptions". The list only shrinks (A5).
-#: ``scripts/run_tier1_diagnostics.py`` imports no model code; it is listed by decision 6.
-MODEL_DEPENDENTS = (
-    "packages/nfp-ingest/src/nfp_ingest/tests/test_snapshot_model_contract.py",
-    "packages/nfp-vintages/src/nfp_vintages/tests/test_parity_golden.py",
-    "packages/nfp-vintages/src/nfp_vintages/tests/test_total_backtest_smoke.py",
-    "scripts/export_snapshot_fixture.py",
-    "scripts/run_a3_parity.py",
-    "scripts/run_a4_backtest.py",
-    "scripts/run_a5_backtest.py",
-    "scripts/run_tier1_diagnostics.py",
-)
-MODEL_MEMBER = "packages/[removed]/"
-#: W11, as the spec states it (git's POSIX classes, not Python's).
-SEAL = r"^[[:space:]]*(from|import) ([removed]|jax|numpyro)"
+#: W11: no file imports the inference stack (git's POSIX classes, not Python's).
+SEAL = r"^[[:space:]]*(from|import) (jax|numpyro)"
 #: W6. ``SEARCH_PATH_VAR`` is built from parts, so this file does not match it.
 PATH_HACK = r"sys\.path\.(insert|append)|" + SEARCH_PATH_VAR
 #: W6: the tests that show the resolved root is this repository's root.
@@ -912,8 +788,13 @@ TRANSPORT_MODULES = (
 )
 #: D1: CLI entry functions, allowed in any number of members.
 CLI_MAIN = "main"
-#: D7: the check script and the kept scripts of decision 6; the model dependents are added.
-KEPT_SCRIPTS = ("scripts/check.py", "scripts/patch_ces_alfred.py", "scripts/seed_data_s3.py")
+#: D7: the check script and the kept scripts of decision 6.
+KEPT_SCRIPTS = (
+    "scripts/check.py",
+    "scripts/patch_ces_alfred.py",
+    "scripts/run_tier1_diagnostics.py",
+    "scripts/seed_data_s3.py",
+)
 D9_PATTERN = re.compile(r"mkdocs|docs\.yml|gen_api_pages")
 #: D6: files that name environment variables without reading them (they scrub or check them).
 ENV_SCAN_SKIP = ("scripts/check.py", "conftest.py")
@@ -1167,7 +1048,7 @@ def check_w8() -> str:
     """W8: one ruff config; ``ruff check .`` passes; one workflow; the test count holds.
 
     The count rule: the collected count plus the ledger's removed test rows equals the
-    baseline's 1,760. A moved test keeps its count, so moved rows do not enter it.
+    baseline's 1,697. A moved test keeps its count, so moved rows do not enter it.
     """
     problems = []
     for path in pyproject_paths()[1:]:
@@ -1230,15 +1111,14 @@ def check_w10(skip: list[str] | None = None) -> str:
 
 
 def check_w11() -> str:
-    """W11: only ``packages/[removed]`` and the model dependents import the model stack."""
+    """W11: no file imports jax or numpyro."""
     files = git("grep", "-lE", SEAL, "--", "*.py", ok=(0, 1)).split()
-    problems = [f"{path} imports the model stack" for path in files
-                if not path.startswith(MODEL_MEMBER) and path not in MODEL_DEPENDENTS]
+    problems = [f"{path} imports the inference stack" for path in files]
     return finish("W11", problems, f"{len(files)} importing files")
 
 
 def check_w12() -> str:
-    """W12: every ``version`` in the eight ``pyproject.toml`` files is equal."""
+    """W12: every ``version`` in the seven ``pyproject.toml`` files is equal."""
     versions = {relative(path): load_toml(path)["project"].get("version")
                 for path in pyproject_paths()}
     problems = []
@@ -1437,10 +1317,9 @@ def check_d6() -> str:
 
 
 def check_d7() -> str:
-    """D7: each file in ``scripts/`` is the check script, a kept script or a model dependent."""
-    allowed = set(KEPT_SCRIPTS) | {path for path in MODEL_DEPENDENTS if path.startswith("scripts/")}
+    """D7: each file in ``scripts/`` is the check script or a kept script."""
     problems = [f"{path} is not a kept script" for path in tracked_files()
-                if path.startswith("scripts/") and path not in allowed]
+                if path.startswith("scripts/") and path not in KEPT_SCRIPTS]
     return finish("D7", problems)
 
 

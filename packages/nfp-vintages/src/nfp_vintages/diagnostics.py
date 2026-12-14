@@ -1,6 +1,6 @@
 """Tier 1 diagnostics — Aruoba revision regression, Mincer-Zarnowitz, gate.
 
-Evaluation-side only; imports no [removed] code. OLS is hand-rolled on numpy
+Evaluation-side only; imports no model code. OLS is hand-rolled on numpy
 (no statsmodels in the workspace). See the model-improvements spec section 4 and
 plan 13 (tier-1 scoreboard and diagnostics).
 """
@@ -108,8 +108,8 @@ def build_revision_table(store_path=None, industry_code: str = "05") -> pl.DataF
     SA series. ``first_print_change_k`` is ``first_print_changes(industry_code='05')``;
     ``later_change_k`` is the gap-safe first-to-third private change; ``revision_k =
     later_change_k - first_print_change_k`` for matched ADJACENT months only.
-    Public return columns are STABLE across the retarget so callers (run_a5_backtest,
-    run_tier1_diagnostics) keep working.
+    Public return columns are STABLE across the retarget so callers (run_tier1_diagnostics)
+    keep working.
     """
     from nfp_ingest.first_print import first_print_changes
 

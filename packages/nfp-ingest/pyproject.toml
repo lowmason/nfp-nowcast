@@ -19,7 +19,6 @@ build-backend = "hatchling.build"
 [tool.uv.sources]
 nfp-lookups = { workspace = true }
 nfp-download = { workspace = true }
-[removed] = { workspace = true }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/nfp_ingest"]
@@ -28,7 +27,6 @@ exclude = ["src/nfp_ingest/tests"]
 [dependency-groups]
 test = [
     "pytest>=7.0.0",
-    "[removed]",
 ]
 
 [tool.deptry]

@@ -1,7 +1,7 @@
 # packages/nfp-vintages/src/nfp_vintages/scoreboard.py
 """Tier 0 scoreboard helpers — regime decomposition, calibration.
 
-Evaluation-side only; imports no [removed] code. See the model-improvements spec
+Evaluation-side only; imports no model code. See the model-improvements spec
 section 3 and plan 13 (tier-1 scoreboard and diagnostics).
 """
 from __future__ import annotations

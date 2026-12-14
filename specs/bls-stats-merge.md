@@ -97,8 +97,7 @@ bls-stats ───────────────────────�
    CES-coded layer, release calendar,        │
    BLS + FRED transport, `bls-stats` CLI)    │
 nfp-lookups ─────────────────────────────────┘
-  (consumer reference data only)         ⇣ arrays / snapshots only, no import
-                                       [removed]  (the model source repository, pinned)
+  (consumer reference data only)
 ```
 
 - `bls-stats` imports no `nfp_*` package. It carries its own registry, series-ID grammar,
@@ -120,7 +119,8 @@ nfp-lookups ──────────────────────�
   rollups. Its industry, geography, series-ID, revision-schedule and benchmark-revision tables and
   its store and calendar schemas retire (Appendix A). Consumer code that needs BLS vocabulary
   imports it from `bls_stats`.
-- `[removed]` stays external and pinned, imports no `nfp_*` package and no `bls_stats`.
+- No model package is in the workspace (it left on 2026-12-14). A future one imports no
+  `bls_stats`.
 
 The verification pass found no external consumer of `lowmason/bls-stats`: the only pin by that
 name is in a former deployment environment's private hosting and is a different copy. The package
@@ -833,9 +833,8 @@ into `bls-stats`; code moves where noted), **retire** (superseded, nothing carri
 
 | Script | Disposition | Note |
 |---|---|---|
-| `export_snapshot_fixture.py`, `run_tier1_diagnostics.py` | keep | |
+| `run_tier1_diagnostics.py` | keep | |
 | `gen_api_pages.py` | keep (edit) | add `bls_stats` to the package list and index text; emit `options: docstring_style: google` for `bls_stats` targets; update its test; at S5 drop `nfp_download` and update the `nfp_lookups` line |
-| `run_a4_backtest.py`, `run_a5_backtest.py` | rewrite | read through the new reader; write the track label into their artifacts (V8) |
 | `regen_golden_rebuild.py`, `stage_goldens_rebuild.py` | rewrite | the one re-baseline (V8) against the golden export path of M12 (local until the cut-over, then the bucket's golden prefix) |
 | `seed_data_s3.py` | rewrite | consumer artifacts only (the M9 relocation); the calendar artifacts are the producer's |
 | `bootstrap_store.py` | migrate (role) | → `bls-stats seed` |

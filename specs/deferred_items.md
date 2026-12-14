@@ -619,10 +619,10 @@ branch `s2.2-native-store`). None is a defect in those fixes.
       by them. Decide for each test: give it a fixture, move it to the new store, or delete it with
       the code it alone reaches. Size: design. Done when: the default suite skips no test for a
       missing store, or each remaining skip has a written reason.
-- [ ] Port the model dependents into `nfp-nowcast`. Move the eight files that import `[removed]`
-      one stage at a time. Then delete `packages/[removed]`. Size: design. Done when: no file
-      outside `packages/nfp-nowcast` imports `[removed]`, `jax` or `numpyro`, and `[removed]` is
-      gone from the workspace.
+- [x] Remove the model dependents. Eight files imported the model package from outside it.
+      Size: design. → done 2026-12-14 (owner decision): the model package, its eight
+      dependents and their tests left the repository, and its history was rewritten without
+      them. No file imports `jax` or `numpyro` (W11).
 - [ ] Move the tests out of `src/`. Each package keeps its tests under `src/<package>/tests/`
       today. A shipped wheel therefore carries them. Size: plan. Done when: every package keeps its
       tests outside `src/` and the check script and the CI paths follow.

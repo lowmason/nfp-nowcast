@@ -20,53 +20,30 @@ The 66 skips need a store or fixtures that no longer exist. The 45 deselected te
 
 | Run | Command | Passed | Skipped | Deselected | Failed | Rows in file |
 |---|---|---|---|---|---|---|
-| Default | `uv run python scripts/check.py outcomes capture <out>` | 1,649 | 66 | 45 | 0 | 1,715 |
-| Full | `uv run python scripts/check.py outcomes capture <out> --full` | 1,660 | 71 | 29 | 0 | 1,731 |
+| Default | `uv run python scripts/check.py outcomes capture <out>` | 1,599 | 66 | 32 | 0 | 1,665 |
+| Full | `uv run python scripts/check.py outcomes capture <out> --full` | 1,599 | 69 | 29 | 0 | 1,668 |
 
-The full run includes the `slow` tests and still deselects the 29 `network` tests. Its 1,731 rows
-plus those 29 make the 1,760 test ids of the collection. No test failed in either run. No
+The full run includes the `slow` tests and still deselects the 29 `network` tests. Its 1,668 rows
+plus those 29 make the 1,697 test ids of the collection. No test failed in either run. No
 pre-existing failure is recorded.
 
-## Machine fingerprint
-
-The posterior summary is compared only on the machine that took the baseline. It is stored beside
-its hash under `posterior/fingerprint` in `goldens.json`:
-
-- platform: `macOS-27.2.1-arm64-arm-64bit`
-- machine: `arm64`
-- jax: `0.10.1`
+Re-baselined on 2026-12-14, when the model package and its dependents left the repository. The
+first capture had 1,715 default rows, 1,731 full rows and 1,760 test ids. The 63 tests that left
+are not listed in the ledger by id.
 
 ## Files
 
-- `specs/monorepo-baseline/goldens.json`: 46 keys. A SHA-256 for each golden output: the four
-  snapshot-contract files and whether they equal the committed fixture, the producer's parsed
-  fixtures and archive blobs, the help text of the three CLIs and each subcommand, and the
-  posterior summary with its fingerprint.
-- The two `.npz` keys have a tolerance. They hash float arrays as text, rounded to 10
-  significant digits. Integer and boolean arrays are hashed as raw bytes.
-  - Spec rule A6 leaves tolerances to the owner. The controller set this one under the owner's
-    delegation. The owner may overturn it.
-  - The tolerance applies on every machine, the baseline machine too. A relative change of 1e-9
-    or more to any value is caught. Near 1e-10 it is caught only sometimes. At 1e-11 or less it
-    is almost never caught.
-  - The reason: the synthetic draws differ in the last bits between this machine (arm64) and the
-    Linux CI runner (x86_64). Both use numpy 2.3.5. Only the three arrays drawn with a nonzero
-    mean differ: `g_ces_sa` (12 of 40 values, at most 6 ULP), `g_ces_nsa` (8 of 40, at most 16
-    ULP) and `g_qcew` (8 of 40, at most 3 ULP). The largest relative difference is 2.1e-15. The
-    pattern fits a fused multiply-add in `loc + scale * z` on one build only.
-  - At 10 digits the two platforms give the same hash today. That is not a guarantee. A value
-    within noise of a rounding boundary can still flip the hash. The chance is about 1 value in
-    10^5 at 16 ULP. That is about 1e-3 for each change of the data, the seed or numpy.
-  - If CI then fails on these two keys with no real difference, compare the hex dump of the
-    values on both machines. Or gate the two keys on the machine fingerprint, as the posterior
-    is gated.
-  - The two keys share one hash because both files hold the same 15 arrays.
+- `specs/monorepo-baseline/goldens.json`: 39 keys. A SHA-256 for each golden output: the
+  producer's parsed fixtures and archive blobs, and the help text of the three CLIs and each
+  subcommand. The snapshot-contract and posterior keys left with the model package on
+  2026-12-14.
 - `specs/monorepo-baseline/outcomes-default.tsv`: the outcome of every test id in the default
-  suite (1,715 rows).
+  suite (1,665 rows).
 - `specs/monorepo-baseline/outcomes-full.tsv`: the outcome of every test id in one full run with
-  `slow` included (1,731 rows).
+  `slow` included (1,668 rows).
 - `specs/monorepo-baseline/uv.lock.pairs`: every `name==version` pair in `uv.lock`, sorted, with
-  the workspace members (203 lines at capture, 126 after the dev tools of plan task 18 left).
+  the workspace members (203 lines at capture, 126 after the dev tools of plan task 18 left, 118
+  after the model package and its 7 third-party dependencies left).
 
 ## Made before the baseline
 
@@ -133,27 +110,17 @@ re-baseline to hide a difference that nobody can explain. The steps:
    `uv run python scripts/check.py outcomes capture specs/monorepo-baseline/outcomes-full.tsv --full`.
    Update the table "Outcome counts of the two captures in this repository" and the row counts
    under "Files".
-4. Snapshot fixture. If the snapshot format, `make_synthetic_data` or `model_inputs` changed,
-   first regenerate the committed fixture with the two steps in `CLAUDE.md`. `golden capture`
-   exits 1 while the export differs from the committed fixture.
-5. Goldens, on the baseline machine. Run
-   `uv run python scripts/check.py golden capture specs/monorepo-baseline/goldens.json` on the
-   machine of "Machine fingerprint". A capture on another machine writes that machine's
-   fingerprint, and the posterior is then compared only there. On another machine, capture to a
-   temporary file instead. Copy only the changed keys into `goldens.json`, and keep `posterior`
-   and `posterior/fingerprint` as they are. Update the key count under "Files".
-6. Lock pairs. After an intended change to `uv.lock`, rewrite `uv.lock.pairs` with the same parse
+4. Goldens. Run
+   `uv run python scripts/check.py golden capture specs/monorepo-baseline/goldens.json`.
+   Update the key count under "Files".
+5. Lock pairs. After an intended change to `uv.lock`, rewrite `uv.lock.pairs` with the same parse
    as W14:
    `uv run python -c 'import tomllib; lock = tomllib.load(open("uv.lock", "rb")); print("\n".join(sorted({p["name"] + "==" + p["version"] for p in lock["package"] if "version" in p})))' > specs/monorepo-baseline/uv.lock.pairs`.
    The new file also holds the check tools that came after the baseline. Update the line count
    under "Files".
-7. Machine fingerprint. If the baseline machine's platform or jax version changed, recapture the
-   goldens there (step 5) and update "Machine fingerprint".
-8. Run `uv run python scripts/check.py code` and confirm that every step passes. Commit the
+6. Run `uv run python scripts/check.py code` and confirm that every step passes. Commit the
    ledger rows, `scripts/check.py`, the files under `specs/monorepo-baseline/` and this file
    together. The commit then takes the CI code path.
-
-Only step 5 and step 7 need the baseline machine.
 
 ## Fault demonstrations
 
