@@ -141,7 +141,7 @@ Order, merged 2026-12-13: the data source repository's stages that Stage 1 needs
       Outcomes: O1
       Track: A
       Consumes: S4.2's QCEW rows; S5.1's reader; S5.2's growth and same-release targets (Resolved at resume, 2026-12-13, at the roadmap merge).
-      Produces: O1 draws for a real target month; a fitted private model on real CES and QCEW history; specs/nfp-nowcast-stage-1-findings.md with the result and the measured cost.
+      Produces: O1 draws for a real target month; a fitted private model on real CES and QCEW history; the stage 1 findings record with the result and the measured cost.
       Exit: O1 — a predictive distribution of the first-print private change for one real target month exists as a file, from published CES and QCEW data. The findings file records the wall time, the compute and the data volume of the real fit.
       Leaves out: point-in-time snapshots: Stage 6; pre-registration records: Stage 6; simulation validation suite: Stage 5; diagnostics gate: Stage 5; monthly scheduling: Stage 7.
       ROUTING: brainstorming
@@ -152,7 +152,7 @@ Order, merged 2026-12-13: the data source repository's stages that Stage 1 needs
       Outcomes: O3
       Track: B
       Consumes: the fitted private model and the measured cost from Stage 1.
-      Produces: O3 draws for real months; the result of the published-number check; specs/nfp-nowcast-stage-2-findings.md.
+      Produces: O3 draws for real months; the result of the published-number check; the stage 2 findings record.
       Exit: O3 — a distribution of latent growth for real months exists as a file, and the findings file reports at least one check scored against a published number with no model term in between. The findings file records the measured cost of the real run.
       Leaves out: point-in-time snapshots: O12; pre-registration records: Stage 6; simulation validation suite: Stage 5; diagnostics gate: Stage 5; monthly scheduling: Stage 7.
       ROUTING: brainstorming
@@ -204,7 +204,7 @@ Order, merged 2026-12-13: the data source repository's stages that Stage 1 needs
       Objective: Score the headline in real time on archived CES vintages, against baselines and the consensus median.
       Outcomes: O8
       Track: A
-      Consumes: the measured cost in specs/nfp-nowcast-stage-1-findings.md, which sets the number of origins; the assembly step (Stage 4); the diagnostics gate (Stage 5); S4.1's strict `ces_as_of` for the point-in-time snapshots (Resolved at resume, 2026-12-13, at the roadmap merge).
+      Consumes: the measured cost in the stage 1 findings record, which sets the number of origins; the assembly step (Stage 4); the diagnostics gate (Stage 5); S4.1's strict `ces_as_of` for the point-in-time snapshots (Resolved at resume, 2026-12-13, at the roadmap merge).
       Produces: point-in-time snapshots for each origin; pre-registration records; the backtest scores and draws by origin; the measured cost of the backtest.
       Exit: O8 — scores and calibration of the headline against each baseline are reported for the registered origins. Each fit uses a point-in-time snapshot that holds only data published by its origin. The pre-registration records are committed before any result.
       Leaves out: monthly scheduling: Stage 7.
@@ -245,7 +245,7 @@ Order, merged 2026-12-13: the data source repository's stages that Stage 1 needs
       Outcomes: O9
       Track: D
       Consumes: point-in-time snapshots, pre-registration records, scores and the measured cost from Stage 6.
-      Produces: a verdict for each alternative that was run; specs/nfp-nowcast-stage-8-findings.md.
+      Produces: a verdict for each alternative that was run; the stage 8 findings record.
       Exit: O9 — the findings file gives a verdict, with its evidence, for each alternative that was run, and names each alternative that was not run. The findings file records the measured cost of the real runs.
       Leaves out: nothing.
       ROUTING: brainstorming
@@ -256,7 +256,7 @@ Order, merged 2026-12-13: the data source repository's stages that Stage 1 needs
       Outcomes: O7
       Track: C
       Consumes: the measured cost and the fitted private model from Stage 1; the diagnostics gate (Stage 5).
-      Produces: O7 draws for a real target month; specs/nfp-nowcast-stage-9-findings.md.
+      Produces: O7 draws for a real target month; the stage 9 findings record.
       Exit: O7 — a predictive distribution for each of the ten supersectors and each rollup exists as a file for one real target month, and the rollups sum exactly within each draw. The findings file records the measured cost of the real fit, beside the Stage 1 cost.
       Leaves out: point-in-time snapshots: O13; simulation validation suite: O14; pre-registration records: Stage 6; monthly scheduling: Stage 7.
       ROUTING: brainstorming

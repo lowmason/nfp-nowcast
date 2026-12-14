@@ -1,8 +1,8 @@
 """Tier 1 diagnostics — Aruoba revision regression, Mincer-Zarnowitz, gate.
 
 Evaluation-side only; imports no [removed] code. OLS is hand-rolled on numpy
-(no statsmodels in the workspace). See specs/model_improvements.md section 4 and
-specs/plans/completed/13-tier01-scoreboard-and-diagnostics.md.
+(no statsmodels in the workspace). See the model-improvements spec section 4 and
+plan 13 (tier-1 scoreboard and diagnostics).
 """
 from __future__ import annotations
 

@@ -123,7 +123,7 @@ class TestLatestVintageLookup:
         anti-joins on (revision, benchmark_revision)).
 
         Regression for the column-wise-max shadowing documented in
-        specs/ces_growth_convention.md §4(c): independent maxes fused these
+        the CES growth-convention spec §4(c): independent maxes fused these
         into a single (rev-2, bmr-1) tag, dropping the rev-1 row entirely.
 
         Note: this is about the vintage-DATES rows, which both survive here.

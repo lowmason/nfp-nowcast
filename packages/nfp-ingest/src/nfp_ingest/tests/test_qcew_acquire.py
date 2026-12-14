@@ -1,6 +1,6 @@
 """Tests for the relocated QCEW acquire layer (nfp_ingest.qcew_acquire).
 
-Phase 1 of the CLI production workflow (specs/cli_production_workflow.md §5.2, §14
+Phase 1 of the CLI production workflow (the CLI production-workflow spec §5.2, §14
 step 1) relocates the two QCEW acquire entry points from nfp_vintages/rebuild_store.py
 into this PUBLIC nfp_ingest module so capture.py (also in nfp-ingest) can call them
 without an illegal upward import of private names.

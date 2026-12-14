@@ -136,7 +136,7 @@ name is kept on merit.
   same way as `bls-stats-archive/ideal-design-2026-08`, and the Roadmap's provenance line is
   re-pointed at it in the S0 fold-in.
 - Root files the filter carries into `packages/bls-stats/` and their dispositions: `README.md`,
-  `docs/`, `specs/`, `tests/` and `pyproject.toml` follow M13–M16; the nested `LICENSE`,
+  the docs folder, `specs/`, `tests/` and `pyproject.toml` follow M13–M16; the nested `LICENSE`,
   `uv.lock`, `mkdocs.yml` and `.gitignore` are deleted (a root `LICENSE` is added, M14); the
   producer's fixture-capture script moves beside the relocated tests with its fixture path
   resolved from the package root (Appendix A); the member `pyproject.toml` keeps dependencies and
@@ -529,7 +529,7 @@ the lock with it (BLS Req 2), as did the dev group's `xlsxwriter` (plan 21 Devia
 
 **M15 — Documentation.**
 
-> Amended 2026-12-13 (owner): there is no MkDocs site. `docs/`, `mkdocs.yml`, the docs workflow and the API-page generator were removed. The bullets below on `CLAUDE.md`, `AGENTS.md`, `ARCHITECTURE.md` and the READMEs still hold.
+> Amended 2026-12-13 (owner): there is no MkDocs site. the docs folder, `mkdocs.yml`, the docs workflow and the API-page generator were removed. The bullets below on `CLAUDE.md`, `AGENTS.md`, `ARCHITECTURE.md` and the READMEs still hold.
 
 - One MkDocs site, this repository's. The producer's pages become a `bls-stats/` section; the
   API-page generator adds `bls_stats` to its package list and index text, emits
@@ -539,7 +539,7 @@ the lock with it (BLS Req 2), as did the dev group's `xlsxwriter` (plan 21 Devia
 - `CLAUDE.md`, `AGENTS.md` and `ARCHITECTURE.md` are rewritten in stage S0 for the new graph and
   rules: no legacy object store, no linear chain, private repository, the M10 storage rule, no
   `update`/`watch`, the two CLIs, the seam. `packages/bls-stats` gets a `CLAUDE.md` like the other
-  members. Every page under `docs/`, `README.md`, each member `CLAUDE.md` and every docstring that
+  members. Every page under the docs folder, `README.md`, each member `CLAUDE.md` and every docstring that
   names the former deployment environment or the legacy object-store vendor is rewritten in S0 to
   the M10 storage rule and the M12 bridge; `specs/completed/` is exempt as record.
 - The two `README.md`s merge; the producer's install, configure and bootstrap sections move under

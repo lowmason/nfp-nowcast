@@ -1,4 +1,4 @@
-# packages/nfp-vintages/tests/test_scoreboard.py
+# packages/nfp-vintages/src/nfp_vintages/tests/test_scoreboard.py
 from datetime import date
 
 import numpy as np

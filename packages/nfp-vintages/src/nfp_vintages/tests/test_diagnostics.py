@@ -1,4 +1,4 @@
-# packages/nfp-vintages/tests/test_diagnostics.py
+# packages/nfp-vintages/src/nfp_vintages/tests/test_diagnostics.py
 from datetime import date as _d
 
 import numpy as np

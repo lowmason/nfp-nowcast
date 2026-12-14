@@ -1,6 +1,6 @@
 """Legacy CLI retirement: retired commands gone, production surface intact.
 
-Phase 9 of specs/cli_production_workflow.md §10. The bare `nfp-vintages` must no
+Phase 9 of the CLI production-workflow spec §10. The bare `nfp-vintages` must no
 longer chain a store build; the retired stage commands must not be registered.
 """
 

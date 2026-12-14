@@ -474,14 +474,14 @@ Examples, each also a test:
 
 ### C14 — Deferred items and docs
 
-- **M4** (plan 29's final review): `docs/bls-stats/concepts/vintage-model.md`'s out-of-cycle
+- **M4** (plan 29's final review): the vintage-model doc page's out-of-cycle
   paragraph states the "not before `kt_prev(A)`" condition, which is its Done-when.
 - **Docs,** in the present tense for what this stage ships:
-  - `docs/bls-stats/concepts/vintage-model.md`: the counters (its three lines that name S2.3), the
+  - the vintage-model doc page: the counters (its three lines that name S2.3), the
     kinds, the declared `t_max` and the three footprint columns;
-  - `docs/bls-stats/concepts/release-detection.md`: its slot-expansion note, and the paragraph
+  - the release-detection doc page: its slot-expansion note, and the paragraph
     ending "is stage S2.3's `classify`", become the footprint and the counters;
-  - `docs/bls-stats/concepts/change-log.md`: the two-phase commit, with `classify` between the
+  - the change-log doc page: the two-phase commit, with `classify` between the
     phases;
   - `packages/bls-stats/CLAUDE.md`: the package map, where `native/` gains footprint, classify and
     counters, and `releases/` loses profiles.

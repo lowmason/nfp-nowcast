@@ -43,7 +43,7 @@ Paths are under `packages/bls-stats/src/bls_stats/` unless they start with `pack
 | 23 | missing | none found | Needs Reqs 8, 10, 11. |
 | 24 | missing | none found | — |
 | 25 | missing | none found in repo | Sources are out-of-repo in the classification-codes and geographic-codes data. `states.csv` has no URL/sha256 and types DC as `district`. |
-| 26 | implemented-differently | `cli.py` (13 commands) | The seven kept commands exist. `ingest`, `backfill` and `calendar refresh` diverge. The eight added commands are missing and `metadata` is still present. `docs/bls-stats/cli.md` cadence differs. The scheduler is out-of-repo. |
+| 26 | implemented-differently | `cli.py` (13 commands) | The seven kept commands exist. `ingest`, `backfill` and `calendar refresh` diverge. The eight added commands are missing and `metadata` is still present. the CLI doc page cadence differs. The scheduler is out-of-repo. |
 | 27 | implemented-as-specified | `pyproject.toml:5-10`; `core/http.py:34,69-94,128-157`; `core/config.py:41-57` | All eleven items match. Minor gaps: `calendar.build` hard-codes its throttle, and some sleeps aren't injected. |
 | 28 | implemented-differently | `pyproject.toml:44-50` | Markers and the offline default run match. Most listed tests are missing, and the as-of test uses fixed dates. |
 

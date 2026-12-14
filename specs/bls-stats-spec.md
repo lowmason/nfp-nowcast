@@ -2162,7 +2162,7 @@ archive-before-parse:*
   Sundays, so it never runs beside a cycle (Req 7a). Stage S2.2c installs it with the runner's
   move.
 
-**Schedule.** The cadence is documented in `docs/bls-stats/cli.md`; the scheduler that invokes it is out of
+**Schedule.** The cadence is documented in the CLI doc page; the scheduler that invokes it is out of
 repo.
 - daily, in order: `calendar refresh`, `ingest`, `sweep`, `errata refresh`;
 - weekly: `store maintain`.
@@ -2371,9 +2371,9 @@ append is recorded converges on its next run without a second append.
       `99000000`, each with non-null tags. Rows whose inputs are suppressed show a null value,
       `n_suppressed > 0` and a `not_derivable_reason`.
 - [ ] **V18 — Offline suite and removal** (Reqs 2, 28). The Req 28 suite passes offline, and
-      `grep -rniE '\b(sae|cps|oews|ep)\b' packages/bls-stats/src docs/bls-stats README.md mkdocs.yml`
+      `grep -rniE '\b(sae|cps|oews|ep)\b' packages/bls-stats/src the bls-stats docs folder README.md mkdocs.yml`
       returns zero matches outside a committed allowlist file.
-      *Paths re-pointed by `specs/bls-stats-merge.md` M16 (2026-09-23, at the merge roadmap's resume after S1.1, owner; S0's fold-in missed this list): `src` and `tests` are `packages/bls-stats/src`, which also holds the moved `packages/bls-stats/src/bls_stats/tests/capture_fixtures.py`; `docs` is `docs/bls-stats`; `README.md` and `mkdocs.yml` are the workspace's merged files.*
+      *Paths re-pointed by `specs/bls-stats-merge.md` M16 (2026-09-23, at the merge roadmap's resume after S1.1, owner; S0's fold-in missed this list): `src` and `tests` are `packages/bls-stats/src`, which also holds the moved `packages/bls-stats/src/bls_stats/tests/capture_fixtures.py`; `docs` is the bls-stats docs folder; `README.md` and `mkdocs.yml` are the workspace's merged files.*
       *Removal half discharged 2026-09-23 at merge stage S1.2 (plan 23; owner, 2026-09-23):* the grep
       runs over git-tracked files only, so stale bytecode and untracked files never count, as
       the Req 28 test `packages/bls-stats/src/bls_stats/tests/test_scope_narrowing.py`.

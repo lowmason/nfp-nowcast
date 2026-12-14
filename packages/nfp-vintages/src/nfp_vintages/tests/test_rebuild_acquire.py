@@ -7,7 +7,7 @@ Unit tests (no network) cover the pure-transform functions:
 Network integration tests (``@pytest.mark.network``) fetch one real year from
 BLS and are **not run by CI**.  They must be triggered manually by the maintainer::
 
-    uv run pytest packages/nfp-vintages/tests/test_rebuild_acquire.py -m network --no-cov
+    uv run pytest packages/nfp-vintages/src/nfp_vintages/tests/test_rebuild_acquire.py -m network --no-cov
 
 CRITICAL SAFETY: no test here writes to a real/remote store.  No test calls
 ``_acquire_qcew_levels()`` or ``_acquire_qcew_size_native()`` (the full network

@@ -158,7 +158,7 @@ def _fetch_ces_releases() -> pl.DataFrame:
 
     latest_vdates = _latest_ces_vintage_dates()
 
-    # IND-IMD-1 / specs/ces_growth_convention.md §5: the flat file carries ONE
+    # IND-IMD-1 / the CES growth-convention spec §5: the flat file carries ONE
     # post-benchmark level per ref_date, and the join below keys on ref_date
     # only. On a benchmark release day a December ref_date emits two vintage
     # rows — the ordinary second print (revision=1, benchmark_revision=0) and

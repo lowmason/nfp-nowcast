@@ -5,8 +5,9 @@
 > Roadmap: specs/nfp-nowcast-roadmap.md, Stage S2.2c — on plan completion, tick the stage and re-validate later stages against what shipped.
 
 > 2026-12-13 (owner approved this note): nfp-nowcast is to be the repository of record, so the runner moves to an nfp-nowcast checkout, not the one of the data source repository. This plan's absolute paths and names are now placeholders: `<checkout>` (the main checkout), `<runner-dir>` (the runner checkout), `<agent-label>` (the sweep launchd label), `<log-file>` (the sweep log), `<agent-plist>` (the full path of the agent's plist) and `<agent-plist-name>` (its file name). Before running any command, fill them in for the real checkout and runner. The `alt-nfp` CLI is now `nfp-vintages`.
+> Descriptive placeholders such as `<promote-runner-script>` stand for scripts that are no longer in the repository.
 
-> 2026-12-13 (owner): the MkDocs site is removed: `docs/`, `mkdocs.yml`, the docs workflow and the API-page generator script are gone. Skip every step that edits `docs/` or runs `mkdocs build`. `interrogate` at 100% stays, as a local check (`uv run interrogate -c pyproject.toml packages`).
+> 2026-12-13 (owner): the MkDocs site is removed: the docs folder, `mkdocs.yml`, the docs workflow and the API-page generator script are gone. Skip every step that edits the docs folder or runs `mkdocs build`. `interrogate` at 100% stays, as a local check (`uv run interrogate -c pyproject.toml packages`).
 
 **Goal:** Split the live root from the development store (ADR 0001). Then run S2.2b's live
 procedure on the live root as S2.2c's promotion (ADR 0002):
@@ -98,7 +99,7 @@ clones), `launchctl` and `plutil`. The runner is a detached worktree with its ow
   skip rule), P1 and P2.
 - `specs/deferred_items.md`: the quick-fix review's "Nothing schedules `store maintain`"; plan
   29's M1 (done 2026-09-26); "No command abandons a failed vintage" (held).
-- `docs/bls-stats/cli.md`, "Scheduling the daily cycle": the runner worktree, the agent and the
+- the CLI doc page, "Scheduling the daily cycle": the runner worktree, the agent and the
   Sunday line.
 
 ## Owner decisions
@@ -233,7 +234,7 @@ The executor applies these unless the owner overrides them when reviewing this p
    `.venv/bin/bls-stats`, between `pause` and `resume`. That covers the way out of a halt, and
    any `store maintain` that a Sunday missed. It runs the promoted code, where `run` would run
    whatever `main` holds.
-3. **`launchctl`'s service-target forms,** as `docs/bls-stats/cli.md` gives them, inside the
+3. **`launchctl`'s service-target forms,** as the CLI doc page gives them, inside the
    script:
    - `launchctl bootout gui/$(id -u)/<agent-label>`;
    - `launchctl bootstrap gui/$(id -u) <plist>`;
@@ -606,7 +607,7 @@ either. The code in Tasks 1–3 was checked in throwaway detached worktrees of `
   - Docstrings in the producer's Google style where they have sections.
   - The two scripts are `#!/bin/bash`, safe on bash 3.2, and pass `bash -n`.
   - Keep BLS V18's words (`sae`, `cps`, `oews`, `ep`, standalone and case-insensitive) out of
-    every new line under `docs/bls-stats`, `packages/bls-stats/src`, `README.md` and `mkdocs.yml`.
+    every new line under the bls-stats docs folder, `packages/bls-stats/src`, `README.md` and `mkdocs.yml`.
     `test_scope_narrowing.py` greps them.
   - Docs in the present tense, with no new dated note.
 
@@ -2023,13 +2024,13 @@ Expected: `M` for the three modules and this plan, `A` for `test_native_live.py`
   - `CLAUDE.md`: the Commands block, the storage rule's `.env` bullet, and the `NFP_STORE_URI`
     row;
   - `specs/bls-stats-merge.md`: M10's amendment, and P10's cell;
-  - `docs/bls-stats/cli.md`: the runner worktree's setup and bullets;
-  - `docs/bls-stats/getting-started.md`: the `NFP_STORE_URI` row, and the retired cron note;
+  - the CLI doc page: the runner worktree's setup and bullets;
+  - the getting-started doc page: the `NFP_STORE_URI` row, and the retired cron note;
   - `packages/bls-stats/CLAUDE.md`: the Key Commands comment's last line, and the `T₀` bullet's
     tail.
 - Modify, in the present tense's commit:
-  - `docs/bls-stats/cli.md`, `index.md` and `getting-started.md`;
-  - `docs/bls-stats/concepts/storage.md`, `pipeline.md`, `change-log.md` and `vintage-model.md`;
+  - the CLI doc page, `index.md` and `getting-started.md`;
+  - the storage doc page, `pipeline.md`, `change-log.md` and `vintage-model.md`;
   - `packages/bls-stats/CLAUDE.md`;
   - `packages/bls-stats/src/bls_stats/cli.py`: the `backfill`, `reparse` and `store maintain`
     docstrings, one sentence each.
@@ -2073,8 +2074,8 @@ DAILY = (
     'refresh" ingest sweep; do $B $c; rc=$?; echo "$c exit $rc"; if [ $rc -gt $worst ]; then '
     "worst=$rc; fi; done; exit $worst"
 )
-CLI, PY = "docs/bls-stats/cli.md", "packages/bls-stats/src/bls_stats/cli.py"
-CONCEPTS, GUIDE = "docs/bls-stats/concepts", "docs/bls-stats/getting-started.md"
+CLI, PY = "<the-CLI-doc-page>", "packages/bls-stats/src/bls_stats/cli.py"
+CONCEPTS, GUIDE = "<the-concepts-docs-folder>", "<the-getting-started-doc-page>"
 CLAUDE, ROOT_CLAUDE, MERGE = "packages/bls-stats/CLAUDE.md", "CLAUDE.md", "specs/bls-stats-merge.md"
 AMENDED = "*Amended 2026-09-28 by ADR 0001 (owner), applied at merge stage S2.2c (plan 32):*"
 
@@ -2292,7 +2293,7 @@ FLIP = [
         "run `store maintain` by hand from the runner, with the agent paused, to make it up.\n",
     ),
     (
-        "docs/bls-stats/index.md",
+        "<the-index-doc-page>",
         "    every seeded program's captured vintages — the flow below is current. Nothing has run\n"
         "    against the real root yet: it holds only `pending` vintages until stage S2.2c seeds it and\n"
         "    moves the runner, after stage S2.3.\n",
@@ -2349,19 +2350,19 @@ FLIP = [
     (
         CLAUDE,
         "# sweep, ingest, calendar build|refresh, findings ack|resolve and store maintain write the store on\n"
-        "# an ongoing basis: only the runner runs them against the real root (docs/bls-stats/cli.md).\n"
+        "# an ongoing basis: only the runner runs them against the real root (<the-CLI-doc-page>).\n"
         "# backfill and reparse seed and catch up the real root once, at stage S2.2c, before the runner\n"
         "# moves. Here they read and write data/dev-store, the clone .env names (ADR 0001).\n",
         "# sweep, ingest, calendar build|refresh, backfill, reparse, findings ack|resolve and store\n"
         "# maintain write the store: only the runner runs them against the live root, which stage S2.2c\n"
-        "# seeded (docs/bls-stats/cli.md). Here they read and write data/dev-store, the clone .env names.\n",
+        "# seeded (<the-CLI-doc-page>). Here they read and write data/dev-store, the clone .env names.\n",
     ),
     (
         CLAUDE,
         "  S2.2b C5). The real root has not been seeded yet — it holds only `pending` vintages until\n"
-        "  stage S2.2c. Only the scheduled runner writes it (`docs/bls-stats/cli.md`), never a development\n",
+        "  stage S2.2c. Only the scheduled runner writes it (the CLI doc page), never a development\n",
         "  S2.2b C5). Stage S2.2c seeded the real root at plan 25's `T₀`s. Only the scheduled runner\n"
-        "  writes it (`docs/bls-stats/cli.md`), never a development\n",
+        "  writes it (the CLI doc page), never a development\n",
     ),
     (
         PY,
@@ -2425,7 +2426,7 @@ showing the anchor and the file's current lines.
 
 ```bash
 cd <checkout>/.claude/worktrees/s2.2c-live
-git add CLAUDE.md specs/bls-stats-merge.md docs/bls-stats/cli.md docs/bls-stats/getting-started.md packages/bls-stats/CLAUDE.md
+git add CLAUDE.md specs/bls-stats-merge.md <the-CLI-doc-page> <the-getting-started-doc-page> packages/bls-stats/CLAUDE.md
 git diff --cached --name-status
 git commit -m "Describe the dev store and the runner's promotion, and amend M10 and P10 (plan 32, Task 3)"
 ```
@@ -2447,7 +2448,7 @@ Expected: `flip: 22 edits in 9 files`. A mismatch is Step 2's STOP.
 cd <checkout>/.claude/worktrees/s2.2c-live
 git grep -nE "S2\.2c (seeds|installs|runs|moves|adds)|not yet installed|runner is not here|has not been seeded|othing has run|until stage S2\.2c|only stage S2\.2c" -- docs packages | wc -l
 git grep -n "after stage S2\.3" -- docs | wc -l
-line=$(grep -o '<string>B=<runner-dir>/[^<]*</string>' docs/bls-stats/cli.md | sed -e 's#^<string>##' -e 's#</string>$##')
+line=$(grep -o '<string>B=<runner-dir>/[^<]*</string>' <the-CLI-doc-page> | sed -e 's#^<string>##' -e 's#</string>$##')
 echo "$line" | grep -c 'store maintain'; sh -n -c "$line" && echo "sh: ok"
 git diff --stat | tail -1
 ```
@@ -2478,7 +2479,7 @@ Expected:
 
 ```bash
 cd <checkout>/.claude/worktrees/s2.2c-live
-git add docs/bls-stats/cli.md docs/bls-stats/index.md docs/bls-stats/getting-started.md docs/bls-stats/concepts/storage.md docs/bls-stats/concepts/pipeline.md docs/bls-stats/concepts/change-log.md docs/bls-stats/concepts/vintage-model.md packages/bls-stats/CLAUDE.md packages/bls-stats/src/bls_stats/cli.py
+git add <the-CLI-doc-page> <the-index-doc-page> <the-getting-started-doc-page> <the-storage-doc-page> <the-pipeline-doc-page> <the-change-log-doc-page> <the-vintage-model-doc-page> packages/bls-stats/CLAUDE.md packages/bls-stats/src/bls_stats/cli.py
 git diff --cached --name-status
 git commit -m "Describe the seeded root and the promoted runner in the present tense (plan 32, Task 3)"
 ```
@@ -3581,7 +3582,7 @@ Run these after Task 11, in this order, on `main`.
      *Amended <D> by merge stage S2.2c (plan 32):* stage S2.2c ran `backfill` and `reparse
      --pending` on the real root through the runner promotion script from `main` at `<X>`, then
      promoted the runner there, so the interim rule above has ended. The single-writer rule
-     stands: only the runner writes the real root (Req 7a; `docs/bls-stats/cli.md`), and a write
+     stands: only the runner writes the real root (Req 7a; the CLI doc page), and a write
      outside its cycle runs with the agent paused. A development checkout's `.env` names
      `data/dev-store`, a clone of the real root (`specs/bls-stats-merge.md` M10 as amended; ADRs
      0001 and 0002).

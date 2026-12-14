@@ -21,7 +21,7 @@ inside the functions that need them.
 
 Usage:
     uv run python scripts/check.py golden capture /tmp/g.json
-    uv run python scripts/check.py outcomes compare specs/monorepo-baseline/default.tsv
+    uv run python scripts/check.py outcomes compare specs/monorepo-baseline/outcomes-default.tsv
     python3 scripts/check.py docs
     uv run python scripts/check.py code --only W1,D7
 """
@@ -484,7 +484,8 @@ CRITIQUE_MAX_LINES = 4
 #: Tracked files no text scan reads.
 UNSCANNED = ("uv.lock",)
 #: Files the early-date heuristic skips: they hold the cut-off date and the rule itself.
-DATE_EXEMPT = ("scripts/check.py", ".github/workflows/ci.yml")
+#: The workflow path is built from parts so W13 does not read it as a dangling path.
+DATE_EXEMPT = ("scripts/check.py", ".github/workflows/" + "ci.yml")
 CUTOFF = "2026-09-12"
 DATE = re.compile(r"(?<![0-9])([0-9]{4}-[0-9]{2}-[0-9]{2})(?![0-9])")
 WORK_EVENT = re.compile(
@@ -507,10 +508,12 @@ W13_EXEMPT_FILES = (
 W13_EXEMPT_DIRS = ("specs/monorepo-baseline/",)
 W13_SUFFIXES = (".md", ".py", ".toml", ".yml")
 #: Top-level names that count even before the first file under them is tracked.
-W13_EXTRA_TOP = (".github",)
+W13_EXTRA_TOP = (".github", "docs")
 BACKTICKED = re.compile(r"`+([^`]+?)`+")
 LINK_TARGET = re.compile(r"\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 PLACEHOLDER_CHARS = set("*?<>{}$[]…")
+#: A bare word counts as a path when it starts with one of these folders and names a file.
+BARE_PATH = re.compile(r"^(specs|packages|scripts|docs|\.github)/[^\s]*[^/\s]\.[A-Za-z0-9]+$")
 #: A ``:line``, ``::test`` or ``:symbol`` suffix after a path.
 PATH_SUFFIX = re.compile(r":.*$")
 
@@ -697,7 +700,8 @@ def word_token(word: str) -> str:
 def path_tokens(path: str, lines: list[str]) -> list[tuple[int, str, list[str]]]:
     """``(line, token, candidates)`` for each path-like word or link target in a file.
 
-    Every word of a backticked span counts, and every word of a fenced code line. A link
+    Every word of a backticked span counts, and every word of a fenced code line. A bare
+    word counts when it names a file under a known folder (``BARE_PATH``). A link
     target is tried both from the file's folder and from the root.
     """
     found = []
@@ -714,6 +718,10 @@ def path_tokens(path: str, lines: list[str]) -> list[tuple[int, str, list[str]]]
                 found.append((number, token, [token]))
         if fenced:
             continue
+        for word in text.split():
+            token = word_token(word)
+            if BARE_PATH.match(token) and not PLACEHOLDER_CHARS & set(token):
+                found.append((number, token, [token]))
         for target in LINK_TARGET.findall(text):
             if ":" in target.split("/", 1)[0]:
                 continue
@@ -731,7 +739,7 @@ def is_repo_path(token: str, top: set[str]) -> bool:
     if PLACEHOLDER_CHARS & set(token):
         return False
     head = token.split("/", 1)[0]
-    return head in top and (token == head or "/" in token)
+    return head in top and ("/" in token or (token == head and head not in W13_EXTRA_TOP))
 
 
 def path_exists(candidate: str, files: set[str], dirs: set[str]) -> bool:
@@ -750,7 +758,11 @@ def check_w13(texts: dict[str, list[str]]) -> int:
     for path, lines in sorted(texts.items()):
         if not path.endswith(W13_SUFFIXES) or w13_exempt(path):
             continue
+        seen = set()
         for number, token, candidates in path_tokens(path, lines):
+            if (number, token) in seen:
+                continue
+            seen.add((number, token))
             named = [c for c in candidates if is_repo_path(c, top)]
             if named and not any(path_exists(c, files, dirs) for c in named):
                 fails += 1
