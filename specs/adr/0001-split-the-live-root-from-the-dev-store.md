@@ -3,8 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-09-28
 - **Deciders:** Lowell Mason (owner)
-- **Blast radius:** the runner's environment (`~/Projects/alt-nfp-stats-runner`, the launchd agent
-  `com.alt-nfp-stats.sweep`); the repository-root `.env`; `specs/bls-stats-merge.md` M10's
+- **Blast radius:** the runner's environment (the runner checkout, the sweep launchd
+  agent); the repository-root `.env`; `specs/bls-stats-merge.md` M10's
   `NFP_STORE_URI` row and P10's default, and the root `CLAUDE.md`'s env table; two scripts; the
   rehearsal and probe wording of every later plan. No `packages/*/src/` change.
 
@@ -13,8 +13,8 @@
 As of 2026-09-28.
 
 - The producer already runs in two checkouts. The launchd agent runs `calendar refresh`, `ingest`
-  and `sweep` at 11:00 ET from the worktree `~/Projects/alt-nfp-stats-runner`, pinned at `b50a254`
-  (before S2.1). Development runs on `main` in `~/Projects/alt-nfp-stats`.
+  and `sweep` at 11:00 ET from the runner checkout, pinned at `b50a254`
+  (before S2.1). Development runs on `main` in the development checkout.
 - Both resolve **one** `.env`: the runner's is a symlink to the main checkout's (since
   2026-09-23), and each CLI's entry callback loads it with `load_dotenv(base_dir() / ".env")`,
   `override=False`. So every `bls-stats` command in the dev checkout defaults to the **live root**,
@@ -42,14 +42,14 @@ As of 2026-09-28.
 ## Decision
 
 We will give the development checkout its own store. The repository-root `.env` names
-`data/dev-store`, a copy-on-write clone of the live root that `scripts/refresh_dev_store.sh`
+`data/dev-store`, a copy-on-write clone of the live root that the dev-store refresh script
 recreates on demand (clone to a sibling, then two renames, the old clone aside and the new one
 into place, so the path never holds a half-made clone, though for an instant it holds none;
 print the clone's newest `first_observed_at`; refuse to run inside the agent's slot or while a
 cycle runs). The code's default is unchanged, `data/store` under `NFP_BASE_DIR`, which in the
 main checkout, and through a worktree's `data/store` link, is still the live root, so no
 development checkout relies on it. Otherwise the live root is named only by the runner's own
-`.env`, a copy rather than a symlink, and by `scripts/promote_runner.sh`, which sets
+`.env`, a copy rather than a symlink, and by the runner promotion script, which sets
 `NFP_STORE_URI` explicitly, pauses the agent, runs a stage's live steps, moves the runner
 worktree and resumes. A worktree that must write clones its own dev store. S2.2c's plan makes
 the split its first task and its runner move the first promotion.

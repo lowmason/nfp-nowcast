@@ -23,3 +23,19 @@ nfp-lookups = { workspace = true }
 [tool.hatch.build.targets.wheel]
 packages = ["src/nfp_download"]
 exclude = ["src/nfp_download/tests"]
+
+[dependency-groups]
+test = [
+    "pytest>=7.0.0",
+]
+
+[tool.deptry]
+known_first_party = ["nfp_download"]
+
+[tool.deptry.package_module_name_map]
+curl-cffi = "curl_cffi"
+beautifulsoup4 = "bs4"
+
+[tool.deptry.per_rule_ignores]
+# unused: candidate for the D4 ruling (plan task 18)
+DEP002 = ["lxml"]

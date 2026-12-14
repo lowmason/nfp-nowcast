@@ -84,10 +84,10 @@ COMPLETE_RATIO = 0.9
 as complete. The record gzips the body, so a complete capture's is a little shorter: the captures
 byte-identical to the archive's ZIPs, the only ones proven complete, came to 99.0–100.1%, and
 distinct captures ran down to 95%. The truncated records held 3–38%, and none fell between 50% and
-90% (plan 31; `specs/completed/bls-stats-merge-s2.4-findings.md` §6). Only a download proves a
+90% (plan 31; the S2.4 findings record §6). Only a download proves a
 distinct capture complete."""
 DELAY_S = 1.0
-USER_AGENT = "bls-stats archive search (nfp-stats merge stage S2.4)"
+USER_AGENT = "bls-stats archive search (bls-stats merge stage S2.4)"
 
 
 def _only_wayback(request: httpx.Request) -> None:

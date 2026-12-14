@@ -9,7 +9,7 @@ Source: `specs/bls-stats-spec.md` (owner-reviewed 2026-09-21). Derived 2026-09-2
 on `main` before any stage (offline suite: 149 passed, 2 skipped). This replaces the 12-stage
 roadmap of the superseded ideal-design lineage (branch `bls-stats-archive/ideal-design-2026-08` @ 7837922 in this repository, imported by `specs/bls-stats-merge.md` M2 from `lowmason/bls-stats` `archive/ideal-design-2026-08` @ 663ba80).
 Of that lineage, only its Stage-1 findings carry forward
-(`specs/completed/bls-stats-stage1-findings.md`), and only their host-independent facts.
+(the stage 1 findings record), and only their host-independent facts.
 
 ## Gap analysis
 
@@ -28,14 +28,14 @@ Paths are under `packages/bls-stats/src/bls_stats/` unless they start with `pack
 | 8 | missing | `engines/labstat.py:124-128`, `engines/qcew.py:150-155` (fetch-parse-delete) | No archive, hashes, `fetch_log`, `file_vintage` or catalog vintages. |
 | 9 | implemented-differently | `releases/feeds.py:165-201`; `pipeline.py:455-486` | The trigger matches (kept by owner decision). There is no `sweep`, and `ingest` still parses and appends in the same run. |
 | 10 | implemented-differently | `cli.py:133-161`; `registry.py:115,185`; `engines/labstat.py:148`; `releases/calendar.py:19-25` | No `bls.ics`, `scheduled_at` or `release_event`; release times are code constants; the vintage stamp is a Date. |
-| 11 | implemented-differently | `storage/delta.py:55-87`; `engines/qcew.py:117`; `packages/bls-stats/src/bls_stats/tests/test_vintage_replay.py` | Per-release snapshots with no differ, `current_state` or `authoritative_scope`. QCEW stays wide and drops `oty_`/`lq_`. The `ref_date` rules match. |
+| 11 | implemented-differently | `storage/delta.py:55-87`; `engines/qcew.py:117`; the vintage replay test | Per-release snapshots with no differ, `current_state` or `authoritative_scope`. QCEW stays wide and drops `oty_`/`lq_`. The `ref_date` rules match. |
 | 12 | missing | `pipeline.py:455-483`; `engines/qcew.py:49-69` | No scope filter; each whole year is loaded first; RSS is never measured; V2 open. |
 | 13 | implemented-differently | `releases/profiles.py:84-123`; `releases/feeds.py:103-104` | A fetch window plus `is_benchmark`. No footprints, no `prints_as_of`, no severity rules. The CES routine rule and no-cascade match. |
 | 14 | implemented-differently | `pipeline.py:492-600`; `storage/reads.py:34-65` | Backfill stamps the run date, which is the alternative declined in #12. No `strict` mode or `T₀`; argmax is over `release_date`/source. A missed print stays missed, as specified. |
 | 15 | missing | none found (no findings, rule registry or errata); `pipeline.py:91-137` | The row-count and null-rate checks exist but fail the event instead of warning. |
 | 16 | missing | none found | — |
 | 17 | missing | none found | V3 open. |
-| 18 | missing | none found (no CES-coded code) | Consumer side is out-of-repo (`~/Projects/impute-suppressed-stats`, contract not yet adopted). |
+| 18 | missing | none found (no CES-coded code) | Consumer side is out-of-repo (an owner project outside this repository, contract not yet adopted). |
 | 19 | missing | none found | `ce.industry` is never fetched. |
 | 20 | missing | none found | — |
 | 21 | missing | none found | Input ready: native `disclosure_code` is kept verbatim (`engines/qcew.py:27-34`). |
@@ -43,7 +43,7 @@ Paths are under `packages/bls-stats/src/bls_stats/` unless they start with `pack
 | 23 | missing | none found | Needs Reqs 8, 10, 11. |
 | 24 | missing | none found | — |
 | 25 | missing | none found in repo | Sources are out-of-repo in the classification-codes and geographic-codes data. `states.csv` has no URL/sha256 and types DC as `district`. |
-| 26 | implemented-differently | `cli.py` (13 commands) | The seven kept commands exist. `ingest`, `backfill` and `calendar refresh` diverge. The eight added commands are missing and `metadata` is still present. `docs/bls-stats/cli.md` cadence differs. The scheduler is out-of-repo. |
+| 26 | implemented-differently | `cli.py` (13 commands) | The seven kept commands exist. `ingest`, `backfill` and `calendar refresh` diverge. The eight added commands are missing and `metadata` is still present. the CLI doc page cadence differs. The scheduler is out-of-repo. |
 | 27 | implemented-as-specified | `pyproject.toml:5-10`; `core/http.py:34,69-94,128-157`; `core/config.py:41-57` | All eleven items match. Minor gaps: `calendar.build` hard-codes its throttle, and some sleeps aren't injected. |
 | 28 | implemented-differently | `pyproject.toml:44-50` | Markers and the offline default run match. Most listed tests are missing, and the as-of test uses fixed dates. |
 
@@ -69,11 +69,11 @@ Each question is resolved in the spec cycle of the stage named, and the answer a
     - the revisions-CSV and QCEW full-data schedule URLs;
     - how far back `bls.ics` history goes (Req 17's `scheduled_at`).
   - The pinned `Accept-Encoding` value (Req 8). Stage-1 findings §1 show HEAD and Range sizes diverging under one ETag.
-  - *Answered 2026-09-23 by merge stage S1.1 (plan 22): `specs/bls-stats-spec.md` Req 8, 10, 11, 12 and 15; `specs/completed/bls-stats-merge-s1.1-findings.md` §9.*
+  - *Answered 2026-09-23 by merge stage S1.1 (plan 22): `specs/bls-stats-spec.md` Req 8, 10, 11, 12 and 15; the S1.1 findings record §9.*
 - **Stage 2:**
   - The quota-table target artifact (Req 2).
   - V18's blind spots and the allowlist file name.
-  - The SAE-only fixture `packages/bls-stats/src/bls_stats/tests/fixtures/labstat/sm.data.sample.txt`.
+  - The SAE-only sample fixture, `sm.data.sample.txt`.
   - *Answered 2026-09-23 by merge stage S1.2 (plan 23): `specs/bls-stats-spec.md` Req 2 and V18.*
 - **Stage 3:**
   - What the ledger anti-join keys on once the slot fetch plan retires. Also AB §7.4's back-dated "never fetched" rule vs a sweep that captures everything.
@@ -147,7 +147,7 @@ exists.
       Objective: Settle host access, the QCEW artifact grain and the full in-scope artifact list before capture is built.
       Spec: V1, V2; Req 8 (in-scope artifacts); Req 11 (`authoritative_scope`); Req 12; Rollout note → Sequencing
       Gap closed: 12 (V2 part), 15 (V1 part); fixes inputs to 8, 9, 10, 11
-      Consumes: nothing; host-independent facts in `specs/completed/bls-stats-stage1-findings.md`
+      Consumes: nothing; host-independent facts in the stage 1 findings record
       Produces: a written finding and the spec updated with V1 (workstation), V2, Req 11's QCEW scope row and Req 8's enumerated artifact list
       Exit: V1 and V2 recorded; peak RSS and wall time recorded per candidate QCEW path; Req 11's QCEW row and Req 8's artifact list filled in; Stage 1's open questions answered in the spec
       ROUTING: writing-plans

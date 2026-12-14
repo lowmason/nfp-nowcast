@@ -41,8 +41,8 @@
   "posterior": "c7cb57c34e5a2cb8a84dc0966aff08f45b0918669afd04aa1a08817a4844b87d",
   "posterior/fingerprint": "{\"jax\": \"0.10.1\", \"machine\": \"arm64\", \"platform\": \"macOS-27.2.1-arm64-arm-64bit\"}",
   "snapshot/equals_committed": "true",
-  "snapshot/expected_arrays.npz": "49998bd2be3e8c807e72e6040cc45c7cbf084ebaab028498264dcb056f5e95b6",
+  "snapshot/expected_arrays.npz": "f4c1fbc329e472039b11da3a0c9cff291d5aa1dea6436c0b09e4d4a320d10abc",
   "snapshot/expected_meta.json": "948f0c836f7d70a2c38ac89aadeb98baf284cd758fa579a226ae7feadc80b9b2",
-  "snapshot/snapshot_arrays.npz": "49998bd2be3e8c807e72e6040cc45c7cbf084ebaab028498264dcb056f5e95b6",
+  "snapshot/snapshot_arrays.npz": "f4c1fbc329e472039b11da3a0c9cff291d5aa1dea6436c0b09e4d4a320d10abc",
   "snapshot/snapshot_meta.json": "e7e5e983e7794f8540a2484855d264c574de8f486ef0555c8074556fafeac879"
 }

@@ -30,14 +30,14 @@ Evidence and context:
 - `specs/bls-stats-merge-roadmap.md`: the S2.3 entry, and the resume blocks after S2.2b and at
   S2.3's scope check (both 2026-09-25).
 - `specs/bls-stats-spec-roadmap.md`: Stage 6 and its five open questions.
-- The Handoffs of `specs/completed/bls-stats-merge-s2.2b.md` and
-  `specs/plans/completed/29-bls-stats-merge-s2.2b.md`: the seam, binding's kinds, JOLTS's state
+- The Handoffs of the S2.2b spec and
+  plan 29: the seam, binding's kinds, JOLTS's state
   series, CES's CPI-day vintages and the 14 GiB budget. Those of
-  `specs/completed/bls-stats-merge-s2.2.md` and plan 28.
-- `specs/completed/bls-stats-specs-ideal.md` §5.2–5.3 (the delta-rule table, the footprint's
+  the S2.2 spec and plan 28.
+- the ideal-spec record §5.2–5.3 (the delta-rule table, the footprint's
   shape, the duality property) and §12.9 (the breaker's purpose);
-  `specs/completed/bls-stats-spec-asbuilt.md` §6.2–6.4 (the counters' semantics);
-  `specs/completed/bls-stats-spec-review.md`, invariant 16.
+  the as-built BLS spec §6.2–6.4 (the counters' semantics);
+  the merged spec review, invariant 16.
 - `specs/deferred_items.md`: plan 29's M4.
 - The real root, read at brainstorming (Findings).
 
@@ -474,14 +474,14 @@ Examples, each also a test:
 
 ### C14 — Deferred items and docs
 
-- **M4** (plan 29's final review): `docs/bls-stats/concepts/vintage-model.md`'s out-of-cycle
+- **M4** (plan 29's final review): the vintage-model doc page's out-of-cycle
   paragraph states the "not before `kt_prev(A)`" condition, which is its Done-when.
 - **Docs,** in the present tense for what this stage ships:
-  - `docs/bls-stats/concepts/vintage-model.md`: the counters (its three lines that name S2.3), the
+  - the vintage-model doc page: the counters (its three lines that name S2.3), the
     kinds, the declared `t_max` and the three footprint columns;
-  - `docs/bls-stats/concepts/release-detection.md`: its slot-expansion note, and the paragraph
+  - the release-detection doc page: its slot-expansion note, and the paragraph
     ending "is stage S2.3's `classify`", become the footprint and the counters;
-  - `docs/bls-stats/concepts/change-log.md`: the two-phase commit, with `classify` between the
+  - the change-log doc page: the two-phase commit, with `classify` between the
     phases;
   - `packages/bls-stats/CLAUDE.md`: the package map, where `native/` gains footprint, classify and
     counters, and `releases/` loses profiles.

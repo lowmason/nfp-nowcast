@@ -1,12 +1,12 @@
 """The four §10 store-rebuild acceptance gates.
 
-Replaces the retired frozen-reference parity gate (``specs/completed/store_rebuild.md``
-§10, ``specs/plans/completed/10-store_rebuild.md`` T6).  Each gate is a **pure gap-collector**:
+Replaces the retired frozen-reference parity gate (the store-rebuild spec
+§10, plan 10 (store rebuild) T6).  Each gate is a **pure gap-collector**:
 it takes Polars frame(s) and returns a ``list[str]`` of human-readable gap
 descriptions.  An empty list means the gate PASSES; a non-empty list means it
 FAILS, and each entry names the specific problem.  This mirrors the
 ``_check_*``-style functions in
-``packages/nfp-ingest/tests/test_store_coverage.py`` — gates are tests, not
+``packages/nfp-ingest/src/nfp_ingest/tests/test_store_coverage.py`` — gates are tests, not
 prose.
 
 All four gates key on ``industry_type + industry_code + ownership +
@@ -720,7 +720,7 @@ _EXPECTED_QCEW_CES_RESIDUAL: dict[str, float] = {
     # vs CES total-nonfarm (all nonfarm payroll, NSA): the UI-coverage gap (CES
     # counts UI-exempt orgs QCEW does not).  SHALLOWER than the private 05 gap
     # because the QCEW total adds government (fully UI-covered, ~0 residual) back
-    # in, diluting the gap.  Calibrated 2026-06-17 against the scratch rebuild:
+    # in, diluting the gap.  Calibrated against the scratch rebuild:
     # median -0.0182 over the 7 non-COVID March benchmarks 2017-2025 (range
     # [-0.0191, -0.0174], <0.2pp spread).
     "00": -0.018,
@@ -740,7 +740,7 @@ _QCEW_CES_RESIDUAL_BAND: dict[str, float] = {
     "08": 0.02,
     "80": 0.08,
     "81": 0.08,
-    # ``00`` band (calibrated 2026-06-17): ±1.2pp around -0.018.  MUST stay below
+    # ``00`` band (calibrated): ±1.2pp around -0.018.  MUST stay below
     # the residual's magnitude so the upper bound is negative and a 0% coverage
     # bug is caught: expected -0.018 + band 0.012 = -0.006 < 0, so a 0% residual
     # is out of band.  A naive ±2pp (like 05/08) would ADMIT 0% here because 00's
@@ -770,7 +770,7 @@ _CES_RESIDUAL_TARGET: dict[tuple[str, str], tuple[str, str]] = {
     ("supersector", "80"): ("supersector", "80"),
     ("sector", "81"): ("supersector", "80"),
     # The QCEW ``00`` total-covered track maps to CES ``total/00`` total-nonfarm
-    # (calibrated 2026-06-17 from the rebuilt residual — see the band comment on
+    # (calibrated from the rebuilt residual — see the band comment on
     # _EXPECTED_QCEW_CES_RESIDUAL['00'] / _QCEW_CES_RESIDUAL_BAND['00']).
     ("total", "00"): ("total", "00"),
 }

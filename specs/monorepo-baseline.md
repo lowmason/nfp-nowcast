@@ -42,6 +42,25 @@ its hash under `posterior/fingerprint` in `goldens.json`:
   snapshot-contract files and whether they equal the committed fixture, the producer's parsed
   fixtures and archive blobs, the help text of the three CLIs and each subcommand, and the
   posterior summary with its fingerprint.
+- The two `.npz` keys have a tolerance. They hash float arrays as text, rounded to 10
+  significant digits. Integer and boolean arrays are hashed as raw bytes.
+  - Spec rule A6 leaves tolerances to the owner. The controller set this one under the owner's
+    delegation. The owner may overturn it.
+  - The tolerance applies on every machine, the baseline machine too. A relative change of 1e-9
+    or more to any value is caught. Near 1e-10 it is caught only sometimes. At 1e-11 or less it
+    is almost never caught.
+  - The reason: the synthetic draws differ in the last bits between this machine (arm64) and the
+    Linux CI runner (x86_64). Both use numpy 2.3.5. Only the three arrays drawn with a nonzero
+    mean differ: `g_ces_sa` (12 of 40 values, at most 6 ULP), `g_ces_nsa` (8 of 40, at most 16
+    ULP) and `g_qcew` (8 of 40, at most 3 ULP). The largest relative difference is 2.1e-15. The
+    pattern fits a fused multiply-add in `loc + scale * z` on one build only.
+  - At 10 digits the two platforms give the same hash today. That is not a guarantee. A value
+    within noise of a rounding boundary can still flip the hash. The chance is about 1 value in
+    10^5 at 16 ULP. That is about 1e-3 for each change of the data, the seed or numpy.
+  - If CI then fails on these two keys with no real difference, compare the hex dump of the
+    values on both machines. Or gate the two keys on the machine fingerprint, as the posterior
+    is gated.
+  - The two keys share one hash because both files hold the same 15 arrays.
 - `specs/monorepo-baseline/outcomes-default.tsv`: the outcome of every test id in the default
   suite (1,715 rows).
 - `specs/monorepo-baseline/outcomes-full.tsv`: the outcome of every test id in one full run with
@@ -82,3 +101,382 @@ Notes:
 
 ## Fault demonstrations
 
+
+Each check of the `docs` level ran once in a scratch clone with one planted fault. The clone
+carried the new `scripts/check.py`. Each run used `BANNED_TERMS=zzplantedterm`, a made-up token.
+The tree already fails W5, W9 and W13, so each block shows only the lines the fault added.
+Every run exited 1.
+
+Command for each run:
+
+```bash
+BANNED_TERMS=zzplantedterm python3 scripts/check.py docs
+```
+
+**W5, banned term.** The fault: a line with the made-up token, added to `README.md`.
+
+```text
+W5 fail README.md:96 banned-term-1
+W5 fail 164 hits
+```
+
+**W5, the critique allowlist.** The fault: five lines with the made-up token, added to
+`specs/nfp-nowcast-critique.md`. Four hit lines are allowed there.
+
+```text
+W5 fail specs/nfp-nowcast-critique.md:564,565,566,567,568 5 hit lines, at most 4 allowed
+W5 fail 164 hits
+```
+
+**W5, early work date.** The fault: a line in `README.md` with a work-event word and a date
+before the cut-off.
+
+```text
+W5 fail README.md:96 early-work-date
+W5 fail 164 hits
+```
+
+**W5, home path.** The fault: a line in `README.md` with an absolute home-directory path.
+
+```text
+W5 fail README.md:96 home-path
+W5 fail 164 hits
+```
+
+**W9.** The fault: one line added to `AGENTS.md` only.
+
+```text
+W9 fail AGENTS.md differs from CLAUDE.md
+W9 fail 2 problems
+```
+
+**W13.** The fault: a Markdown link to `specs/no-such-file-example.md`, added to
+`ARCHITECTURE.md`.
+
+```text
+W13 fail ARCHITECTURE.md:109 specs/no-such-file-example.md
+W13 fail 129 missing paths
+```
+
+**Secret scan.** The fault: a new tracked file, `specs/planted-key.md`. Its line 1 holds a fake
+AWS access key id (redacted here). Line 2 holds a private-key header. Line 3 assigns a made-up
+value to a `*_API_KEY` name. The output names the rule and never the value.
+
+```text
+secrets fail specs/planted-key.md:1 aws-access-key-id
+secrets fail specs/planted-key.md:2 private-key-header
+secrets fail specs/planted-key.md:3 secret-assignment
+secrets fail 3 hits
+docs fail failed: W5 W9 W13 secrets
+```
+
+**W5 without terms in CI.** The run: `BANNED_TERMS` unset, no `.banned-terms` file, `CI=true`.
+In this tree the run exits 1 for W9 and W13 too. So the rule was also shown in a small new
+repository that passes every other check. There, the run without `CI` exits 0, and the run with
+`CI=true` exits 1.
+
+```text
+W5 skipped no banned terms
+W5 skipped 0 hits; banned terms not checked
+W9 pass 0 problems
+W13 pass 0 missing paths
+secrets pass 0 hits
+docs fail failed: W5 (W5 skipped: no banned terms)
+```
+
+**Fix round 1.** These runs used the revised script. W13 now reads every word of a backticked
+span and every word of a fenced code line. W5 now reports an invalid term without its text and
+goes on to the other checks. The counts in the blocks above came from the first script.
+
+**W5, invalid term.** The run: `BANNED_TERMS` held the made-up token and, on its second line, a
+pattern with an unbalanced parenthesis. The output names only the term's position. W9, W13 and
+the secret scan still ran.
+
+```text
+W5 fail banned-term-2 invalid pattern
+W5 fail 166 hits
+```
+
+**W13, a later word of a backticked span.** The fault: a backticked command in
+`ARCHITECTURE.md` whose fourth word is `specs/no-such-file-example.md`.
+
+```text
+W13 fail ARCHITECTURE.md:109 specs/no-such-file-example.md
+W13 fail 179 missing paths
+```
+
+**W13, a path in a fenced code block.** The fault: a fenced `bash` block in `ARCHITECTURE.md`
+that reads `specs/no-such-file-example.md`.
+
+```text
+W13 fail ARCHITECTURE.md:110 specs/no-such-file-example.md
+W13 fail 179 missing paths
+```
+
+### code level
+
+Each step of the `code` level ran once in a scratch clone with one planted fault. The clone
+carried the new `scripts/check.py`, and its environment came from `uv sync --frozen`. Each run
+named one id with `--only` and exited 1. Every planted file was staged with `git add`, because
+several steps read only tracked files. The clone was reset after each run. Lines that print
+`pass` are left out.
+
+Command for each run, with the id of the step:
+
+```bash
+.venv/bin/python scripts/check.py code --only <id>
+```
+
+Some steps already fail on this tree. For them, the block shows the planted line and the
+count, which rose by one. W3 and D2 list only their first 10 items. So for them the block shows
+the result line, whose count for each member names the planted item: `nfp-nowcast/src=1` and
+`packages/nfp-nowcast=1`. W2 and W12 list the value of every file. Their blocks show only the
+file that differs and the result line.
+
+**W1.** The fault: the line `nfp-ingest = { workspace = true }` deleted from
+`packages/nfp-vintages/pyproject.toml`.
+
+```text
+W1 fail packages/nfp-vintages/pyproject.toml nfp-ingest has no workspace = true source
+W1 fail 1 problems
+```
+
+**W2.** The fault: `requires-python = ">=3.11"` in `packages/nfp-nowcast/pyproject.toml`.
+
+```text
+W2 fail packages/nfp-nowcast/pyproject.toml requires-python >=3.11
+W2 fail requires-python ['>=3.11', '>=3.12']
+```
+
+**W3.** The fault: `import yaml` added to the `nfp_nowcast` package, which declares no
+dependency.
+
+```text
+W3 fail 189 deptry issues (bls-stats/src=3 bls-stats/tests=88 nfp-download/src=1 nfp-download/tests=13 nfp-ingest/tests=21 nfp-lookups/src=1 nfp-lookups/tests=12 [removed]/tests=4 nfp-nowcast/src=1 nfp-vintages/src=9 nfp-vintages/tests=36)
+```
+
+**W4, import walk.** The fault: a new module `nfp_nowcast/planted.py` that imports a module
+that does not exist.
+
+```text
+W4 fail nfp_nowcast.planted: ModuleNotFoundError: No module named 'no_such_module_planted'
+W4 fail 131 modules imported; 1760 tests collected in 2.37s
+```
+
+**W4, collection.** The fault: a new test file that imports a module that does not exist.
+
+```text
+W4 fail pytest --collect-only exited 2: 1760 tests collected, 1 error in 2.41s
+W4 fail 131 modules imported; 1760 tests collected, 1 error in 2.41s
+```
+
+**W6.** The fault: a `sys.path.append` call added to the `nfp_nowcast` package.
+
+```text
+W6 fail packages/nfp-nowcast/src/nfp_nowcast/__init__.py:5 path hack
+W6 fail scripts/export_snapshot_fixture.py:59 path hack
+W6 fail root tests: 34 passed in 0.78s
+```
+
+**W7.** The fault: the `nfp-nowcast` entry point exits 2.
+
+```text
+W7 fail nfp-nowcast exited 2
+W7 fail 3 entry points
+```
+
+**W8.** The fault: a `[tool.ruff]` table added to `packages/nfp-nowcast/pyproject.toml`.
+
+```text
+W8 fail packages/nfp-nowcast/pyproject.toml has a [tool.ruff] table
+W8 fail 0 tracked workflow files, expected 1
+W8 fail 1760 tests collected, 0 removed in the ledger
+```
+
+**W10.** The fault: a committed `uv.lock` with one line that does not parse. The step cloned
+that commit, and `uv sync --frozen` failed there, so the other two commands did not run.
+
+```text
+W10 fail uv sync --frozen exited 2: unexpected key or value, expected newline, `#`
+W10 fail clone of 112c45f
+```
+
+**W11.** The fault: `import jax` added to the `nfp_nowcast` package.
+
+```text
+W11 fail packages/nfp-nowcast/src/nfp_nowcast/__init__.py imports the model stack
+W11 fail 23 importing files
+```
+
+**W12.** The fault: `version = "0.2.0"` in `packages/nfp-nowcast/pyproject.toml`.
+
+```text
+W12 fail packages/nfp-nowcast/pyproject.toml version 0.2.0
+W12 fail versions ['0.1.0', '0.2.0']
+```
+
+**W14.** The fault: the locked version of `polars` changed in `uv.lock`.
+
+```text
+W14 fail polars==1.41.2 no longer locked
+W14 fail 203 baseline pairs, 207 locked
+```
+
+**D1.** The fault: a byte-for-byte copy of the `nfp_nowcast` package's `__init__.py`.
+
+```text
+D1 fail identical: packages/nfp-nowcast/src/nfp_nowcast/__init__.py packages/nfp-nowcast/src/nfp_nowcast/planted_copy.py
+D1 fail 8 problems
+```
+
+**D2.** The fault: a new public function that nothing calls.
+
+```text
+D2 fail 92 vulture hits (packages/bls-stats=29 packages/nfp-download=34 packages/nfp-ingest=13 packages/nfp-lookups=7 packages/[removed]=1 packages/nfp-nowcast=1 packages/nfp-vintages=7); no [tool.vulture] allowlist
+```
+
+**D3.** The fault: an unused `import os` in a new module.
+
+```text
+D3 fail packages/nfp-nowcast/src/nfp_nowcast/planted.py:1:8: F401 [*] `os` imported but unused
+D3 fail ruff exited 1: [*] 1 fixable with the `--fix` option.
+D3 fail 3 problems
+```
+
+**D6.** The fault: a pytest marker named `planted` that no test uses.
+
+```text
+D6 fail pytest marker planted is used by no test
+D6 fail 2 problems
+```
+
+**D7.** The fault: a new script, `scripts/planted_script.py`.
+
+```text
+D7 fail scripts/planted_script.py is not a kept script
+D7 fail 3 problems
+```
+
+**D9.** The fault: a new tracked site configuration file, `mkdocs.yml`.
+
+```text
+D9 fail mkdocs.yml is tracked
+D9 fail 1 problems
+```
+
+**interrogate.** The fault: a public function with no docstring in the `nfp_nowcast` package.
+
+```text
+interrogate fail nfp-nowcast/src/nfp_nowcast/__init__.py 1 missing
+interrogate fail interrogate exited 1
+interrogate fail RESULT: FAILED (minimum: 100.0%, actual: 99.8%)
+```
+
+**outcomes.** The fault: `assert False` added to one test of `nfp_lookups.paths`.
+
+```text
+outcomes packages.nfp-lookups.src.nfp_lookups.tests.test_paths::test_is_canonical_store_matches_canonical_uri fail passed -> failed
+outcomes compare fail passed=1648 skipped=66 failed=1 error=0 deselected=45 differing=1
+```
+
+**golden.** The fault: the text that `nfp-nowcast` prints, changed.
+
+```text
+golden help/nfp-nowcast fail d9df68fa9bc8256dc358c7223cba35afaec3516efc77ee134b9d355a0c1a620d -> 82af7a2ccaf34160115590b8265b07e5651d74a680cf3d92de42a145bd5259dc
+golden compare fail 1 failed
+```
+
+**golden, the rounded snapshot hash.** The fault: the mean of `g_ces_sa` in
+`[removed]/synthetic.py` changed from 0.0015 to 0.0016. The rounded hash still catches it, and the
+posterior moves with it.
+
+```text
+golden posterior fail c7cb57c34e5a2cb8a84dc0966aff08f45b0918669afd04aa1a08817a4844b87d -> 2ce88eedb1af77ac304ab59b13f2cdcc1ace324a2bafdee8fc48a76caebdd5b7
+golden snapshot/equals_committed fail true -> false
+golden snapshot/expected_arrays.npz fail f4c1fbc329e472039b11da3a0c9cff291d5aa1dea6436c0b09e4d4a320d10abc -> fa927e9e1dc9af287d989a42a301a51f12f960dab319a09c9173f3dae7a0a9ed
+golden snapshot/snapshot_arrays.npz fail f4c1fbc329e472039b11da3a0c9cff291d5aa1dea6436c0b09e4d4a320d10abc -> fa927e9e1dc9af287d989a42a301a51f12f960dab319a09c9173f3dae7a0a9ed
+golden compare fail 4 failed
+```
+
+A relative change of 1e-8 to one value of `g_qcew` also changes the hash.
+
+**Fix round 1.** These runs used the revised script, in a new scratch clone, with the same
+hygiene. Every run exited 1. Lines that print `pass` are left out.
+
+**A step that raises does not stop the run.** The run had no `uv` on `PATH`, so W1 raised. W1
+printed the exception type, D7 still ran, and the summary line printed.
+
+```text
+W1 fail FileNotFoundError: [Errno 2] No such file or directory: 'uv'
+D7 fail scripts/_wedge_diag.py is not a kept script
+D7 fail scripts/generate_golden_masters.py is not a kept script
+D7 fail 2 problems
+code fail failed: W1 D7
+```
+
+**D1, a deleted module and a module that does not parse.** The faults: a tracked module of
+`nfp_lookups` deleted and not staged, and a new staged module with a syntax error. D1 skipped the
+missing file and named the broken one. The block leaves out the lines that the tree already fails.
+
+```text
+D1 fail packages/nfp-nowcast/src/nfp_nowcast/planted.py:1 does not parse
+D1 fail 8 problems
+```
+
+**W6, a missing root test.** The fault: `test_paths.py` of `nfp_lookups` deleted. W6 now fails
+and prints one result line.
+
+```text
+W6 fail scripts/export_snapshot_fixture.py:59 path hack
+W6 fail no root test: packages/nfp-lookups/src/nfp_lookups/tests/test_paths.py missing
+W6 fail 2 problems
+```
+
+**D6, a variable that only a longer name contains.** The fault: a row for `NFP_CONSENSUS` added
+to the variable table of `CLAUDE.md`. Only `NFP_CONSENSUS_PATH` holds that text, so the old
+substring match passed it. The word match fails it.
+
+```text
+D6 fail CLAUDE.md variable NFP_CONSENSUS is read by no .py file
+D6 fail 2 problems
+```
+
+**An empty `--only`.** The runs: `--only ""` and `--only ,`. Both print the same line.
+
+```text
+code fail no ids given
+```
+
+**`--except`.** The option leaves the listed ids out and fails closed. Each run below was made
+in a scratch clone of the committed tree.
+
+- `--except D9,NOPE` exits 1:
+
+```text
+code fail unknown ids: NOPE; known: docs W1 W2 W3 W4 W6 W7 W8 W10 W11 W12 W14 D1 D2 D3 D6 D7 D9 interrogate outcomes golden
+```
+
+- `--except ""` exits 1:
+
+```text
+code fail no ids given
+```
+
+- `--only W1 --except D1` exits 1:
+
+```text
+code fail --only and --except cannot be used together
+```
+
+- `--except D1,D2,D3,D6,D7` exits 0, and the last line names the skipped ids:
+
+```text
+code pass no step failed (skipped: D1 D2 D3 D6 D7)
+```
+
+## Banned-terms variable
+
+The W5 check reads its patterns from the repository variable `BANNED_TERMS` on CI, and from the
+gitignored `.banned-terms` file locally. The owner set the variable on 2026-12-14. It holds the
+old project names and the payroll-provider rule. A payroll provider name is banned only on a line
+that also says microdata. Public estimates may name a provider.

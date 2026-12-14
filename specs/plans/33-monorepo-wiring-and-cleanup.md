@@ -364,6 +364,7 @@ Every commit in this phase ends with `uv run python scripts/check.py code` passi
 ### Task 21: Leftover docs and the phase 3 gate
 
 - [ ] **Step 1:** Re-run D9, W13 and W9, and fix any doc that names a removed item. Commit.
+- [ ] **Step 1b:** Remove `--except D1,D2,D3,D6,D7` from the `code` job of `.github/workflows/ci.yml`, and the sentence about it in `CLAUDE.md` and `AGENTS.md`. Run `uv run python scripts/check.py code --fresh-clone` with no `--except`. Expected: all `pass`. Commit.
 - [ ] **Step 2: OWNER GATE.** Ask for the push and the pull request. Confirm the `ci` job passes. Merge before Phase 4.
 
 ## Phase 4: Close

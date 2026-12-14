@@ -4,12 +4,14 @@
 - **Date:** 2026-09-28
 - **Deciders:** Lowell Mason (owner)
 - **Blast radius:** the merge roadmap's conventions and every stage entry from S2.2c on (each Exit
-  gains a promotion line); `scripts/promote_runner.sh` (ADR 0001); the runner worktree.
+  gains a promotion line); the runner promotion script (ADR 0001); the runner worktree.
 
 ## Context
 
 As of 2026-09-28.
 
+- "The runner checkout" is the second checkout of this repository that runs the daily capture. The
+  specs name it by this phrase and never by a path. Its location is outside the repository.
 - The runner is pinned at `b50a254` (2026-09-24, the merge of S1.3b) and moves only on the
   owner's go-ahead: at S2.2c, an optional move after S2.3b's merge, then S6. Since the pin, S2.1
   (the findings ledger), S2.2 (the native store), S2.2b (the commands and the parse in the

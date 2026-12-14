@@ -5,7 +5,7 @@
 > S4b, S5.3, S5.4 and S5.5 were withdrawn or dropped (see that file's Choices made).
 
 Source: `specs/bls-stats-merge.md` (owner-approved 2026-09-22). Derived 2026-09-22 against
-alt-nfp-stats `main` at `a842e85` (code as of `fb46029`: 893 tests collected, 868 without
+the data source repository `main` at `a842e85` (code as of `fb46029`: 893 tests collected, 868 without
 `network`) and bls-stats `main` at `4366a0a` (code as of `4ff11b1`). This roadmap supersedes the
 staging of `specs/bls-stats-spec-roadmap.md`, whose stage definitions remain the reference for
 "Stage n", and of `specs/nfp-vintage-store.md`. S0 moved the BLS spec and the superseded roadmap
@@ -37,7 +37,7 @@ and precedes S3, and the later stages were re-validated against the split.
 
 ## Gap analysis
 
-`bls:` is `~/Projects/bls-stats/` (`packages/bls-stats/` after S0); consumer module paths are under
+`bls:` is the earlier bls-stats checkout (`packages/bls-stats/` after S0); consumer module paths are under
 `packages/<package>/src/`. "Old row n" is row n of the superseded roadmap's gap table, which stands
 as evidence because `git diff 4ff11b1 4366a0a` touches only `TODO.md`. The Note column names the
 stages that close each row.
@@ -64,26 +64,26 @@ stages that close each row.
 | M6 (fold-in) | missing | no "Merge (2026-09-22)" note; `specs/nfp-vintage-store.md:3-4` still routes to its own roadmap | S0 |
 | M6 (consumer R4–R6, R9–R15) | implemented-differently | `-1.0` sentinel (`nfp_ingest/first_print.py:79`), 15-day window (`:50`), interior-hole path (`nfp_ingest/vintage_store.py:146`), fixed schedule (`nfp_lookups/revision_schedules.py`) | schedule-dated, recency-ranked. S5.1–S5.6 |
 | M7 | implemented-differently | `nfp_lookups/schemas.py:128` (`ownership`), `:132` (`vintage_date`); 2-digit codes (`nfp_lookups/industry.py`) | S4.1, S4.2, S5.1, S5.3 |
-| M8 | implemented-differently | the consumer's rebuild path: `nfp_vintages/rebuild_store.py`, `nfp_vintages/rebuild_gates.py`, `nfp_ingest/ces_builder.py`, `nfp_ingest/ces_alfred.py`, `scripts/bootstrap_store.py`; no `bls-stats seed` | writes the legacy store, schedule-dated. S2.4, S3, S4.1 |
-| M9 | implemented-differently | Hive Parquet on the legacy object store (`nfp_lookups/paths.py:98-152`), canonical guard (`:71`), `scripts/mirror_store.py`, `scripts/_t8_promote.py`; the producer is on Delta | two stores. S1.3, S5.6, S6.2 |
+| M8 | implemented-differently | the consumer's rebuild path: `nfp_vintages/rebuild_store.py`, `nfp_vintages/rebuild_gates.py`, `nfp_ingest/ces_builder.py`, `nfp_ingest/ces_alfred.py`, the bootstrap-store script; no `bls-stats seed` | writes the legacy store, schedule-dated. S2.4, S3, S4.1 |
+| M9 | implemented-differently | Hive Parquet on the legacy object store (`nfp_lookups/paths.py:98-152`), canonical guard (`:71`), the mirror-store script, the T8 promote script; the producer is on Delta | two stores. S1.3, S5.6, S6.2 |
 | M10 | implemented-differently | dotenv loaded at `conftest.py:12`, `nfp_vintages/__main__.py:36` and bls `.project.env`; `AWS_ENDPOINT_URL` read at `nfp_lookups/paths.py:111,138,165`; `NFP_LEGACY_STORE_URI` read only at `nfp_vintages/tests/test_rebuild_gates.py:1698` and unset in `.env` | S0, S1.2, S6.2 |
 | M11 | implemented-differently | forward capture through `update` and `watch`; `status` computes its own calendar (`nfp_vintages/store_status.py:90,115`) | S0, S5.6; producer cycle via S1.3, S1.3b, S2.2b, S2.2c, S6.1 |
 | M12 | missing | legacy server up (`127.0.0.1:9000` health 200 on 2026-09-22); no export | the export must run while it is up. S0, S5.6, S6.2 |
 | M13 | implemented-differently | `conftest.py:70-99` blanks `AWS_*` and `NFP_STORE_URI` only; s3fs choke only (`:26-68`); no Delta or `boto3` choke, self-test, seam test or `addopts` (`pyproject.toml:102-110`); bls tests at the repository root, two basename collisions (`test_calendar.py`, `test_http.py`) | S0, S1.2, S4.1, S5.1 |
 | M14 | implemented-differently | `pyproject.toml:81` (`extend-exclude` lacks the probes path), `:84` (`select` matches); no `moto[server]`, `deltalake`, `boto3`, `fastexcel`, `curl_cffi` or root `LICENSE`; bls `select` lacks `W`, `C4` | S0, S1.3a |
-| M15 | missing | `scripts/gen_api_pages.py:20-22` (no `bls_stats`); V10's two names hit 18 and 20 files in its search scope | S0, S5.6 |
-| M16 | missing | the BLS spec, roadmap, reviews, deferred items and completed trees are still in bls; `specs/plans/19-alfred_ces_frontier_patch.md` is still active | S0 |
+| M15 | missing | the API-page generator script, lines 20-22 (no `bls_stats`); V10's two names hit 18 and 20 files in its search scope | S0, S5.6 |
+| M16 | missing | the BLS spec, roadmap, reviews, deferred items and completed trees are still in bls; plan 19 (the ALFRED CES frontier patch) is still active | S0 |
 
 **In code, not in the spec.** `BEA_API_KEY` and `CENSUS_API_KEY` are in `.env` and read by nothing
 in either repository; keep or drop them when S0 documents `.env` (M10 lists read variables only).
 The superseded roadmap's producer list rides with its stages.
 
-**Deferred items.** From `specs/deferred_items.md` (20-repo-split): the dead `specs/plans/0`
+**Deferred items.** From `specs/deferred_items.md` (20-repo-split): the dead plan-0
 pointers and this repository's half of the `AGENTS.md` mirror line fold into S0; the
 `schema_version` guard and snapshot-contract test strength fold into S5.4; the three
 alt-[removed] items (text frozen by the pure move, publication-contingent items, docs-toolchain
 pinning) are not staged here. The bls-stats items ride with the stages the superseded roadmap
-assigned them (Stages 2–5). `specs/plans/19-alfred_ces_frontier_patch.md` is not a stage: M16
+assigned them (Stages 2–5). plan 19 (the ALFRED CES frontier patch) is not a stage: M16
 retires it in S0.
 
 **Resolved at derivation (owner, 2026-09-22).** The superseded roadmap's stages run as the cycles
@@ -103,12 +103,12 @@ S1.1 records BLS V1 with a probe on the consumer's impersonating session. S1.3 o
 canary, which S6.2 re-runs. S0's other carry-forwards are cited at the stages that consume them.
 
 **Resolved at resume (owner, 2026-09-23, after S1.1).** "S1.1 findings" below is
-`specs/completed/bls-stats-merge-s1.1-findings.md`. Its §10 routes consequences to S1.3, S2.2,
+the S1.1 findings record. Its §10 routes consequences to S1.3, S2.2,
 S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it consumes.
 - Plan 22's deferred items fold in: probe retirement into S1.3, the V2 benchmark's retirement into
   S2.2, and pre-`T₀` by-size history into S2.4.
 - S0's M16 fold-in had left BLS V18's grep on pre-move paths. It was re-pointed at this resume.
-- `~/Projects/logging-employment` is the separate owner project of BLS F2 and Out of scope; the
+- a project outside this repository is the separate owner project of BLS F2 and Out of scope; the
   superseded gap table calls it `impute-suppressed-stats`. It imputes suppressed state
   private-logging (`5/1133`) employment by size class: 2017–2024 today, and 2025 on per the owner.
   - Today it fetches its own QCEW, by-size and CBP inputs: national `113310` by size at agglvl 28,
@@ -156,7 +156,7 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
   - **S3.** The producer's ALFRED client is keyed by BLS series ID (Appendix A, amended
     2026-09-23).
     - Under Req 27 a 429 fails fast, where the consumer copy backed off. S3 therefore paces its
-      own ALFRED volume (plan 24, Planned departure 1; `specs/completed/alfred_ces_vintages.md`
+      own ALFRED volume (plan 24, Planned departure 1; the finished ALFRED CES vintages spec
       §8).
     - The extraction rule is not in the client. It ports with M8.
   - **S5.6.** `bls_stats.core.fred.fetch_fred_series` matches the `nfp-download` copy: the same
@@ -213,7 +213,7 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
   - plan 22's P8 notes, and plan 24's out-of-scope calendar bullet;
   - the deferred items above;
   - the `ingest` half of the "from roadmap stage S1.3" pointers in root `CLAUDE.md` and
-    `AGENTS.md`, `docs/cli-reference.md` and `docs/get-started/`.
+    `AGENTS.md`, the CLI reference doc page and the get-started docs folder.
 
   Every other citation of S1.3 still means the archive and sweep.
 
@@ -221,8 +221,8 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
 - **The seed** is one run, `20260923T224629.243681Z` at `5a02928`, with no re-run (plan 25, Task
   11 Step 6). S2.2's entry carries it and each program's `T₀`.
 - **One writer on the real root.**
-  - Since L6, the launchd agent `com.alt-nfp-stats.sweep` sweeps the root daily at 11:00 ET from
-    `~/Projects/alt-nfp-stats-runner`, which is detached at `main` (`eae5a4f`).
+  - Since L6, the sweep launchd agent sweeps the root daily at 11:00 ET from
+    the runner checkout, which is detached at `main` (`eae5a4f`).
   - The interim store is single-writer (Req 7a). `run_sweep` reads the ledger once per run and
     takes no lock (`capture/sweep.py:108`), so an overlapping writer would reuse a `sequence` and
     break S1.3 spec C5.
@@ -245,7 +245,7 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
   - Their HEAD can therefore read `changed` while the GET reads `unchanged` or `restamp_only`,
     and no vintage follows.
   - S1.1 findings §5's single-`ETag` finding holds for the other 31 gzip-served artifacts.
-- **The S1.3 spec's Handoff** (`specs/completed/bls-stats-merge-s1.3.md`, "Handoff to later
+- **The S1.3 spec's Handoff** (the S1.3 spec, "Handoff to later
   stages") is cited from each stage it names.
 - **Plan 25's deferred items fold in:**
   - the ledger compaction into S2.2;
@@ -280,7 +280,7 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
   - `state/` survives only for `backfill` and `gaps` on as-built roots: `vintage/ledger.py`,
     `filter_published`, `CALENDAR_SCHEMA` and `VintageStore`'s `state/` reads.
   - Both commands still exit 2 at a capture root until S2.2.
-- **The S1.3b spec's Handoff** (`specs/completed/bls-stats-merge-s1.3b.md`, "Handoff to later
+- **The S1.3b spec's Handoff** (the S1.3b spec, "Handoff to later
   stages") is cited from each stage it names. Three consequences it does not name:
   - S2.3 retires `releases/profiles.py`, whose `expand` has had no caller since S1.3b (S1.3b spec
     C1 and Out of scope).
@@ -304,7 +304,7 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
 - **The real root after S2.1**, read at this resume: `ledger/` holds `fetch_log`, `file_vintage`,
   `ingest_ledger` and `release_calendar`, and no findings table, so S2.1 wrote nothing there
   (plan 27, Owner default 4). The runner is still at `b50a254`, and the agent's last exit was 0.
-- **Plan 27's Handoff** (`specs/plans/completed/27-bls-stats-merge-s2.1.md`, "Handoff to later
+- **Plan 27's Handoff** (plan 27, "Handoff to later
   stages") is cited from each stage it names: S2.2, S2.4, S3 and the S4 stages.
   - Its S2.4 line names V13 and V14. V13 is the merge spec's. BLS V14 stays Stage 8's, and so
     S4.2's (plan 27, Owner default 11).
@@ -405,7 +405,7 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
   - in the BLS spec, Req 5's `backfill` sentence, Req 26's `ingest` amendment and the Rollout
     note's two F3 amendments;
   - M13's amendment by plan 27 and the root `pyproject.toml`'s `real_store` marker text, as above;
-  - the pointers to stage S2.2 in `docs/bls-stats/` and `packages/bls-stats/CLAUDE.md`, and in
+  - the pointers to stage S2.2 in the bls-stats docs folder and `packages/bls-stats/CLAUDE.md`, and in
     the docstrings and messages of `cli.py`, `pipeline.py`, `capture/layout.py`,
     `capture/ledger.py`, `releases/calendar.py` and `storage/delta.py`, with `test_cli.py`'s
     `gaps` refusal test;
@@ -421,8 +421,8 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
   at `b50a254`, and the agent's last exit was 0. The first scheduled three-command cycle (2026-09-25,
   11:00 ET) had not yet run.
 - **Two Handoffs** are cited from each stage they name: plan 28's
-  (`specs/plans/completed/28-bls-stats-merge-s2.2.md`) and the S2.2 spec's
-  (`specs/completed/bls-stats-merge-s2.2.md`), each "Handoff to later stages". Between them they
+  (plan 28) and the S2.2 spec's
+  (the S2.2 spec), each "Handoff to later stages". Between them they
   name S2.2b, S2.3, S3, S4.1 and S6.2. Their calls and refusals are not restated here.
 - **`015ecf4` carries more than plan 28.** It also merged the /deferred pass (2026-09-25): five
   quick fixes, and the fixes of their review.
@@ -439,7 +439,7 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
     runs from the runner on the real root, so it cannot run there until S2.2b's move.
 - **One writer on the real root** now covers `store maintain` at a capture root. It writes the
   ledger, so on the real root it runs from the runner, outside the daily cycle, as `findings ack`
-  does (`docs/bls-stats/cli.md`). Nothing schedules it yet.
+  does (the CLI doc page). Nothing schedules it yet.
 - **Deferred items.**
   - S2.2b takes plan 28's three, BED's memory, M3's scope fence and the catalog-header scan. It
     also takes two of the quick-fix review's recommendations, `store maintain`'s schedule and a
@@ -545,8 +545,8 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
   when it cloned the root (Task 12 Step 2). It has no `store/`, `ledger/release_event` or
   `ledger/finding`, and the runner is at `b50a254`.
 - **Two Handoffs** are cited from each stage they name: plan 29's
-  (`specs/plans/completed/29-bls-stats-merge-s2.2b.md`) and the S2.2b spec's
-  (`specs/completed/bls-stats-merge-s2.2b.md`), each "Handoff to later stages". Between them they
+  (plan 29) and the S2.2b spec's
+  (the S2.2b spec), each "Handoff to later stages". Between them they
   name S2.2c, S2.3, S4.1, S4.2, S5, S6.1 and S6.2; the S4.2 bullet goes to S3 and S5's to S5.6
   (below). Their procedures and numbers are not restated here.
 - **N2's and N3's findings are S2.3's.** S2.2b's binding makes N2 hold by construction and takes
@@ -600,7 +600,7 @@ S2.3, S2.4, S3 and S6.1, and its §8 to S4.1; each entry cites the sections it c
   exits stand (Rollout note). Its Handoff bullet on the later revisions-CSV vintages goes to S3.
 - **S2.2c** takes plan 29's Handoff: the numbers to compare against (Task 12's records and A6),
   each program's `backfill` and `reparse --pending` in its own process, and the Sunday line from
-  `docs/bls-stats/cli.md`. Plan 29's Task 13 settled two behaviours its live steps meet: a
+  the CLI doc page. Plan 29's Task 13 settled two behaviours its live steps meet: a
   `backfill` rerun reports a `failed` seed vintage and still finishes an interrupted seed, and
   `parse_pending` reports one program's exception without stopping the others. The move ships
   `findings resolve` (C10) beside `findings list|ack`.
@@ -729,12 +729,12 @@ bridge) and `golden/a3` (retired at S5.3).
 - [x] Stage S0: Repository move and workspace integration
       Objective: Fold bls-stats into the workspace as `packages/bls-stats` and retire the legacy object store behind a read-only bridge, with no other behaviour change.
       Spec: Rollout note (S0 row; Git discipline); M1 (membership), M2, M3 (`update`, `watch`, `indicators`), M5 and M6 (fold-in notes), M10 with P10, M12 (export, bridge, stop), M13 (less the seam test), M14, M15, M16; P11 (markers, `doctor` double); Appendix A (bls-stats on entry; `paths.py` S0 part)
-      Gap closed: M2, M5, M6 (fold-in), M16, P9, P10; M1, M3, M10, M11, M12, M13, M14, M15 and P11 in part; deferred: dead `specs/plans/0` pointers, `AGENTS.md` mirror line (this repository)
+      Gap closed: M2, M5, M6 (fold-in), M16, P9, P10; M1, M3, M10, M11, M12, M13, M14, M15 and P11 in part; deferred: dead plan-0 pointers, `AGENTS.md` mirror line (this repository)
       Consumes: bls-stats `main` at `4366a0a`, clean; the legacy server up until V12 passes; read access to alt-[removed]
-      Produces: `packages/bls-stats` with its history and relocated tests; the moved specs with dated P1–P12 and M6 notes, plan 19 retired; the M12 export inventoried locally, its `store` prefix the read-only bridge at `NFP_LEGACY_STORE_URI` with `store-prev-20260618` beside it and the golden overrides on the export; `.env` per M10, with no `AWS_ENDPOINT_URL` and `NFP_STORE_URI` at the interim local root, so no `s3://alt-nfp/…` URI reaches real AWS; the legacy server stopped
+      Produces: `packages/bls-stats` with its history and relocated tests; the moved specs with dated P1–P12 and M6 notes, plan 19 retired; the M12 export inventoried locally, its `store` prefix the read-only bridge at `NFP_LEGACY_STORE_URI` with `store-prev` beside it and the golden overrides on the export; `.env` per M10, with no `AWS_ENDPOINT_URL` and `NFP_STORE_URI` at the interim local root, so no `s3://alt-nfp/…` URI reaches real AWS; the legacy server stopped
       Exit: V1, V2, V3, V10, V12 (V12 before the legacy server stops); every P1–P12 and M6 fold-in note present at the requirement it amends, and the moved specs at their `bls-stats-` paths (M5, M6, M16); V11 only after the owner's go-ahead to push
       ROUTING: writing-plans
-      > Stage S0: COMPLETE (2026-09-22) — implemented by plan 21 (specs/plans/completed/21-bls-stats-merge-s0.md). V11 discharged 2026-09-22 after the owner's go-ahead (pushed; bls-stats archived).
+      > Stage S0: COMPLETE (2026-09-22) — implemented by plan 21. V11 discharged 2026-09-22 after the owner's go-ahead (pushed; bls-stats archived).
       > Next: resume the roadmap.
 
 - [x] Stage S1.1: Ground truth for capture and store (Stage 1)
@@ -745,18 +745,18 @@ bridge) and `golden/a3` (retired at S5.3).
       Produces: Stage 1's finding and spec updates; BLS V1 recorded by that probe (the permanent canary is S1.3's)
       Exit: Stage 1's exit, with BLS V1 recorded per host and no T47 branch (P12)
       ROUTING: writing-plans
-      > Stage S1.1: COMPLETE (2026-09-23) — implemented by plan 22 (specs/plans/completed/22-bls-stats-merge-s1.1.md).
+      > Stage S1.1: COMPLETE (2026-09-23) — implemented by plan 22.
       > Next: resume the roadmap.
 
 - [x] Stage S1.2: Scope narrowing (Stage 2)
       Objective: Run Stage 2 inside the workspace, and close M13's choke gaps before S1.3 adds Delta writers.
       Spec: Stage 2; BLS V18 (paths re-pointed 2026-09-23); M10 (`BLS_METADATA_CACHE`, `BLS_S3_UNSAFE_RENAME`); M13 (Rule, as amended 2026-09-22)
       Gap closed: Stage 2's rows and the deferred items its Gap closed line names (QCEW size detail exposure is Stage 4's); M10 and M13 in part; deferred: plan 21 review #1
-      Consumes: S0's workspace, whose root dev group keeps `xlsxwriter` only for OEWS's tests (plan 21 Deviation 5); two of Stage 2's deferred items partly landed: the cosmetics item's `api_v2` note (`engines/api_v2.py:14`) and the README item's `store query` example (`docs/bls-stats/getting-started.md:84`)
+      Consumes: S0's workspace, whose root dev group keeps `xlsxwriter` only for OEWS's tests (plan 21 Deviation 5); two of Stage 2's deferred items partly landed: the cosmetics item's `api_v2` note (`engines/api_v2.py:14`) and the README item's `store query` example (`the getting-started doc page:84`)
       Produces: Stage 2's four-program registry, with neither retired variable read and `xlsxwriter` gone; `packages/bls-stats/CLAUDE.md`'s module map without the dropped engines (l.46–47, outside V18's paths); the amended M13 chokes with their self-tests, and root `CLAUDE.md`'s isolation line updated with its `AGENTS.md` mirror
       Exit: Stage 2's exit; plan 21 review #1's Done-when; its deleted baseline tests appended to V1's kit (Conventions)
       ROUTING: writing-plans
-      > Stage S1.2: COMPLETE (2026-09-23) — implemented by plan 23 (specs/plans/completed/23-bls-stats-merge-s1.2.md).
+      > Stage S1.2: COMPLETE (2026-09-23) — implemented by plan 23.
       > Next: resume the roadmap.
 
 - [x] Stage S1.3a: Producer transport (P12)
@@ -767,7 +767,7 @@ bridge) and `golden/a3` (retired at S5.3).
       Produces: the producer HTTP core with the impersonating session and the FRED and ALFRED clients (the `nfp-download` copies stay until S5.6); `curl_cffi` declared by `bls-stats`; BLS V1's `network` canary on the producer transport, which S6.2 re-runs
       Exit: a transport test routes every `www.bls.gov` URL through the impersonating session and every other host through `httpx` (P12); BLS V1's canary records each page's status through the producer transport; plan 22's probe-retirement Done-when; `core.http.download`'s failure paths tested offline; the FRED and ALFRED clients import from `bls_stats` and pass offline tests there (M1); `bls-stats`'s `pyproject.toml` declares `curl_cffi` (M14)
       ROUTING: writing-plans
-      > Stage S1.3a: COMPLETE (2026-09-23) — implemented by plan 24 (specs/plans/completed/24-bls-stats-merge-s1.3a.md).
+      > Stage S1.3a: COMPLETE (2026-09-23) — implemented by plan 24.
       > Next: resume the roadmap.
 
 - [x] Stage S1.3: Capture plane: archive and sweep on the interim local store (Stage 3)
@@ -778,7 +778,7 @@ bridge) and `golden/a3` (retired at S5.3).
       Produces: `raw/` blobs, and `fetch_log` and `file_vintage` rows with every vintage `pending`, in the 7d layout at the interim root; a daily `sweep` under the local scheduler, whose first live run is the seed's first daily cycle (same resume); the revisions CSV and Q1 by-size ZIPs archived; `doctor`'s 7b checks; no as-built writer running (BLS F3)
       Exit: Stage 3's exit with the sweep as its live cycle, less the no-release-time-constant test (S1.3b's); the revisions CSV has `fetch_log` rows; plan 24's R3 Done-when
       ROUTING: brainstorming
-      > Stage S1.3: COMPLETE (2026-09-23) — implemented by plan 25 (specs/plans/completed/25-bls-stats-merge-s1.3.md). The seed's commit, run_ids and per-program T₀ are recorded in plan 25, Task 11 Step 6 (L4); the next resume carries them into S2.2's entry.
+      > Stage S1.3: COMPLETE (2026-09-23) — implemented by plan 25. The seed's commit, run_ids and per-program T₀ are recorded in plan 25, Task 11 Step 6 (L4); the next resume carries them into S2.2's entry.
       > Next: resume the roadmap.
 
 - [x] Stage S1.3b: Capture plane: calendar and ingest (Stage 3)
@@ -789,7 +789,7 @@ bridge) and `golden/a3` (retired at S5.3).
       Produces: `release_calendar` with `scheduled_at` and `full_data_available_date`; the QCEW full-data schedule page and announcement vintages archived; the daily cycle (`calendar refresh`, `ingest`, `sweep`) under the local scheduler, with the runner moved to the merge; `ingest` without the as-built writer; the sweep's due-date GET
       Exit: Stage 3's no-release-time-constant test passes; on fixtures, `ingest` captures a due release's artifacts through S1.3's archive and writes no observation row; one live cycle on the workstation writes `release_calendar` rows with `scheduled_at` for each in-scope program; the announcement and the QCEW full-data schedule page have `fetch_log` rows; the scheduled sweeps since the seed are checked against `fetch_log`'s `run_id`s and the agent's log, and the check is recorded (S1.3 spec, Handoff); plan 24's R4 and plan 25's `os.fsync` Done-whens
       ROUTING: brainstorming
-      > Stage S1.3b: COMPLETE (2026-09-24) — implemented by plan 26 (specs/plans/completed/26-bls-stats-merge-s1.3b.md). L1's check of the scheduled sweeps is recorded in plan 26, Task 12 Step 3; L6, the runner's move to the three-command cycle, follows the merge, and its record lands on main.
+      > Stage S1.3b: COMPLETE (2026-09-24) — implemented by plan 26. L1's check of the scheduled sweeps is recorded in plan 26, Task 12 Step 3; L6, the runner's move to the three-command cycle, follows the merge, and its record lands on main.
       > Next: resume the roadmap.
 
 - [x] Stage S2.1: Native vocabulary and findings core (Stage 4)
@@ -800,7 +800,7 @@ bridge) and `golden/a3` (retired at S5.3).
       Produces: Stage 4's products
       Exit: Stage 4's exit; plan 23's Req 6 Done-when
       ROUTING: writing-plans
-      > Stage S2.1: COMPLETE (2026-09-24) — implemented by plan 27 (specs/plans/completed/27-bls-stats-merge-s2.1.md). Its Handoff section names what S2.2 consumes: `native.parse.parse_vintage`, the findings ledger and each stage's block effect; `closed_vocabulary`'s key half is deferred to S2.2.
+      > Stage S2.1: COMPLETE (2026-09-24) — implemented by plan 27. Its Handoff section names what S2.2 consumes: `native.parse.parse_vintage`, the findings ledger and each stage's block effect; `closed_vocabulary`'s key half is deferred to S2.2.
       > Next: resume the roadmap.
 
 - [x] Stage S2.2: Native change-log store: the log, its commit and its reads (Stage 5)
@@ -811,7 +811,7 @@ bridge) and `golden/a3` (retired at S5.3).
       Produces: `store/observation`, with Req 11's key and columns and `vintage_quality`, and `store/current_state`, behind a library that diffs a vintage against its `authoritative_scope` and commits it under a given release event, applying the block effects of the native commit, the differ and N6 (N6's way out is S2.2b's); `ledger/release_event` with its five kinds, and `archive` events committed per P1 and P2; `store/series_catalog_vintage`; strict and non-strict `as_of`, latest and specific-print reads; no command changed, nothing written to the real root, and the runner still at `b50a254` (Resolved at resume, 2026-09-24, at S2.2's scope check)
       Exit: Stage 5's library exits: the as-of property test and strict trap pass, as amended by P3; a `deleted` row outside the declared scope blocks; the N6 check passes after each commit; on fixtures, an `archive` event writes `reconstructed` rows at its own `knowledge_time` (P1), and no strict read returns a `retrospective` row (P3); BLS V2 recorded on the real differ, with peak RSS under 8 GB on a QCEW year read from the real archive into scratch, its `real_store` skip keyed on `ledger/file_vintage` (same resume); plan 22's V2-benchmark and plan 27's `closed_vocabulary` Done-whens
       ROUTING: brainstorming
-      > Stage S2.2: COMPLETE (2026-09-24) — implemented by plan 28 (specs/plans/completed/28-bls-stats-merge-s2.2.md). Its Handoff section names what S2.2b, S2.3, S3 and S4.1 consume: `diff_vintage` then `commit`, `commit_catalog`, `commit_archive`, `mark_vintage`, `release_events` and the reads. BLS V2's record on the real differ, BED's included, is the BLS spec's V2 note.
+      > Stage S2.2: COMPLETE (2026-09-24) — implemented by plan 28. Its Handoff section names what S2.2b, S2.3, S3 and S4.1 consume: `diff_vintage` then `commit`, `commit_catalog`, `commit_archive`, `mark_vintage`, `release_events` and the reads. BLS V2's record on the real differ, BED's included, is the BLS spec's V2 note.
       > Next: resume the roadmap.
 
 - [x] Stage S2.2b: Native change-log store: the seed commit and the daily parse (Stage 5)
@@ -822,7 +822,7 @@ bridge) and `golden/a3` (retired at S5.3).
       Produces: release events bound through the calendar: the seed event and `T₀` per program, then `routine`, `out_of_cycle` and `announcement` events, on fixtures and in the rehearsal; `backfill` as the seed commit, `reparse`, and `ingest` and `sweep` parsing each new vintage in the same run; `gaps` over release events; `store info|maintain|query` over the change log; the as-built store retired; the live procedure S2.2c runs (the seed commit, `reparse`, the runner move and `store maintain`'s schedule), designed, and rehearsed with a record; nothing written to the real root, and the runner still at `b50a254`
       Exit: Stage 5's command exits, on fixtures: `backfill` seeds each program from a first cycle's vintages with `T₀` per #12, and `reparse --program P --pending` parses the rest, the N6 check passing after each commit; `reparse` never selects a `seed_input` vintage (P2), and an announcement vintage is marked `skipped`, creating no `out_of_cycle` event and no `store/` row (P8). In the rehearsal: the seed commit takes exactly the seed run's 83 vintages, binding all but the revisions CSV, which it marks `skipped` (P2); each program's `T₀` equals plan 25's record; no `_calendar` vintage is left `pending` or writes a `store/` row (S1.3b spec, Handoff); each program's peak RSS is recorded against Req 12's budget as the spec leaves it (BLS F4). Plan 26's `jltst` and `prebmk`, plan 27's `findings ack`, plan 28's three and the quick-fix review's forced-GET Done-whens; Stage 5's four deferred items closed or retired; its deleted baseline tests appended to V1's kit (Conventions); nothing written to the real root, and the runner still at `b50a254`
       ROUTING: brainstorming
-      > Stage S2.2b: COMPLETE (2026-09-25) — implemented by plan 29 (specs/plans/completed/29-bls-stats-merge-s2.2b.md). The rehearsal's record is plan 29, Task 12, and the BLS spec's V2 note (A6). Its Handoff section names what S2.2c, S2.3 and S6.2 consume: the live procedure, the routine's one seam for `classify`, and Req 12's 14 GiB budget with the state merge that holds it.
+      > Stage S2.2b: COMPLETE (2026-09-25) — implemented by plan 29. The rehearsal's record is plan 29, Task 12, and the BLS spec's V2 note (A6). Its Handoff section names what S2.2c, S2.3 and S6.2 consume: the live procedure, the routine's one seam for `classify`, and Req 12's 14 GiB budget with the state merge that holds it.
       > Next: resume the roadmap.
 
 - [x] Stage S2.4: Archive search record (investigation)
@@ -833,7 +833,7 @@ bridge) and `golden/a3` (retired at S5.3).
       Produces: a written per-quarter record; BLS V3's record in BLS Req 17; M8's inputs table amended, its by-size row decided; what each single-column era's date means (Req 25, A5)
       Exit: V13, recorded before the S3 stage spec is written, with each single-column era's date given its meaning (Req 25, A5); plan 22's by-size Done-when
       ROUTING: writing-plans
-      > Stage S2.4: COMPLETE (2026-09-27) — implemented by plan 31 (specs/plans/completed/31-bls-stats-merge-s2.4.md). Its record is specs/completed/bls-stats-merge-s2.4-findings.md, whose §9 names what S3, S2.3b and S2.2c consume: M8's inputs table as Task 7 and Task 8 amended it (D1–D5), V3's grain of 52 total-covered `unit_key`s, and nothing for S2.2c.
+      > Stage S2.4: COMPLETE (2026-09-27) — implemented by plan 31. Its record is the S2.4 findings record, whose §9 names what S3, S2.3b and S2.2c consume: M8's inputs table as Task 7 and Task 8 amended it (D1–D5), V3's grain of 52 total-covered `unit_key`s, and nothing for S2.2c.
       > Next: resume the roadmap.
 
 Unticked stages: moved to specs/nfp-nowcast-roadmap.md on 2026-12-13.

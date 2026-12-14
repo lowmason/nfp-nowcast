@@ -21,7 +21,7 @@ Transforms raw downloaded data into analysis-ready panels. Provides:
   target_month)` (the wedge ModelData dict + announcement-date lookahead guard via
   `nfp_lookups.government.get_known_interventions_as_of`), and `read_government_signal`
   (diagnostic reader). Feeds the standalone `[removed].wedge` model (`packages/[removed]`); **not** part of
-  the A2 `build_model_data` firewall. Spec: `specs/completed/government_wedge.md`.
+  the A2 `build_model_data` firewall. Spec: the government-wedge spec.
 
 ## Tech Stack
 
@@ -89,6 +89,8 @@ Tests live in `src/nfp_ingest/tests/` within this package:
 - `test_golden_masters.py` — A1 golden masters: censored panels vs frozen-reference fixtures in `s3://…/golden/a1/` (manifest in `src/nfp_ingest/tests/golden/`); self-skips without store env
 - `test_model_data_golden.py` — A2 golden masters: `build_model_data` arrays/frames vs frozen-reference `panel_to_model_data` outputs in `s3://…/golden/a2/`; self-skips without store env + local indicators
 - `test_snapshots.py` — snapshot content hash (deterministic, order-insensitive, corruption-detecting), round-trip, and build-twice hash stability
-- `test_snapshot_model_contract.py` — live ingest → model snapshot contract: `collect_snapshot` output through the workspace `[removed].from_snapshot` (a test-only `[removed]` import); `synthetic_data.py` beside it is a verbatim copy of [removed]'s builders
+- `test_snapshot_model_contract.py` — live ingest → model snapshot contract: `collect_snapshot` output through the workspace `[removed].from_snapshot` (a test-only `[removed]` import); its synthetic ModelData builders come from the module `[removed].synthetic`
+- `test_indicators_fred.py` — FRED indicator fetch and merge tests
+- `test_qcew_hierarchy.py` — QCEW hierarchy tests (need `nfp_ingest`)
 - `test_cyclical_indicators.py` — NOT yet ported: depends on `nfp_models.panel_adapter`; comes over when knowability logic moves into the data layer (Phase A2)
 - `test_fred.py` — lives in `packages/nfp-download/src/nfp_download/tests/` (imports only `nfp_download.fred`)

@@ -1,4 +1,4 @@
-# packages/nfp-ingest/tests/test_first_print.py
+# packages/nfp-ingest/src/nfp_ingest/tests/test_first_print.py
 """A5 first-print extractor: the within-release headline change BLS announces.
 
 Validated against published headlines. Skips when the legacy store bridge is unset, and

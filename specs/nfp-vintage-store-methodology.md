@@ -1,6 +1,6 @@
 # Real-time CES–QCEW vintage store — methodology
 
-> For agentic workers: when specs/nfp-vintage-store-critique.md exists beside this
+> For agentic workers: when the vintage-store critique exists beside this
 > file, REQUIRED SKILL: describe-critique-methodology (synthesize mode) —
 > do not draft a spec directly.
 

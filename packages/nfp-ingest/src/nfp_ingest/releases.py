@@ -67,7 +67,7 @@ def _latest_ces_vintage_dates() -> pl.DataFrame:
     ordinary second print ``(revision=1, benchmark_revision=0)`` and the
     benchmark reprint ``(revision=2, benchmark_revision=1)``. The benchmark
     row has the later ``vintage_date`` and shadows the rev-1 print, the data
-    loss documented in ``specs/ces_growth_convention.md`` §4(c). Treating each
+    loss documented in the CES growth-convention spec §4(c). Treating each
     ``benchmark_revision`` track separately emits **both** rows, so a
     benchmarked ref_date appears on more than one row.
     """
@@ -158,7 +158,7 @@ def _fetch_ces_releases() -> pl.DataFrame:
 
     latest_vdates = _latest_ces_vintage_dates()
 
-    # IND-IMD-1 / specs/ces_growth_convention.md §5: the flat file carries ONE
+    # IND-IMD-1 / the CES growth-convention spec §5: the flat file carries ONE
     # post-benchmark level per ref_date, and the join below keys on ref_date
     # only. On a benchmark release day a December ref_date emits two vintage
     # rows — the ordinary second print (revision=1, benchmark_revision=0) and

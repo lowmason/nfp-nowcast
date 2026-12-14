@@ -1,7 +1,7 @@
 # packages/nfp-ingest/src/nfp_ingest/first_print.py
 """A5 first-print target: the within-release headline change BLS announces.
 
-Option A from ``specs/ces_growth_convention.md`` §5 — an *additive* read over
+Option A from the CES growth-convention spec §5 — an *additive* read over
 store **levels**. Touches no golden-mastered path: it computes a new derived
 series and never alters the panel ``growth`` column or any selection logic.
 

@@ -7,7 +7,7 @@ Usage::
 Builds the censored CES+QCEW panels (one per as-of date) using the **old**
 repo's code and local store, then writes parquets + ``a1_manifest.json`` into the staging dir given as
 argv[1]. Read-only with respect to the old repo. See
-``specs/plans/completed/3-golden_masters.md``.
+plan 3 (golden masters).
 """
 
 import hashlib
@@ -31,7 +31,7 @@ AS_OF_DATES = [
 # Horizons that must REFUSE to build: the 2025 shutdown left Oct/Nov-2025
 # supersector detail unpublished until the 2026-02-16 make-up print, so any
 # as-of in [2025-12-12*, 2026-02-16) sees a ref-month gap and the fail-fast
-# validator raises. (*2026-02-12 verified; the test pins this behavior.)
+# validator raises. (*verified; the test pins this behavior.)
 EXPECTED_FAILURE_DATES = [date(2026, 2, 12)]
 START_YEAR = 2012
 END_YEAR = 2026

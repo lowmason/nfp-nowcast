@@ -9,14 +9,14 @@ ready for roadmap derivation. **All fourteen interpretations are confirmed**: #1
 and on 2026-09-21 #11–#14, which came up while the follow-up decisions were folded in. The
 follow-up decisions (F1–F10) are folded in too. All are recorded under Rollout note → Owner
 decisions, and each interpretation is tagged inline as `(chosen; confirmed by owner <date>, #n)`.
-This spec replaces `specs/completed/bls-stats-spec-asbuilt.md` as the normative target. That as-built
+This spec replaces the as-built BLS spec as the normative target. That as-built
 document remains the evidence base for "implemented-as-specified" verdicts.
 
 **Amended 2026-09-22** by `specs/bls-stats-merge.md` M5 (P1–P12): a dated note sits at each
 amended requirement. The merge spec is normative where the two differ; staging is
 `specs/bls-stats-merge-roadmap.md`.
 
-**Updated 2026-09-23 by merge stage S1.1** (plan 22; `specs/completed/bls-stats-merge-s1.1-findings.md`):
+**Updated 2026-09-23 by merge stage S1.1** (plan 22; the S1.1 findings record):
 Req 8's enumerated artifacts and `Accept-Encoding` pin, Req 10's `bls.ics` depth, Req 11's QCEW
 scope row, and the open items of Req 12 and Req 15 resolved; V1 (workstation run) and V2
 discharged.
@@ -64,7 +64,7 @@ Rollout note. Answered: Stage 5's open questions on N2's tolerance values and on
 maintain`'s vacuum against Req 23.
 
 **Updated 2026-09-27 by merge stage S2.4** (plan 31;
-`specs/completed/bls-stats-merge-s2.4-findings.md`): Req 17's open items answered and V3
+the S2.4 findings record): Req 17's open items answered and V3
 discharged (the revisions CSV's grain, attribution and dates); Req 25's single-column eras given
 their meaning.
 
@@ -92,7 +92,7 @@ The three reviews answered one research brief once, with no push-back. The merge
 their conflicts and checked them against primary BLS sources, so this spec triages against R and
 does not reopen claims R refuted. Locators:
 
-- **R §n** — `specs/completed/bls-stats-spec-review.md`. The merged review:
+- **R §n** — the merged spec review. The merged review:
   - conflict register §2;
   - verification log §2.5;
   - write-time invariants §16, numbered 1–27 and cited in this spec as "invariant N";
@@ -102,10 +102,10 @@ does not reopen claims R refuted. Locators:
   Req 13.
 - **C / F / G** — the raw reviews `specs/bls-stats-spec-review-{chatgpt,fable,gemini}.md`. Cited
   only through R.
-- **I §n / I Pn / I Nn** — `specs/completed/bls-stats-specs-ideal.md`. Principles P1–P9;
+- **I §n / I Pn / I Nn** — the ideal-spec record. Principles P1–P9;
   invariants N1–N6 and the 11a/11a′ split are in its §14.2.
-- **AB §n** — `specs/completed/bls-stats-spec-asbuilt.md`. The as-built system; the code
-  is unchanged since 2026-07-05.
+- **AB §n** — the as-built BLS spec. The as-built system; the code
+  is unchanged since the as-built snapshot.
 - **U** — owner decisions in the 2026-09-13 synthesis session and the owner review session that
   followed it:
   - four programs, with a closed geography and industry vocabulary "though this varies by
@@ -135,7 +135,7 @@ does not reopen claims R refuted. Locators:
     - F9–F10: the owner asked the BLS QCEW program the V5 and V14 questions, which BLS answered
       by phone on 2026-09-18; a QCEW `-` row is a true zero from 2004 (V4).
 - **T# / A#** — the session's triage rows (T1–T73) and addendum rows (A1–A19), with the owner's
-  verbatim answers. They are preserved in `specs/completed/bls-stats-spec-triage.md`; where a row
+  verbatim answers. They are preserved in the spec triage record; where a row
   conflicts with this spec, the spec governs.
 - **W-size / W-add / W-prior / W-naics** — four research passes run 2026-09-13 against live BLS
   files and local prior art. Each was followed by an independent adversarial verification pass,
@@ -226,8 +226,8 @@ Sources: T1–T4 and U. The alternatives:
 Whole files and groups to delete:
 - `engines/ep.py`, `engines/oews.py`, `enrich/cps.py`;
 - the `metadata` CLI group and the `BLS_METADATA_CACHE` variable;
-- `packages/bls-stats/src/bls_stats/tests/engines/test_ep.py`, `packages/bls-stats/src/bls_stats/tests/engines/test_oews.py`, `packages/bls-stats/src/bls_stats/tests/enrich/test_cps.py`;
-- `packages/bls-stats/src/bls_stats/tests/fixtures/ep/` and `packages/bls-stats/src/bls_stats/tests/fixtures/oews/` (including `make_fixture.py`);
+- the EP, OEWS and CPS test files;
+- the EP and OEWS fixture folders (including `make_fixture.py`);
 - the dropped-program parts of `packages/bls-stats/src/bls_stats/tests/capture_fixtures.py`;
 - the `SM`, `LN`, `OE` and `EP` series-ID layouts;
 - the docs pages, README and mkdocs entries for those programs;
@@ -245,7 +245,7 @@ remaining programs. This closes the "EP store wiring" deferred item. Discharged 
 
 *Answered 2026-09-23 at merge stage S1.2 (plan 23; owner, 2026-09-23):*
 - The rewritten quota table lives in the `bls_stats.engines.api_v2` module docstring. It keeps
-  AB §16's 2026-07-04 counts for `jolts`, `ces` and `bed`; `bed` alone (690 queries on a release
+  AB §16's counts for `jolts`, `ces` and `bed`; `bed` alone (690 queries on a release
   day) is now the decisive row. `qcew` is not counted: its source is the yearly CSV ZIP, and the
   API's `en` series are out of scope.
 - The SAE-only fixture `sm.data.sample.txt` and its test gave way to a BED flat-file sample,
@@ -558,7 +558,7 @@ keyed by the SHA-256 of the bytes as received (`wire_sha256`). In-scope artifact
 - the QCEW revisions CSV;
 - the QCEW "Schedule of News Releases and Full Data Availability" page (Req 17).
 
-**Enumerated in-scope artifacts** (stage S1.1, 2026-09-23; `specs/completed/bls-stats-merge-s1.1-findings.md`
+**Enumerated in-scope artifacts** (stage S1.1, 2026-09-23; the S1.1 findings record
 §4–§8). Transport follows P12: `www.bls.gov` through the Chrome-impersonating session, every other
 host through `httpx` with the descriptive User-Agent. Class and capturing command follow P2.
 
@@ -1456,7 +1456,7 @@ silent 404 reads as a clean reconciliation.
 
 These decide which native keys get reconstructed rows. Discharged by V3.
 
-*Answered 2026-09-27 by merge stage S2.4 (plan 31; `specs/completed/bls-stats-merge-s2.4-findings.md`
+*Answered 2026-09-27 by merge stage S2.4 (plan 31; the S2.4 findings record
 §3–§4):*
 - **Grain.** Each record is a (year, quarter, area, field) cell: the US, the 50 states, DC, Puerto
   Rico and the Virgin Islands, and five fields, which are `qtrly_estabs`, the three months'
@@ -2162,7 +2162,7 @@ archive-before-parse:*
   Sundays, so it never runs beside a cycle (Req 7a). Stage S2.2c installs it with the runner's
   move.
 
-**Schedule.** The cadence is documented in `docs/bls-stats/cli.md`; the scheduler that invokes it is out of
+**Schedule.** The cadence is documented in the CLI doc page; the scheduler that invokes it is out of
 repo.
 - daily, in order: `calendar refresh`, `ingest`, `sweep`, `errata refresh`;
 - weekly: `store maintain`.
@@ -2304,7 +2304,7 @@ append is recorded converges on its next run without a second append.
       release from 2017 Q1. The set of native keys that receive reconstructed rows is written into
       Req 17.
       *Discharged 2026-09-27 by merge stage S2.4 (plan 31): Req 17's answered open items, from the
-      seed's CSV (`specs/completed/bls-stats-merge-s2.4-findings.md` §3).*
+      seed's CSV (the S2.4 findings record §3).*
 - [x] **V4 — QCEW `-` disclosure code** (Req 21). Discharged 2026-09-21 by owner decision (F10):
       from reference year 2004 a `-` row is a true zero.
       - BLS's QCEW Questions and Answers page (checked 2026-09-13) describes a dash in 2001-forward
@@ -2371,9 +2371,9 @@ append is recorded converges on its next run without a second append.
       `99000000`, each with non-null tags. Rows whose inputs are suppressed show a null value,
       `n_suppressed > 0` and a `not_derivable_reason`.
 - [ ] **V18 — Offline suite and removal** (Reqs 2, 28). The Req 28 suite passes offline, and
-      `grep -rniE '\b(sae|cps|oews|ep)\b' packages/bls-stats/src docs/bls-stats README.md mkdocs.yml`
+      `grep -rniE '\b(sae|cps|oews|ep)\b' packages/bls-stats/src the bls-stats docs folder README.md mkdocs.yml`
       returns zero matches outside a committed allowlist file.
-      *Paths re-pointed by `specs/bls-stats-merge.md` M16 (2026-09-23, at the merge roadmap's resume after S1.1, owner; S0's fold-in missed this list): `src` and `tests` are `packages/bls-stats/src`, which also holds the moved `scripts/capture_fixtures.py`; `docs` is `docs/bls-stats`; `README.md` and `mkdocs.yml` are the workspace's merged files.*
+      *Paths re-pointed by `specs/bls-stats-merge.md` M16 (2026-09-23, at the merge roadmap's resume after S1.1, owner; S0's fold-in missed this list): `src` and `tests` are `packages/bls-stats/src`, which also holds the moved `packages/bls-stats/src/bls_stats/tests/capture_fixtures.py`; `docs` is the bls-stats docs folder; `README.md` and `mkdocs.yml` are the workspace's merged files.*
       *Removal half discharged 2026-09-23 at merge stage S1.2 (plan 23; owner, 2026-09-23):* the grep
       runs over git-tracked files only, so stale bytecode and untracked files never count, as
       the Req 28 test `packages/bls-stats/src/bls_stats/tests/test_scope_narrowing.py`.

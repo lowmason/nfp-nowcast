@@ -131,7 +131,7 @@ Imported 2026-09-22 from `lowmason/bls-stats` `specs/deferred_items.md` (`specs/
 - [x] alt-[removed] text frozen by the pure move (review Minor + own notes): the
       `packages/[removed]/src/[removed]/parity.py` module docstring (l.9–14) names
       `scripts/generate_a3_reference.py`, `scripts/run_a3_parity.py`, and "the pytest spot
-      check" without saying they live in alt-nfp-stats; the
+      check" without saying they live in the data source repository; the
       `tests/test_model_unit.py::TestBoundary` comment says tests "import data packages by
       design" (no longer true there); `scripts/gen_api_pages.py`'s `DocTarget` field comments
       use `nfp_ingest.vintage_store` as the example identifier. Deferred because `src/` had to
@@ -153,8 +153,8 @@ Imported 2026-09-22 from `lowmason/bls-stats` `specs/deferred_items.md` (`specs/
       repo goes public, (a) four links to the private stats repo 404 for the public —
       `README.md:10`, `ARCHITECTURE.md:7`, `docs/concepts/additive/overview.md:67`,
       `docs/concepts/additive/government-wedge.md:187` → use
-      https://lowmason.github.io/nfp-stats/; (b) `ARCHITECTURE.md` names the local path
-      `~/Projects/alt_nfp`; (c) `.claude/settings.json` pre-approves two
+      the documentation site's address; (b) `ARCHITECTURE.md` names the local path
+      a home-directory path; (c) `.claude/settings.json` pre-approves two
       `mcp__ccd_session_mgmt__*` tools; (d) 35 tip files (177 lines, mostly `specs/completed/`
       and the model specs) name a commercial data vendor — the consensus benchmark and
       port/deployment details — so review them first. Size: quick-fix. Revisit if: alt-[removed]'s
@@ -593,7 +593,7 @@ branch `s2.2-native-store`). None is a defect in those fixes.
 
 ## legacy-export-loss — 2026-12-13
 - [ ] The legacy export is lost (owner, 2026-12-13: "It no longer exists"). `~/alt-nfp-legacy-export/`
-      held the bridge (`store`), the history gate's `store-prev-20260618` and the golden
+      held the bridge (`store`), the history gate's `store-prev` and the golden
       fixtures `golden/a1`–`a3`. No copy survives: not under `data/`, not in Time Machine, not
       on a mounted volume. The repository `.env` now leaves `NFP_LEGACY_STORE_URI` and
       `NFP_GOLDEN_*` unset, so the bridge and golden tests skip. What it blocks:

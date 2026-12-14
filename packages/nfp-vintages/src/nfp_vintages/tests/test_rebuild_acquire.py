@@ -7,7 +7,7 @@ Unit tests (no network) cover the pure-transform functions:
 Network integration tests (``@pytest.mark.network``) fetch one real year from
 BLS and are **not run by CI**.  They must be triggered manually by the maintainer::
 
-    uv run pytest packages/nfp-vintages/tests/test_rebuild_acquire.py -m network --no-cov
+    uv run pytest packages/nfp-vintages/src/nfp_vintages/tests/test_rebuild_acquire.py -m network --no-cov
 
 CRITICAL SAFETY: no test here writes to a real/remote store.  No test calls
 ``_acquire_qcew_levels()`` or ``_acquire_qcew_size_native()`` (the full network
@@ -595,7 +595,7 @@ class TestSizeRawToNative:
 class TestAcquireLevelsNetwork:
     """Fetch ONE real QCEW area slice and validate basic shape.
 
-    Run with: ``pytest -m network packages/nfp-vintages/tests/test_rebuild_acquire.py``
+    Run with: ``pytest -m network packages/nfp-vintages/src/nfp_vintages/tests/test_rebuild_acquire.py``
     """
 
     def test_single_slice_non_empty(self):
@@ -664,7 +664,7 @@ class TestAcquireLevelsNetwork:
 class TestAcquireSizeNetwork:
     """Fetch ONE real QCEW size slice and validate basic shape + disclosure logging.
 
-    Run with: ``pytest -m network packages/nfp-vintages/tests/test_rebuild_acquire.py``
+    Run with: ``pytest -m network packages/nfp-vintages/src/nfp_vintages/tests/test_rebuild_acquire.py``
     """
 
     def test_single_size_slice_non_empty(self):

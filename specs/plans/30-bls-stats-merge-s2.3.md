@@ -4,7 +4,7 @@
 
 > Roadmap: specs/nfp-nowcast-roadmap.md, Stage S2.3 — on plan completion, tick the stage and re-validate later stages against what shipped.
 
-> 2026-12-13 (owner): the MkDocs site is removed: `docs/`, `mkdocs.yml`, the docs workflow and `scripts/gen_api_pages.py` are gone. Skip every step that edits `docs/` or runs `mkdocs build`. `interrogate` at 100% stays, as a local check (`uv run interrogate -c pyproject.toml packages`).
+> 2026-12-13 (owner): the MkDocs site is removed: the docs folder, `mkdocs.yml`, the docs workflow and the API-page generator script are gone. Skip every step that edits the docs folder or runs `mkdocs build`. `interrogate` at 100% stays, as a local check (`uv run interrogate -c pyproject.toml packages`).
 
 **Goal:** Run Stage 6 over observed and seed events, inside the routine S2.2b built, tested on
 fixture stores and probed on a scratch clone of the real root, writing nothing to the real root:
@@ -82,7 +82,7 @@ move to S2.3b, through derive-roadmap. It was not needed at planning.
   Handoff to later stages and the Rollout note.
 - `specs/bls-stats-merge-roadmap.md`: the S2.3 entry; the resume blocks after S2.2b and at S2.3's
   scope check (2026-09-25); the 14-task rule, the Conventions (V1's kit) and the Stage-spec stamp.
-- `specs/plans/completed/29-bls-stats-merge-s2.2b.md`, its Handoff: the seam, binding's kinds,
+- plan 29, its Handoff: the seam, binding's kinds,
   JOLTS's state series, CES's CPI-day vintages and the 14 GiB budget.
 - `specs/bls-stats-merge.md`: P1, P4, P8 and M13.
 - `specs/bls-stats-spec.md`: Reqs 10, 13, 15, 16 and 28; F4; V2, V10, V11 and V13.
@@ -340,7 +340,7 @@ At completion, record each of these as a `> Deviation (n):` note, with its reaso
   - "C1"–"C14" are the stage spec's requirements, and A0–A6 its amendments.
   - "Req n", "Fn" and "Vn" are the BLS spec's. "P1", "M13" and the like are the merge spec's.
   - "Stage 6" is the superseded roadmap's.
-- **The real root has one writer,** the runner at `~/Projects/alt-nfp-stats-runner`, at `b50a254`,
+- **The real root has one writer,** the runner checkout, at `b50a254`,
   which launchd runs daily at 11:00 ET (S2.2b's Rollout rule, which this stage keeps).
   - This plan only reads the real root, `data/store`. The runner does not move in this stage;
     S2.2c moves it.
@@ -416,10 +416,10 @@ At completion, record each of these as a `> Deviation (n):` note, with its reaso
 | `$P/releases/profiles.py`, `$P/tests/releases/test_profiles.py` | delete | 8 |
 | `$P/releases/feeds.py`, `$P/tests/releases/test_feeds.py`, `$P/tests/test_registry.py` | modify | 8 |
 | `$P/tests/native/test_native_v2.py` | modify: through the seam | 9 |
-| `docs/bls-stats/` (`cli.md`, `concepts/`) | modify: `release-detection.md`'s benchmark bullet (8); the pages (10) | 8, 10 |
+| the bls-stats docs folder (`cli.md`, `concepts/`) | modify: `release-detection.md`'s benchmark bullet (8); the pages (10) | 8, 10 |
 | `packages/bls-stats/CLAUDE.md`, `$P/native/reads.py`, `$P/native/catalog.py` | modify: the module map; two docstrings | 10 |
 | `specs/bls-stats-spec.md`, `specs/bls-stats-spec-roadmap.md` | modify: A1, A3, A4 (10); A0, A2, A5, A6 (11) | 10, 11 |
-| `$P/native/footprint.py`, `docs/bls-stats/concepts/vintage-model.md` | modify: the state rule the probe sets | 11 |
+| `$P/native/footprint.py`, the vintage-model doc page | modify: the state rule the probe sets | 11 |
 | `data/s0-baseline/allowed_removals.txt` (gitignored) | append: V1's kit | 8 |
 | `specs/bls-stats-merge-roadmap.md`, `specs/deferred_items.md` | modify: completion | Completion |
 | this plan, `specs/bls-stats-merge-s2.3.md` | completion markup; retire | Completion |
@@ -484,7 +484,7 @@ vintages = pl.read_delta(str(root / "ledger/file_vintage"))
 assert set(vintages["parse_state"]) == {"pending"}, set(vintages["parse_state"])
 assert vintages["release_event_id"].null_count() == vintages.height
 assert vintages["parse_error"].null_count() == vintages.height
-runner = Path.home() / "Projects/nfp-stats-runner"
+runner = Path("<runner-dir>")
 head = subprocess.run(
     ["git", "-C", str(runner), "rev-parse", "--short", "HEAD"],
     capture_output=True,
@@ -604,7 +604,7 @@ If this plan is untracked or uncommitted, STOP and ask the owner to approve the 
 - [x] **Step 2: Confirm the real root is untouched, and the runner has not moved**
 
 ```bash
-launchctl list | grep com.alt-nfp-stats.sweep
+launchctl list | grep <agent-label>
 ls data/store data/store/ledger
 ```
 
@@ -6880,7 +6880,7 @@ post-date S0's baseline need none.
 
 **Files:**
 - Delete: `$P/releases/profiles.py`, `$P/tests/releases/test_profiles.py`
-- Modify: `$P/registry.py`, `$P/releases/feeds.py`, `docs/bls-stats/concepts/release-detection.md`
+- Modify: `$P/registry.py`, `$P/releases/feeds.py`, the release-detection doc page
 - Modify: `$P/tests/releases/test_feeds.py`, `$P/tests/test_registry.py`
 - Append (gitignored): `data/s0-baseline/allowed_removals.txt`
 
@@ -7315,7 +7315,7 @@ with:
     releases.sort(key=lambda r: r.release_date)
 ```
 
-In `docs/bls-stats/concepts/release-detection.md`, replace:
+In the release-detection doc page, replace:
 
 ```markdown
   occurrence of that month strictly *before* the release date — correct across year boundaries
@@ -7364,12 +7364,12 @@ Expected:
 
 ```bash
 cat >> data/s0-baseline/allowed_removals.txt <<'EOF'
-packages/bls-stats/src/bls_stats/tests/releases/test_profiles.py::test_benchmark_counter_uses_prior_counts  # S2.3 C13: releases/profiles.py retired; benchmark counts a routine release's window cells, tested in tests/native/test_native_counters.py (plan 30)
-packages/bls-stats/src/bls_stats/tests/releases/test_profiles.py::test_ces_benchmark_release_one_row_per_ref_date  # S2.3 C13: releases/profiles.py retired; a benchmark release's window is native.footprint's, tested in tests/native/test_native_footprint.py (plan 30)
-packages/bls-stats/src/bls_stats/tests/releases/test_profiles.py::test_ces_routine_release_three_slots  # S2.3 C13: releases/profiles.py retired; CES's three routine stages are native.footprint's (plan 30)
-packages/bls-stats/src/bls_stats/tests/releases/test_profiles.py::test_jolts_ref_dates_use_last_business_day  # S2.3 C13: releases/profiles.py retired; JOLTS's ref_date rule is tested in tests/core/test_periods.py::test_ref_date_rules (plan 30)
-packages/bls-stats/src/bls_stats/tests/releases/test_profiles.py::test_qcew_q1_benchmark_pulls_prior_year  # S2.3 C13: releases/profiles.py retired; QCEW has no annual event, and its Q1 release stages the prior year (native.footprint; plan 30)
-packages/bls-stats/src/bls_stats/tests/releases/test_profiles.py::test_qcew_year_to_date_routine  # S2.3 C13: releases/profiles.py retired; QCEW's year to date is native.footprint's (plan 30)
+<profiles-test-file>::test_benchmark_counter_uses_prior_counts  # S2.3 C13: releases/profiles.py retired; benchmark counts a routine release's window cells, tested in tests/native/test_native_counters.py (plan 30)
+<profiles-test-file>::test_ces_benchmark_release_one_row_per_ref_date  # S2.3 C13: releases/profiles.py retired; a benchmark release's window is native.footprint's, tested in tests/native/test_native_footprint.py (plan 30)
+<profiles-test-file>::test_ces_routine_release_three_slots  # S2.3 C13: releases/profiles.py retired; CES's three routine stages are native.footprint's (plan 30)
+<profiles-test-file>::test_jolts_ref_dates_use_last_business_day  # S2.3 C13: releases/profiles.py retired; JOLTS's ref_date rule is tested in tests/core/test_periods.py::test_ref_date_rules (plan 30)
+<profiles-test-file>::test_qcew_q1_benchmark_pulls_prior_year  # S2.3 C13: releases/profiles.py retired; QCEW has no annual event, and its Q1 release stages the prior year (native.footprint; plan 30)
+<profiles-test-file>::test_qcew_year_to_date_routine  # S2.3 C13: releases/profiles.py retired; QCEW's year to date is native.footprint's (plan 30)
 packages/bls-stats/src/bls_stats/tests/test_registry.py::test_profiles_match_spec_table  # S2.3 C13: registry.RevisionProfile and ProgramSpec.profile retired; the reaches are native.footprint's (plan 30)
 EOF
 wc -l < data/s0-baseline/allowed_removals.txt
@@ -7381,7 +7381,7 @@ Expected: `84`.
 
 ```bash
 P=packages/bls-stats/src/bls_stats
-git add $P/registry.py $P/releases/feeds.py docs/bls-stats/concepts/release-detection.md $P/tests/releases/test_feeds.py $P/tests/test_registry.py
+git add $P/registry.py $P/releases/feeds.py <the-release-detection-doc-page> $P/tests/releases/test_feeds.py $P/tests/test_registry.py
 ```
 
 Run the producer gate (Conventions). Expected: `808 passed, 7 deselected`, and the gate's
@@ -7676,8 +7676,8 @@ script (owner default 13): A1 after Req 10's `release_events` line, A3 after Req
 paragraph, and A4 after Req 16's P8 note. A0, A2, A5 and A6 wait for the probe (Task 11).
 
 **Files:**
-- Modify: `docs/bls-stats/concepts/vintage-model.md`, `release-detection.md`, `change-log.md` and
-  `pipeline.md` beside it; `docs/bls-stats/cli.md`; `packages/bls-stats/CLAUDE.md`
+- Modify: the vintage-model doc page, `release-detection.md`, `change-log.md` and
+  `pipeline.md` beside it; the CLI doc page; `packages/bls-stats/CLAUDE.md`
 - Modify: `$P/native/reads.py`, `$P/native/catalog.py`
 - Modify: `specs/bls-stats-spec.md` (A1, A3, A4, by script)
 
@@ -7689,7 +7689,7 @@ paragraph, and A4 after Req 16's P8 note. A0, A2, A5 and A6 wait for the probe (
 
 - [x] **Step 1: Rewrite the concept pages and the CLI reference**
 
-In `docs/bls-stats/concepts/vintage-model.md`, replace:
+In the vintage-model doc page, replace:
 
 ```markdown
 | `provenance` | `observed` (captured live), `seed` (the first commit) or `reconstructed` (from an archive) |
@@ -7722,7 +7722,7 @@ occurred is read from its event's footprint, not from the log.
 
 ```
 
-In `docs/bls-stats/concepts/vintage-model.md`, replace:
+In the vintage-model doc page, replace:
 
 ```markdown
   instant* — it never creates a second event for the same release. Either way, if `v` can't
@@ -7752,7 +7752,7 @@ with:
   vintage, or a `reparse` days later all bind a vintage to the same event. A vintage whose
 ```
 
-In `docs/bls-stats/concepts/vintage-model.md`, replace:
+In the vintage-model doc page, replace:
 
 ```markdown
 reconstructed commit). See [`bls_stats.native.bind`](../../reference/bls_stats/native/bind.md)
@@ -7840,7 +7840,7 @@ a later release changes the value again, or drops it (`deleted`) or brings it ba
 
 ```
 
-In `docs/bls-stats/concepts/vintage-model.md`, replace:
+In the vintage-model doc page, replace:
 
 ```markdown
   filters to `knowledge_time <= when` first, so it can never return information published after
@@ -7865,7 +7865,7 @@ Each read admits `exact` rows only by default (`strict=True`); passing `strict=F
 `retrospective` rows — a value an archive carried after its own release. One key has at most one
 ```
 
-In `docs/bls-stats/concepts/release-detection.md`, replace:
+In the release-detection doc page, replace:
 
 ```markdown
     `ingest`'s ledger gains `skipped`, for a release that publishes no data file, and a stale
@@ -7904,7 +7904,7 @@ vintage its release event, and that event's footprint, which says what the relea
 
 ```
 
-In `docs/bls-stats/concepts/release-detection.md`, replace:
+In the release-detection doc page, replace:
 
 ```markdown
 else a schedule page, else the QCEW page. See [`calendar`](../cli.md#calendar) for the full
@@ -7945,7 +7945,7 @@ counters](vintage-model.md#footprints-and-counters).
 
 ```
 
-In `docs/bls-stats/concepts/change-log.md`, replace:
+In the change-log doc page, replace:
 
 ```markdown
 | `store/observation` | the append-only change log: one row per changed cell of a native key, at a `knowledge_time` |
@@ -7969,7 +7969,7 @@ with:
   `knowledge_time`). `unit_key` is the series ID for CES, JOLTS and BED, and QCEW's five unit
 ```
 
-In `docs/bls-stats/concepts/change-log.md`, replace:
+In the change-log doc page, replace:
 
 ```markdown
 
@@ -8018,7 +8018,7 @@ A run that dies after the append leaves the vintage `pending` with its transacti
 next diff finds it a replay, and the next commit appends nothing and finishes. A replay binds to
 ```
 
-In `docs/bls-stats/concepts/pipeline.md`, replace:
+In the pipeline doc page, replace:
 
 ```markdown
    its state unchanged) before anything commits. See
@@ -8046,7 +8046,7 @@ with:
         event;
 ```
 
-In `docs/bls-stats/concepts/pipeline.md`, replace:
+In the pipeline doc page, replace:
 
 ```markdown
    earlier `pending` vintage, as `reparse --file-vintage` can, commits nothing out of order.
@@ -8076,7 +8076,7 @@ One vintage is handled at a time, and each diff is released before the next; QCE
 one yearly ZIP at a time. Both keep peak memory under the 14 GiB budget
 ```
 
-In `docs/bls-stats/cli.md`, replace:
+In the CLI doc page, replace:
 
 ```markdown
 | [`store query`](#store-query) | Latest / as-of / all-vintages reads | Ad hoc |
@@ -8100,7 +8100,7 @@ with:
 From stage S1.3b the daily cycle is `calendar refresh`, `ingest`, then `sweep`, each run
 ```
 
-In `docs/bls-stats/cli.md`, replace:
+In the CLI doc page, replace:
 
 ```markdown
 
@@ -8124,7 +8124,7 @@ on the vintage that broke it, or commits a vintage a resolved Req 13 block faile
 selected vintage ends `parsed` or `skipped`, or none is selected; `1` some fail, are `held` or
 ```
 
-In `docs/bls-stats/cli.md`, replace:
+In the CLI doc page, replace:
 
 ```markdown
 and halts again. `resolve` writes `ledger/finding`: against the real root, run it from the
@@ -8392,7 +8392,7 @@ since the spec changed after planning.
 ```bash
 git grep -nP "S2\.3's \`classify\`|until (stage )?S2\.3\b|once S2\.3\b|\(stage S2\.3\)|S2\.3's catalog diff|profiles \(S2\.3's\)|newer of its own and the diff's" -- docs packages/bls-stats
 git grep -n "after stage S2\.3" -- docs | wc -l
-grep -c "and not before \`kt_prev(A)\`" docs/bls-stats/concepts/vintage-model.md
+grep -c "and not before \`kt_prev(A)\`" <the-vintage-model-doc-page>
 ```
 
 Expected:
@@ -8411,7 +8411,7 @@ them.
 
 ```bash
 P=packages/bls-stats/src/bls_stats
-git add docs/bls-stats/concepts/vintage-model.md docs/bls-stats/concepts/release-detection.md docs/bls-stats/concepts/change-log.md docs/bls-stats/concepts/pipeline.md docs/bls-stats/cli.md packages/bls-stats/CLAUDE.md $P/native/reads.py $P/native/catalog.py specs/bls-stats-spec.md
+git add <the-vintage-model-doc-page> <the-release-detection-doc-page> <the-change-log-doc-page> <the-pipeline-doc-page> <the-CLI-doc-page> packages/bls-stats/CLAUDE.md $P/native/reads.py $P/native/catalog.py specs/bls-stats-spec.md
 ```
 
 Run the producer gate (Conventions). Expected: `808 passed, 7 deselected`, and the gate's
@@ -8459,7 +8459,7 @@ not classify `routine` at 2026 M08.
 - Create (gitignored scratch): `data/s2.3/probe/`: the clone `store/`, `records.tsv`, `v11.json`
   and each command's output
 - Modify: `$P/native/footprint.py`, and under the national rule
-  `docs/bls-stats/concepts/vintage-model.md`
+  the vintage-model doc page
 - Modify: `specs/bls-stats-spec.md` (A0, A2, A5), `specs/bls-stats-spec-roadmap.md` (A6); this
   plan's `> Record` lines
 
@@ -8475,8 +8475,8 @@ not classify `routine` at 2026 M08.
 
 ```bash
 TZ=America/New_York date '+%F %T %Z'
-launchctl list | grep com.alt-nfp-stats.sweep
-git -C ~/Projects/nfp-stats-runner rev-parse --short HEAD
+launchctl list | grep <agent-label>
+git -C <runner-dir> rev-parse --short HEAD
 uv run --offline python - <<'EOF'
 from datetime import UTC, datetime
 
@@ -8508,7 +8508,7 @@ session: the JOLTS half gates the Exit, and Task 12 follows Task 11. If only CES
 captured`, go on: C11's CES half goes to S2.2c, and Step 6 says so.
 
 > Record (2026-09-25, 21:37 EDT), the first attempt, after Tasks 0–10 (`02ea61e`–`fced34b` on
-> `s2.3-classify`): `2026-09-25 21:37:09 EDT`; `-	0	com.alt-nfp-stats.sweep`; `b50a254`;
+> `s2.3-classify`): `2026-09-25 21:37:09 EDT`; `-	0	<agent-label>`; `b50a254`;
 > `jolts/jt.data.1.AllItems: not yet captured`; `ces/ce.data.0.AllCESSeries: not yet captured`.
 > STOP (checkpoint): Task 11 resumes at this step after the runner's 11:00 ET cycle on
 > 2026-09-29, and records its own five lines here.
@@ -8817,7 +8817,7 @@ JOLTS_STATE_RULE: str = "national"
 national's routine stages and SA tolerance."""
 ```
 
-and, under the national rule only, in `docs/bls-stats/concepts/vintage-model.md` replace:
+and, under the national rule only, in the vintage-model doc page replace:
 
 ```markdown
 it, and the terminal stage beyond the reach — CES 2, JOLTS 1 (its state family 0, under the
@@ -8841,7 +8841,7 @@ Then stage the edit and run the producer gate (Conventions):
 ```bash
 P=packages/bls-stats/src/bls_stats
 git add $P/native/footprint.py
-git add docs/bls-stats/concepts/vintage-model.md
+git add <the-vintage-model-doc-page>
 ```
 
 Expected: `808 passed, 7 deselected`, the same count under either rule, and the gate's
@@ -9186,10 +9186,10 @@ after any fix.
 - [ ] **Step 6: Confirm the real root, the runner, the kit, the amendments and the tree**
 
 ```bash
-git -C ~/Projects/nfp-stats-runner log --oneline -1
+git -C <runner-dir> log --oneline -1
 wc -l < data/s0-baseline/allowed_removals.txt
 git grep -c "plan 30" -- specs/bls-stats-spec.md specs/bls-stats-spec-roadmap.md
-grep -c "and not before \`kt_prev(A)\`" docs/bls-stats/concepts/vintage-model.md
+grep -c "and not before \`kt_prev(A)\`" <the-vintage-model-doc-page>
 ls data/s2.3/probe/store
 git status --short
 ```
@@ -9228,7 +9228,7 @@ Run these after Task 12, in this order, on the branch.
        or, when nothing was deferred, `**Status: COMPLETE (<D>)** — executed via <skill>; nothing
        deferred`.
    - **`specs/deferred_items.md`.** Tick plan 29's M4 item, "Review Minor (plan 29 final review,
-     M4): `docs/bls-stats/concepts/vintage-model.md`'s out-of-cycle join text omits…", with
+     M4): the vintage-model doc page's out-of-cycle join text omits…", with
      `- [x]`, and add this line under its existing notes:
 
      ```markdown
@@ -9249,7 +9249,7 @@ Run these after Task 12, in this order, on the branch.
    - Add these lines under its ROUTING line, with `<rule>` the state rule Task 11 set:
 
      ```markdown
-           > Stage S2.3: COMPLETE (<D>) — implemented by plan 30 (specs/plans/completed/30-bls-stats-merge-s2.3.md). V11's probe is plan 30, Task 11, and the BLS spec's V11 (A5): the JOLTS state family takes the <rule> rule. Its Handoff section names what S2.2c, S2.3b and S6.1 consume: the seam's `classify`, the permanent counters S2.2c writes, and C11's CES half if Task 11 handed it over.
+           > Stage S2.3: COMPLETE (<D>) — implemented by plan 30 (specs/plans/30-bls-stats-merge-s2.3.md). V11's probe is plan 30, Task 11, and the BLS spec's V11 (A5): the JOLTS state family takes the <rule> rule. Its Handoff section names what S2.2c, S2.3b and S6.1 consume: the seam's `classify`, the permanent counters S2.2c writes, and C11's CES half if Task 11 handed it over.
            > Next: resume the roadmap.
      ```
 
@@ -9266,14 +9266,14 @@ Run these after Task 12, in this order, on the branch.
    - Then retire the plan and the stage spec together (Exit 9):
      - Mark the spec complete at top: insert, above its `**Status: APPROVED (owner,
        2026-09-25).**` line,
-       `**Status: COMPLETE (<D>)** — implemented by plan 30 (specs/plans/completed/30-bls-stats-merge-s2.3.md).`
+       `**Status: COMPLETE (<D>)** — implemented by plan 30 (specs/plans/30-bls-stats-merge-s2.3.md).`
        and a blank line.
      - Then move both, stage the spec's new lines, which `git mv` leaves unstaged, and commit:
 
        ```bash
        git mv specs/plans/30-bls-stats-merge-s2.3.md specs/plans/completed/
        git mv specs/bls-stats-merge-s2.3.md specs/completed/
-       git add specs/completed/bls-stats-merge-s2.3.md
+       git add specs/bls-stats-merge-s2.3.md
        git commit -m "chore(specs): retire plan 30"
        ```
 
@@ -9309,7 +9309,7 @@ The stage spec's Handoff section stands. This plan adds what the build settled.
     S2.2c writes follow it and are permanent. V11's annual half, at the first post-`T₀` M01
     release, sets the state family's annual reach (the stage spec's Handoff).
   - **The way out** of Req 13's blocks is `findings resolve`, then `reparse --file-vintage`
-    (`docs/bls-stats/cli.md`). N2 and N3 stay hard, so a vintage they block needs a code or data
+    (the CLI doc page). N2 and N3 stay hard, so a vintage they block needs a code or data
     fix, not a resolve.
 - **S2.3b:**
   - `native.footprint.footprint` and `prints_of` are pure, and `native.counters.counters(event,

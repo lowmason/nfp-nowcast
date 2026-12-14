@@ -1,7 +1,7 @@
 # bls-stats
 
-The BLS producer of this workspace. It was merged into the earlier nfp-stats workspace on
-2026-09 (`specs/bls-stats-merge.md` M1, M2) and came here as a snapshot import.
+The BLS producer of this workspace. It came here as a snapshot import
+(`specs/bls-stats-merge.md` M1, M2).
 
 ## Overview
 

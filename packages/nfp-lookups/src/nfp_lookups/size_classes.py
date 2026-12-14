@@ -1,4 +1,4 @@
-"""QCEW establishment size-class schemes (``specs/size_classes.md``).
+"""QCEW establishment size-class schemes (the size-classes spec).
 
 Four nested aggregation schemes over the nine native QCEW establishment size
 classes (``size_code`` ``'1'``-``'9'``, assigned by March employment):

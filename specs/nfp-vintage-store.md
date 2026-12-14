@@ -29,7 +29,7 @@ This spec synthesizes one description and three reviews:
   (**M C4**), component step or limitation (**M C4 lim1**), component open
   question (**M C4.Q1**), structural relation (**M R3**), cross-component
   assumption (**M A7**), and system-level open question (**M Q-S3**).
-- **Reviews** — `specs/nfp-vintage-store-review-claude.md` (**CL**),
+- **Reviews** — the Claude review of the vintage-store spec (**CL**),
   `…-review-gemini.md` (**GM**), and `…-review-chatgpt.md` (**CG**). None was
   produced through the describe-critique prompt, so none carries C-numbers. CL
   numbers its findings F1–F15 and answers every open question in its §E; those
@@ -483,7 +483,7 @@ discharged by bullets 1–4; bullet 1 blocks the design branch of R7 and R8.
    selects R7's branch. **This SHALL be obtained before R7 and R8 are
    designed.**
    *Discharged 2026-09-27 by `specs/bls-stats-merge.md` V13 (merge stage S2.4, plan 31;
-   `specs/completed/bls-stats-merge-s2.4-findings.md` §8): the BLS revisions CSV recovers
+   the S2.4 findings record §8): the BLS revisions CSV recovers
    as-published total-covered values from 2017 Q1. Per industry, the archived singlefiles hold each
    year's terminal prints as published for 2017 and 2019–2025, and 2026 Q1's first print; Wayback
    captures would add prints for 39 quarters, raising 32 quarters' verdicts, but only through

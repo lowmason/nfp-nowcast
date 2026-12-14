@@ -14,6 +14,7 @@ dependencies = [
     "lxml>=5.0",
     "beautifulsoup4>=4.12",
     "boto3>=1.35",
+    "botocore>=1.35",
 ]
 
 [project.scripts]
@@ -26,3 +27,20 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/bls_stats"]
 exclude = ["src/bls_stats/tests"]
+
+[dependency-groups]
+test = [
+    "pytest>=7.0.0",
+]
+
+[tool.deptry]
+known_first_party = ["bls_stats", "capture_doubles", "native_doubles", "seed_doubles", "store_doubles"]
+
+[tool.deptry.package_module_name_map]
+curl-cffi = "curl_cffi"
+python-dotenv = "dotenv"
+beautifulsoup4 = "bs4"
+
+[tool.deptry.per_rule_ignores]
+# unused: candidate for the D4 ruling (plan task 18)
+DEP002 = ["lxml"]

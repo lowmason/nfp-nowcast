@@ -5,7 +5,7 @@
 | **Status** | Approved by the owner on the written spec (2026-12-13) |
 | **Decided by** | Lowell Mason (owner), 2026-12-13 |
 | **Next step** | writing-plans, in a fresh session, against this file |
-| **Amended** | 2026-12-13 (owner): the MkDocs site is removed, so the `docs/bls-stats/` edits and the `mkdocs build` check below no longer apply. `interrogate` at 100% stays. |
+| **Amended** | 2026-12-13 (owner): the MkDocs site is removed, so the bls-stats docs folder edits and the `mkdocs build` check below no longer apply. `interrogate` at 100% stays. |
 | **Amends** | `specs/bls-stats-spec.md` Req 1; `specs/bls-stats-merge.md` (BED's rows); `specs/bls-stats-merge-roadmap.md` (a new stage S2.2d, and S4b withdrawn). Plan 32 (S2.2c) is not changed. |
 
 ## Intent
@@ -77,7 +77,7 @@ The work fails, even if the tests pass, if any of these happen:
 ## Constraints
 
 - **The live root has one writer, the runner.** It is pinned at `b50a254`, and it sweeps all
-  four programs each day at 11:00 ET. It changes code only through `scripts/promote_runner.sh`
+  four programs each day at 11:00 ET. It changes code only through the runner promotion script
   (plan 32, ADR 0002).
 - **The archive cannot be backfilled.** A missed BLS release cannot be re-captured later.
   Before the removal, BED is captured as normal.
@@ -153,7 +153,7 @@ About 22 source files, 29 test files and 11 fixtures name BED today.
 - Req 1 says three programs, with a dated note that BED was dropped on 2026-12-13 and why.
 - BED-only requirements and verifications (V7's BED re-run, BLS V9, BED's rows in the inputs
   and geography tables) are marked withdrawn, not deleted, so their history reads.
-- Remove BED from `docs/bls-stats/` (`index.md`, `cli.md` and the `concepts/` pages), and from
+- Remove BED from the bls-stats docs folder (`index.md`, `cli.md` and the `concepts/` pages), and from
   `packages/bls-stats/CLAUDE.md`.
 
 **Runner.** Nothing changes until the next normal promotion past S2.2d. From then on the daily
@@ -196,7 +196,7 @@ cycle captures three programs.
 
 - `uv run ruff check .`, `uv run pytest -m "not network" --no-cov`, `uv run --group docs
   mkdocs build --strict` and `interrogate` at 100% all pass.
-- `git grep -n -i -w -E "bed|bd"` over `packages/bls-stats` and `docs/bls-stats` returns only
+- `git grep -n -i -w -E "bed|bd"` over `packages/bls-stats` and the bls-stats docs folder returns only
   the retired-program skip and its test. Over `specs/`, it returns only dated history.
 - `git grep -n -i -E "ces_state|sae|\bSM\b|state.and.area"` over `packages/nfp-*` returns
   nothing.

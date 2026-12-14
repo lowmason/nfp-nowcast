@@ -1,7 +1,7 @@
 """A5 competitors: each maps (ref_month, as_of) -> predicted change_k.
 
 Competitors are scored against the first-print target across the T-7 and T-1
-regimes (``specs/a5_real_competitors.md``). The protocol is keyed on
+regimes (the A5 real-competitors spec). The protocol is keyed on
 ref_month + as_of so the same adapters extend to supersector series later
 (B1) without a rebuild.
 """
