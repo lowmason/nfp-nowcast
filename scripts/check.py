@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import gzip
 import hashlib
 import json
 import os
@@ -52,6 +53,15 @@ BLS_FIXTURES = ROOT / "packages" / "bls-stats" / "src" / "bls_stats" / "tests" /
 LABSTAT_PROGRAMS = {"bd": "bed", "ce": "ces", "jt": "jolts"}
 #: LABSTAT fixtures the data parser does not accept, with the reason.
 LABSTAT_SKIPPED = {"bd.series.sample.txt": "a series file, not a data file"}
+#: Archive LABSTAT data blobs (gzipped) -> the `program` argument, as the DATA map of
+#: `test_native_labstat.py` passes it.
+ARCHIVE_LABSTAT = {
+    "ces/ce.data.0.AllCESSeries.gz": "ces",
+    "jolts/jt.data.1.AllItems.gz": "jolts",
+    "bed/bd.data.1.AllItems.gz": "bed",
+}
+#: Archive QCEW ZIPs parsed by `parse_qcew`, as `test_native_qcew.py` reads them.
+ARCHIVE_QCEW = ("qcew/2025_qtrly_singlefile.zip", "qcew/2025_q1_by_size.zip")
 #: Feed file stem (before the first dot) -> the `program` argument of `parse_feed`,
 #: as `test_feeds.py` passes it.
 FEED_PROGRAMS = {"empsit": "ces", "jolts": "jolts", "cewbd": "bed", "cewqtr": "qcew"}
@@ -63,7 +73,14 @@ TYPER_CLIS = {
 }
 #: Console scripts captured as plain stdout of `--help` (no Click group to walk).
 PLAIN_CLIS = ("nfp-nowcast",)
-HELP_TERMINAL = {"COLUMNS": "100", "LINES": "50", "NO_COLOR": "1", "TERM": "dumb"}
+HELP_TERMINAL = {
+    "COLUMNS": "100",
+    "LINES": "50",
+    "NO_COLOR": "1",
+    "TERM": "dumb",
+    "LC_ALL": "C.UTF-8",
+    "LANG": "C.UTF-8",
+}
 HELP_BASE_DIR = "/nonexistent/nfp-base"
 SCRUBBED_PREFIXES = ("NFP_", "BLS_", "FRED_", "AWS_")
 SCRUBBED_NAMES = ("FORCE_COLOR", "CLICOLOR_FORCE", "PYTHONPATH")
@@ -183,6 +200,14 @@ def bls_goldens() -> dict[str, str]:
         goldens[f"bls/feeds/{path.name}"] = records_hash(parse_feed(path.read_bytes(), program))
     ics = BLS_FIXTURES / "calendar" / "bls.ics"
     goldens[f"bls/calendar/{ics.name}"] = records_hash(parse_ics(ics.read_bytes()))
+    archive = BLS_FIXTURES / "archive"
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, program in sorted(ARCHIVE_LABSTAT.items()):
+            data = Path(tmp) / "data"
+            data.write_bytes(gzip.decompress((archive / name).read_bytes()))
+            goldens[f"bls/archive/{name}"] = frame_hash(parse_labstat(data, program))
+    for name in ARCHIVE_QCEW:
+        goldens[f"bls/archive/{name}"] = frame_hash(parse_qcew(archive / name))
     return goldens
 
 
