@@ -947,6 +947,9 @@ git ls-files -s <refresh-dev-store-script> <promote-runner-script> | cut -c1-6
 git commit -m "Add the dev-store and promotion scripts, with their tests (plan 32, Task 1)"
 ```
 
+> Record (D3, D9, 18:00 ET): Task 1 is committed as 8 commits (`1b68c71` to `ffe011b`). The module holds 77 test cases, not 26: review rounds added 51 tests and 63 mutants, all caught, and all 77 fail on the revert. The producer suite gives 911 passed, 4 skipped, 7 deselected (`B0p+77`), so every later `+26` and `+30` row of the gates table is 51 higher. Three review findings changed the scripts from the text in Steps 3 and 4, by ruling: both scripts trim trailing slashes from the live root, `refresh_dev_store.sh` resolves the live root and DEST with `pwd -P` and checks the slot and the agent again after the copy, and `move` compares the trimmed resolved root. The scripts in the repository govern; the text in Steps 3 and 4 is the first draft. `status` and `doctor` have no test.
+
+
 Expected: `A` for the three files, and `100755` twice.
 
 ---
