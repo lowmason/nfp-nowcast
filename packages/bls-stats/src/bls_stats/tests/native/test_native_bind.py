@@ -27,7 +27,7 @@ from bls_stats.native.bind import (
 from bls_stats.native.events import ReleaseEvent, put_event
 from bls_stats.registry import REGISTRY
 from native_doubles import archived_store, live_root
-from seed_doubles import RUN, log_run
+from seed_doubles import PLAN_25_SIZES, PLAN_25_T0, RUN, log_run
 
 EASTERN = ZoneInfo("America/New_York")
 TOLERANCE = timedelta(hours=6)
@@ -404,24 +404,11 @@ def test_every_program_binds_within_six_hours() -> None:
     assert {spec.tolerance for spec in REGISTRY.values()} == {timedelta(hours=6)}
 
 
-PLAN_25_T0 = {
-    "ces": datetime(2026, 9, 23, 22, 46, 59, 324222, tzinfo=UTC),
-    "jolts": datetime(2026, 9, 23, 22, 47, 43, 397748, tzinfo=UTC),
-    "bed": datetime(2026, 9, 23, 22, 48, 43, 487450, tzinfo=UTC),
-    "qcew": datetime(2026, 9, 23, 22, 55, 15, 669427, tzinfo=UTC),
-}
-
-
 @pytest.mark.real_store
 def test_the_real_seed_is_plan_25s_run() -> None:
     """C18's seed check: the real root's seed is plan 25's run, 83 vintages, at its T₀s."""
     root = live_root()
     seeds = {program: seed_of(root, program) for program in REGISTRY}
     assert {seed.run_id for seed in seeds.values()} == {RUN}
-    assert {program: len(seed.members) for program, seed in seeds.items()} == {
-        "ces": 8,
-        "jolts": 11,
-        "bed": 15,
-        "qcew": 49,
-    }
+    assert {program: len(seed.members) for program, seed in seeds.items()} == PLAN_25_SIZES
     assert {program: seed.t0 for program, seed in seeds.items()} == PLAN_25_T0
