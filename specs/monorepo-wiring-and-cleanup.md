@@ -3,7 +3,7 @@
 > For agentic workers: REQUIRED NEXT SKILL: writing-plans — plan this spec as one plan. It is not
 > a roadmap stage, and no roadmap is derived from it.
 
-**Status: DRAFT, awaiting the owner's approval of this file (2026-12-13).** Brainstormed with the
+**Status: APPROVED (owner, 2026-12-13), on the written spec.** Brainstormed with the
 owner. Each owner answer is in "Owner decisions". Each choice the author made alone is in
 "Author's calls", for the owner to check.
 
