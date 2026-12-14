@@ -336,13 +336,18 @@ def test_both_scripts_refuse_when_one_key_is_missing(
     assert (result.returncode, result.stderr, result.stdout) == (2, expected, "")
 
 
-def test_refresh_refuses_a_relative_destination(world: dict[str, Path]) -> None:
-    """A destination that is not absolute is refused before anything is made."""
+def test_refresh_refuses_a_relative_destination(
+    world: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A destination that is not absolute is refused before anything is made. The script runs
+    from the temporary directory, so a wrong version cannot clone into the checkout."""
+    monkeypatch.chdir(world["tmp"])
     result = _run(world, "refresh_dev_store.sh", "clones/rehearsal")
     assert (result.returncode, result.stderr) == (
         2,
         "STOP: clones/rehearsal is not an absolute path\n",
     )
+    assert not (world["tmp"] / "clones").exists()
 
 
 @pytest.mark.parametrize("inside", ["", "clone"])
