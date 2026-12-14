@@ -1,0 +1,384 @@
+{
+  "provenance": {
+    "generator": "scripts/regen_golden_rebuild.py (deleted 2026-12-13)",
+    "generated_on": "2026-09-21",
+    "store_uri": "s3://example-bucket/store",
+    "repo_commit": "cd72f24f952d3cdc9b65f5c4330c166ced40fbd4",
+    "polars_version": "1.41.2",
+    "numpy_version": "2.3.5",
+    "start_year": 2017,
+    "end_year": 2026,
+    "divergence": "rebuilt store (s3://example-bucket/store-rebuild): 2017+ history (vs frozen-ref 2012+), QCEW reconstructed crosswalk values, ownership/00-anchor/NSA store schema normalized to PANEL_SCHEMA by transform_to_panel (panel columns unchanged; values + row counts differ). Oct-2025 shutdown delayed the Sep+Oct CES prints, shifting the ref_date-gap expected-failure from 2026-02-12 (frozen ref) to 2026-01-12 (rebuilt; 2026-02-12 backfills). 2026-09-21 re-baseline: benchmark restatements are masked from censored panels (model spec \u00a77.2), removing the 41-50 cross-generation 2017-01 rows per A1 horizon; A2 calendars now start 2017-02 (T-1; cyclical z-scores re-centred over that window)."
+  },
+  "fixtures": {
+    "asof_2020-05-12": {
+      "as_of_ref": "2020-05-12",
+      "scalars": {
+        "T": 39,
+        "n_years": 4,
+        "n_ces_vintages": 3
+      },
+      "dates_first": "2017-02-12",
+      "dates_last": "2020-04-12",
+      "ces_vintage_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "cyclical_present": [
+        "claims_c",
+        "jolts_c"
+      ],
+      "cyclical_none": [],
+      "array_names": [
+        "ces_nsa_obs",
+        "ces_nsa_vintage_idx",
+        "ces_sa_obs",
+        "ces_sa_vintage_idx",
+        "claims_c",
+        "era_idx",
+        "g_ces_nsa",
+        "g_ces_sa",
+        "g_qcew",
+        "jolts_c",
+        "month_of_year",
+        "qcew_is_m2",
+        "qcew_noise_mult",
+        "qcew_obs",
+        "year_of_obs"
+      ],
+      "panel_rows": 3442,
+      "sha256_npz": "f1a3ab884dd3650afb5eb4e7b20965e6603647c9080b64048746eb82985f7c69",
+      "sha256_levels": "c8bf78d23af8bf91522d9a0f9a2751abc871193bddcbdcda6ae8aae6badc1f91",
+      "sha256_panel": "2db098a03571e4c94a3f0f5f45b6c33450d4bc9c8f7753f516e22b085e21d97f"
+    },
+    "asof_2023-07-12": {
+      "as_of_ref": "2023-07-12",
+      "scalars": {
+        "T": 77,
+        "n_years": 7,
+        "n_ces_vintages": 3
+      },
+      "dates_first": "2017-02-12",
+      "dates_last": "2023-06-12",
+      "ces_vintage_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "cyclical_present": [
+        "claims_c",
+        "jolts_c"
+      ],
+      "cyclical_none": [],
+      "array_names": [
+        "ces_nsa_obs",
+        "ces_nsa_vintage_idx",
+        "ces_sa_obs",
+        "ces_sa_vintage_idx",
+        "claims_c",
+        "era_idx",
+        "g_ces_nsa",
+        "g_ces_sa",
+        "g_qcew",
+        "jolts_c",
+        "month_of_year",
+        "qcew_is_m2",
+        "qcew_noise_mult",
+        "qcew_obs",
+        "year_of_obs"
+      ],
+      "panel_rows": 7086,
+      "sha256_npz": "7b36663f64616c3dae578fb09b7649c3405e760572f2d94d3b97ae37a7e3311f",
+      "sha256_levels": "da3010fb01b34f4dfcee298a5c04b1ce3f2cb5f960951494e90658d1e93ede57",
+      "sha256_panel": "7f8f13b6612516f0d91f23321df8398a9bfa185bda74968173ce6a3f503465c3"
+    },
+    "asof_2024-09-12": {
+      "as_of_ref": "2024-09-12",
+      "scalars": {
+        "T": 91,
+        "n_years": 8,
+        "n_ces_vintages": 3
+      },
+      "dates_first": "2017-02-12",
+      "dates_last": "2024-08-12",
+      "ces_vintage_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "cyclical_present": [
+        "claims_c",
+        "jolts_c"
+      ],
+      "cyclical_none": [],
+      "array_names": [
+        "ces_nsa_obs",
+        "ces_nsa_vintage_idx",
+        "ces_sa_obs",
+        "ces_sa_vintage_idx",
+        "claims_c",
+        "era_idx",
+        "g_ces_nsa",
+        "g_ces_sa",
+        "g_qcew",
+        "jolts_c",
+        "month_of_year",
+        "qcew_is_m2",
+        "qcew_noise_mult",
+        "qcew_obs",
+        "year_of_obs"
+      ],
+      "panel_rows": 8450,
+      "sha256_npz": "9ae946b3357f5b453d7825b1bfb6934e4b7a11e7d99f54ca94a57120a705d23b",
+      "sha256_levels": "fda82f81e1bf263b4d7ba58ef671052c7f54dd738e1ca60ce91f2596f95d71bf",
+      "sha256_panel": "9829773b7c53292d1c8c889325be49e07fcf77755a18bdb86896ebfff78eb071"
+    },
+    "asof_2024-12-12": {
+      "as_of_ref": "2024-12-12",
+      "scalars": {
+        "T": 94,
+        "n_years": 8,
+        "n_ces_vintages": 3
+      },
+      "dates_first": "2017-02-12",
+      "dates_last": "2024-11-12",
+      "ces_vintage_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "cyclical_present": [
+        "claims_c",
+        "jolts_c"
+      ],
+      "cyclical_none": [],
+      "array_names": [
+        "ces_nsa_obs",
+        "ces_nsa_vintage_idx",
+        "ces_sa_obs",
+        "ces_sa_vintage_idx",
+        "claims_c",
+        "era_idx",
+        "g_ces_nsa",
+        "g_ces_sa",
+        "g_qcew",
+        "jolts_c",
+        "month_of_year",
+        "qcew_is_m2",
+        "qcew_noise_mult",
+        "qcew_obs",
+        "year_of_obs"
+      ],
+      "panel_rows": 8735,
+      "sha256_npz": "68cb2871f97ee75dac8444b732b221fc72e04560a207e63f8a3e8c686377c730",
+      "sha256_levels": "0905f129e4f2fac7025bd74518d63aafc8f47ee2d1177d210b8e478a391ed874",
+      "sha256_panel": "d55e2b7604cf6327db721940d94cb495f6508c3e36a65c523f30c05156a02eae"
+    },
+    "asof_2025-02-12": {
+      "as_of_ref": "2025-02-12",
+      "scalars": {
+        "T": 96,
+        "n_years": 9,
+        "n_ces_vintages": 3
+      },
+      "dates_first": "2017-02-12",
+      "dates_last": "2025-01-12",
+      "ces_vintage_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "cyclical_present": [
+        "claims_c",
+        "jolts_c"
+      ],
+      "cyclical_none": [],
+      "array_names": [
+        "ces_nsa_obs",
+        "ces_nsa_vintage_idx",
+        "ces_sa_obs",
+        "ces_sa_vintage_idx",
+        "claims_c",
+        "era_idx",
+        "g_ces_nsa",
+        "g_ces_sa",
+        "g_qcew",
+        "jolts_c",
+        "month_of_year",
+        "qcew_is_m2",
+        "qcew_noise_mult",
+        "qcew_obs",
+        "year_of_obs"
+      ],
+      "panel_rows": 8857,
+      "sha256_npz": "48783ffbea242c034f69cd17d8baa057216c8730bf43800071f63df0f234fb72",
+      "sha256_levels": "a7dfe452bebe185990d5bc47b5011274324498af128d01a54fd7620b711c95fd",
+      "sha256_panel": "ad0229a7d67885e7f26b3538c9903180257b3d810b3c180b95cdd15512a42b12"
+    },
+    "asof_2025-03-12": {
+      "as_of_ref": "2025-03-12",
+      "scalars": {
+        "T": 97,
+        "n_years": 9,
+        "n_ces_vintages": 3
+      },
+      "dates_first": "2017-02-12",
+      "dates_last": "2025-02-12",
+      "ces_vintage_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "cyclical_present": [
+        "claims_c",
+        "jolts_c"
+      ],
+      "cyclical_none": [],
+      "array_names": [
+        "ces_nsa_obs",
+        "ces_nsa_vintage_idx",
+        "ces_sa_obs",
+        "ces_sa_vintage_idx",
+        "claims_c",
+        "era_idx",
+        "g_ces_nsa",
+        "g_ces_sa",
+        "g_qcew",
+        "jolts_c",
+        "month_of_year",
+        "qcew_is_m2",
+        "qcew_noise_mult",
+        "qcew_obs",
+        "year_of_obs"
+      ],
+      "panel_rows": 9020,
+      "sha256_npz": "7bf0a6c653ba86754382eea5baf14eac66859498f1cbb44f4b879e09d0aef794",
+      "sha256_levels": "fccd06faacd66d3c92a72440ad78365b65201fd83d987758de0c2eb4852ca840",
+      "sha256_panel": "b601172901f3010198c480519f66071da863dec1598fca3073d4df82697e3450"
+    },
+    "asof_2025-07-12": {
+      "as_of_ref": "2025-07-12",
+      "scalars": {
+        "T": 101,
+        "n_years": 9,
+        "n_ces_vintages": 3
+      },
+      "dates_first": "2017-02-12",
+      "dates_last": "2025-06-12",
+      "ces_vintage_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "cyclical_present": [
+        "claims_c",
+        "jolts_c"
+      ],
+      "cyclical_none": [],
+      "array_names": [
+        "ces_nsa_obs",
+        "ces_nsa_vintage_idx",
+        "ces_sa_obs",
+        "ces_sa_vintage_idx",
+        "claims_c",
+        "era_idx",
+        "g_ces_nsa",
+        "g_ces_sa",
+        "g_qcew",
+        "jolts_c",
+        "month_of_year",
+        "qcew_is_m2",
+        "qcew_noise_mult",
+        "qcew_obs",
+        "year_of_obs"
+      ],
+      "panel_rows": 9366,
+      "sha256_npz": "077d81fb94f29b8de9f2eaad94840b3ed2c4dbee35d4aa7b06957c78011011bd",
+      "sha256_levels": "67fb5e2233707207127a4087ac6f6afa8a327311c96b062f788f2c11a045d005",
+      "sha256_panel": "7a9415bd94e5572b2c93aa2411d9519f12031b22c65cf162fba9d8319652d0e4"
+    },
+    "asof_2025-11-12": {
+      "as_of_ref": "2025-11-12",
+      "scalars": {
+        "T": 105,
+        "n_years": 9,
+        "n_ces_vintages": 3
+      },
+      "dates_first": "2017-02-12",
+      "dates_last": "2025-10-12",
+      "ces_vintage_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "cyclical_present": [
+        "claims_c",
+        "jolts_c"
+      ],
+      "cyclical_none": [],
+      "array_names": [
+        "ces_nsa_obs",
+        "ces_nsa_vintage_idx",
+        "ces_sa_obs",
+        "ces_sa_vintage_idx",
+        "claims_c",
+        "era_idx",
+        "g_ces_nsa",
+        "g_ces_sa",
+        "g_qcew",
+        "jolts_c",
+        "month_of_year",
+        "qcew_is_m2",
+        "qcew_noise_mult",
+        "qcew_obs",
+        "year_of_obs"
+      ],
+      "panel_rows": 9592,
+      "sha256_npz": "da94e7df957788387fd6cd457c4056734cc1d1d9fae58a7dec10525286c32549",
+      "sha256_levels": "b05546e1c349e3773538178de7d2b702a7848629310f52e0e745d3ac989a87f6",
+      "sha256_panel": "4196898c0a49f88dfd2ba2c109fe2af0ee8730340884059fbe9dc6094602a93f"
+    },
+    "asof_2026-02-12": {
+      "as_of_ref": "2026-02-12",
+      "scalars": {
+        "T": 108,
+        "n_years": 10,
+        "n_ces_vintages": 3
+      },
+      "dates_first": "2017-02-12",
+      "dates_last": "2026-01-12",
+      "ces_vintage_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "cyclical_present": [
+        "claims_c",
+        "jolts_c"
+      ],
+      "cyclical_none": [],
+      "array_names": [
+        "ces_nsa_obs",
+        "ces_nsa_vintage_idx",
+        "ces_sa_obs",
+        "ces_sa_vintage_idx",
+        "claims_c",
+        "era_idx",
+        "g_ces_nsa",
+        "g_ces_sa",
+        "g_qcew",
+        "jolts_c",
+        "month_of_year",
+        "qcew_is_m2",
+        "qcew_noise_mult",
+        "qcew_obs",
+        "year_of_obs"
+      ],
+      "panel_rows": 9997,
+      "sha256_npz": "7f505995eab5d0953cb72e5ad877abbd1c6a537cc58aa9640d5faeef12e4ef3f",
+      "sha256_levels": "fdc3ab11121111796fb6240ee0bda68f35ff411f558985f9f8bc9b2168ede052",
+      "sha256_panel": "de42f5af10d70f81884a509cab66740e6bb31d61876933e7813bf5a87a2e4cce"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+# Data and secrets — data/ holds downloads, stores and pipeline artifacts; never committed
+data/
+.env
+.project.env
+output/
+*.nc
+
+# OS junk
+.DS_Store
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Test and coverage artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+
+# BLS download cache (BLSHttpClient default cache_dir = .cache/bls)
+.cache/
+
+# Local scratch notebooks
+scratch.ipynb
+
+# Local Claude Code settings (personal; .claude/settings.json is shared)
+.claude/settings.local.json

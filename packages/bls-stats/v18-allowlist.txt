@@ -1,0 +1,25 @@
+# BLS V18 allowlist (specs/bls-stats-spec.md V18; merge stage S1.2, plan 23).
+# One entry per line: a tracked path, which exempts the whole file, or a tracked path,
+# a tab and one exact line of that file (surrounding whitespace ignored).
+packages/bls-stats/src/bls_stats/tests/test_scope_narrowing.py
+packages/bls-stats/src/bls_stats/tests/core/test_config.py	monkeypatch.setenv("BLS_S3_UNSAFE_RENAME", "true")
+packages/bls-stats/src/bls_stats/tests/core/test_config.py	monkeypatch.setenv("BLS_METADATA_CACHE", "/nowhere/meta")
+# The Employment Situation feed as BLS served it: its subtitle links www.bls.gov/cps/ (plan 26).
+packages/bls-stats/src/bls_stats/tests/fixtures/feeds/empsit.live.xml
+# Merge stage S2.1's archived fixtures are compressed blobs, not text: V18's grep reads their bytes,
+# and chance byte runs spell its tokens (plan 27).
+packages/bls-stats/src/bls_stats/tests/fixtures/archive/bed/bd.data.1.AllItems.gz
+packages/bls-stats/src/bls_stats/tests/fixtures/archive/bed/bd.industry.gz
+packages/bls-stats/src/bls_stats/tests/fixtures/archive/bed/bd.series.gz
+packages/bls-stats/src/bls_stats/tests/fixtures/archive/bed/bd.sizeclass.gz
+packages/bls-stats/src/bls_stats/tests/fixtures/archive/bed/bd.state.gz
+packages/bls-stats/src/bls_stats/tests/fixtures/archive/ces/ce.data.0.AllCESSeries.gz
+packages/bls-stats/src/bls_stats/tests/fixtures/archive/ces/ce.industry.gz
+packages/bls-stats/src/bls_stats/tests/fixtures/archive/ces/ce.series.gz
+packages/bls-stats/src/bls_stats/tests/fixtures/archive/jolts/jt.data.1.AllItems.gz
+packages/bls-stats/src/bls_stats/tests/fixtures/archive/jolts/jt.industry.gz
+packages/bls-stats/src/bls_stats/tests/fixtures/archive/jolts/jt.series.gz
+packages/bls-stats/src/bls_stats/tests/fixtures/archive/jolts/jt.sizeclass.gz
+packages/bls-stats/src/bls_stats/tests/fixtures/archive/jolts/jt.state.gz
+packages/bls-stats/src/bls_stats/tests/fixtures/archive/qcew/2025_q1_by_size.zip
+packages/bls-stats/src/bls_stats/tests/fixtures/archive/qcew/2025_qtrly_singlefile.zip

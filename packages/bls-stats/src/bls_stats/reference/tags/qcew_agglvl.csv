@@ -1,0 +1,25 @@
+agglvl_code,industry_type,geographic_type,own_codes
+10,total,national,0
+11,total,national,1 2 3 5
+12,domain,national,1 2 3 5
+13,supersector,national,1 2 3 5
+14,sector,national,1 2 3 5
+15,subsector,national,1 2 3 5
+16,industry_group,national,1 2 3 5
+21,total,national,5
+22,domain,national,5
+23,supersector,national,5
+24,sector,national,5
+25,subsector,national,5
+26,industry_group,national,5
+50,total,state,0
+51,total,state,1 2 3 5
+52,domain,state,1 2 3 5
+53,supersector,state,1 2 3 5
+54,sector,state,1 2 3 5
+55,subsector,state,1 2 3 5
+56,industry_group,state,1 2 3 5
+61,total,state,5
+62,domain,state,5
+63,supersector,state,5
+64,sector,state,5

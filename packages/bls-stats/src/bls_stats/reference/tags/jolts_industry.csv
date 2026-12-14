@@ -1,0 +1,29 @@
+industry_code,industry_type,composite,note
+000000,total,false,
+100000,total_private,false,
+110099,supersector,false,not a composite: exactly CES supersector 10 (Req 4)
+230000,supersector,false,a single-sector supersector (CES 20)
+300000,supersector,false,
+320000,sector,false,
+340000,sector,false,
+400000,supersector,false,
+420000,sector,false,
+440000,sector,false,
+480099,sector,true,transportation and warehousing and utilities: CES 43 + 44 (Req 4)
+510000,supersector,false,a single-sector supersector (CES 50)
+510099,supersector,false,not a composite: exactly CES supersector 55 (Req 4)
+520000,sector,false,
+530000,sector,false,
+540099,supersector,false,not a composite: exactly CES supersector 60 (Req 4)
+600000,supersector,false,
+610000,sector,false,
+620000,sector,false,
+700000,supersector,false,
+710000,sector,false,
+720000,sector,false,
+810000,supersector,false,a single-sector supersector (CES 80)
+900000,supersector,false,
+910000,sector,false,
+920000,sector,true,state and local government: CES 92 + 93 (Req 4)
+923000,subsector,true,state and local government education (Req 4)
+929000,subsector,true,state and local government excluding education (Req 4)
