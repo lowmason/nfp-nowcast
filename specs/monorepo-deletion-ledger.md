@@ -1,6 +1,6 @@
 # Monorepo deletion ledger
 
-One row per removal or per kept exception, for the work in `specs/monorepo-wiring-and-cleanup.md`.
+One row per removal or per kept exception, for the work in `specs/completed/monorepo-wiring-and-cleanup.md`.
 A tool hit is a candidate, not a verdict. A removal needs all three conditions of the spec's
 evidence rule. A moved test puts `old path → new path` in Item.
 

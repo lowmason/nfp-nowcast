@@ -533,8 +533,8 @@ FENCE = re.compile(r"^(```|~~~)")
 W13_EXEMPT_FILES = (
     "specs/monorepo-deletion-ledger.md",
     "specs/monorepo-baseline.md",
-    "specs/monorepo-wiring-and-cleanup.md",
-    "specs/plans/33-monorepo-wiring-and-cleanup.md",
+    "specs/completed/monorepo-wiring-and-cleanup.md",
+    "specs/plans/completed/33-monorepo-wiring-and-cleanup.md",
     "specs/deferred_items.md",
 )
 W13_EXEMPT_DIRS = ("specs/monorepo-baseline/",)

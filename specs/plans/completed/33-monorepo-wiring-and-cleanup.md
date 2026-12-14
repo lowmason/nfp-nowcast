@@ -10,7 +10,7 @@
 
 **Tech Stack:** uv workspace, pytest, ruff, deptry, vulture, interrogate, GitHub Actions, Python 3.12 stdlib for the docs level.
 
-**Spec:** `specs/monorepo-wiring-and-cleanup.md`
+**Spec:** `specs/completed/monorepo-wiring-and-cleanup.md`
 
 ## Outline
 

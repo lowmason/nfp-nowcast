@@ -3,7 +3,11 @@
 > For agentic workers: REQUIRED NEXT SKILL: writing-plans — plan this spec as one plan. It is not
 > a roadmap stage, and no roadmap is derived from it.
 
-**Status: APPROVED (owner, 2026-12-13), on the written spec.** Brainstormed with the
+**Status: COMPLETE (2026-12-14)** — implemented by plan 33
+(`specs/plans/completed/33-monorepo-wiring-and-cleanup.md`). Deferred items are in
+`specs/deferred_items.md`, section `33-monorepo-wiring-and-cleanup`.
+
+Approved by the owner on 2026-12-13, on the written spec. Brainstormed with the
 owner. Each owner answer is in "Owner decisions". Each choice the author made alone is in
 "Author's calls", for the owner to check.
 
