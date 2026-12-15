@@ -2005,6 +2005,8 @@ cd <W> && git add specs/plans/32-bls-stats-merge-s2.2c.md && git diff --cached -
 git commit -m "Record the merge (plan 32, Task 7)"
 ```
 
+> Record (D10, 22:30 ET): pull request 3 merged as `X` = `bf04cfd` after its checks passed (`changes`, `docs`, `code` on two runs, including Linux). Auto-merge was unavailable, because the base branch requires no checks, so I merged by hand with the merge method. The remote branch is gone. `<checkout>` is a clean `main` at `X`, its offline sync gave no error, `X`'s code equals `T`'s, both scripts are `-rwxr-xr-x`, and `status` shows the agent idle with the plist's runner at `b50a254`. The records branch `s2.2c-records` starts at `X`. `status` names the plist's runner, not `R0`, so the old runner shows until Task 10's `move`.
+
 ---
 
 ### Task 8: The pause, the rollback clone and the seed commit
