@@ -74,6 +74,10 @@ Req 10 (the declared `t_max_*`, the kinds and the three footprint columns), Req 
 blocks), Req 16 (the breaker's denominator), Req 28 (the duality property) and V11 (the state
 family's routine half). Answered: Stage 6's five open questions.
 
+**Updated 2026-12-15 by merge stage S2.2c** (plan 32): Stage 5's live steps. The seed commit,
+`reparse` and the first promotion ran on the live root. The Rollout note's interim rule ended, and
+the dev-store split (ADR 0001) and the promotion procedure (ADR 0002) now govern the live root.
+
 bls-stats narrows from eight BLS programs to four: QCEW, CES national, JOLTS and BED. It gains the
 capability the repo exists for: **CES-coded panels of QCEW, JOLTS and BED**, with CES national as
 the anchor. The panels are keyed on CES's own 8-digit industry codes, carry size classes, and cover
@@ -2546,6 +2550,13 @@ as this paragraph describes, tested on fixtures and rehearsed on a scratch clone
 root. Stage S2.2c runs them on the real root after stage S2.3, then moves the runner. Until then,
 no `bls-stats` writer runs from `main` outside pytest unless `NFP_STORE_URI` names a scratch
 path in the same command. `backfill` and `gaps` now require a capture root.
+
+*Amended 2026-12-15 by merge stage S2.2c (plan 32):* the live root was seeded at plan 25's `T₀`s,
+and its pending vintages were parsed, through `scripts/promote_runner.sh run` from `main` at the
+merge of plan 32 (`bf04cfd`). The runner was re-homed into this repository and promoted to that
+commit, and the daily agent now runs the Sunday `store maintain` line. The interim rule above
+ended with that promotion. The single-writer rule stands: the live root has one writer, the
+agent, and any other write runs with the agent paused (ADR 0002).
 
 **Cut-over from local to S3** (Req 7a; Owner decisions, F7 and #13). The interim local store gives
 way to the AWS S3 bucket through one command, `store cutover --to URI` (Req 26).

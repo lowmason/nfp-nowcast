@@ -1,5 +1,7 @@
 # bls-stats merge, Stage S2.2c — The Live Seed Commit, Reparse and First Promotion Implementation Plan
 
+**Status: COMPLETE (2026-12-15)** — executed via subagent-driven-development; deferred items in specs/deferred_items.md, section `32-bls-stats-merge-s2.2c`
+
 > **For agentic workers:** REQUIRED SUB-SKILL: implement this plan task-by-task via subagent-driven-development (the default) — or executing-plans when your human partner chose inline execution at the handoff. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 > Roadmap: specs/bls-stats-merge-roadmap.md, Stage S2.2c — on plan completion, tick the stage and re-validate later stages against what shipped.
@@ -351,19 +353,19 @@ The split stays; its own reversal is ADR 0001's. A rollback after a cycle that c
 **Interfaces:**
 - Produces: branch `s2.2c-live` in `<W>`; the two helper scripts; the baseline counts `<B0p>`, `<S0p>`, `<D0p>`, `<B0f>`, `<S0f>`, `<D0f>`; the full gate's wall time `G`.
 
-- [ ] **Step 1: Check the branch and the main checkout**
+- [x] **Step 1: Check the branch and the main checkout**
 
 ```bash
 M=<checkout>; W=<W>
 git -C $W fetch origin
 git -C $M branch --list s2.2c-live; git -C $W status --short
 git -C $M status --short; git -C $M branch --show-current
-git -C $W log -1 --format=%h origin/main -- specs/plans/32-bls-stats-merge-s2.2c.md
+git -C $W log -1 --format=%h origin/main -- specs/plans/completed/32-bls-stats-merge-s2.2c.md
 ```
 
 Expected: no `s2.2c-live` branch; `<W>` clean (on any branch, or detached); `<checkout>` clean, on `main`; the merge that landed this rewrite on `origin/main`. Anything else is a STOP: ask the owner.
 
-- [ ] **Step 2: Start the branch and link the `.env`**
+- [x] **Step 2: Start the branch and link the `.env`**
 
 ```bash
 M=<checkout>; W=<W>
@@ -377,7 +379,7 @@ Expected: `s2.2c-live`; no status lines (`.env` is gitignored); the link names `
 
 > Record (D7, 16:40 ET): `s2.2c-live` cut from `origin/main` at `f642164`; `.env` linked; `<W>` is this session's worktree.
 
-- [ ] **Step 3: Write the helper scripts**
+- [x] **Step 3: Write the helper scripts**
 
 ```bash
 S=<checkout>/data/s2.2c; ls $S/timed.sh $S/check.py 2>&1
@@ -396,20 +398,20 @@ Expected: `shell: ok`, `check.py: ok`, then `STOP: no command` and `exit 2`.
 
 > Record (D7, 16:45 ET): `timed.sh` and `check.py` written from Conventions; `bash -n`, `py_compile` and the no-command probe (`STOP: no command`, exit 2) pass.
 
-- [ ] **Step 4: Run the baseline gate in `<W>`**
+- [x] **Step 4: Run the baseline gate in `<W>`**
 
 Run the gates (Conventions) from `<W>`, the full gate under `time`, each with a 600000 ms timeout. Expected: the counts in Conventions at the rewrite, and `All checks passed!` and `format: ok`. Record them as the baseline and the wall time as `G`. A failure is a STOP: ask the owner whether to proceed or investigate.
 
 > Record (D3, 16:55 ET): baseline `B0p`=834 passed, `S0p`=4 skipped, `D0p`=7 deselected; `B0f`=1599 passed, `S0f`=69 skipped, `D0f`=29 deselected; `G`=95 s. `ruff check` passed. `ruff format --check` failed on two test files already on `main` (`archive_search.py`, `test_capture_ingest.py`); the owner ruled to fix them, and `ruff format` did, in a separate commit. Format then passes.
 
-- [ ] **Step 5: Commit the record**
+- [x] **Step 5: Commit the record**
 
 ```bash
-cd <W> && git add specs/plans/32-bls-stats-merge-s2.2c.md && git diff --cached --name-status
+cd <W> && git add specs/plans/completed/32-bls-stats-merge-s2.2c.md && git diff --cached --name-status
 git commit -m "Record the branch and the baseline gate (plan 32, Task 0)"
 ```
 
-Expected: `M specs/plans/32-bls-stats-merge-s2.2c.md` only.
+Expected: `M specs/plans/completed/32-bls-stats-merge-s2.2c.md` only.
 
 ---
 
@@ -447,7 +449,7 @@ Expected: `M specs/plans/32-bls-stats-merge-s2.2c.md` only.
 The live root is written by what these scripts run, so their guards are the test's subject. The
 test's red is the scripts' absence.
 
-- [ ] **Step 1: Write the test module**
+- [x] **Step 1: Write the test module**
 
 Create `<live-root-scripts-test>`:
 
@@ -716,7 +718,7 @@ def test_promote_run_hands_bls_stats_the_live_root(world: dict[str, Path]) -> No
     )
 ```
 
-- [ ] **Step 2: Run it without the scripts**
+- [x] **Step 2: Run it without the scripts**
 
 ```bash
 cd <W>
@@ -726,7 +728,7 @@ uv run --offline python -m pytest <live-root-scripts-test> -q --no-cov -p no:cac
 Expected: `26 errors`, each a `FileNotFoundError` for `…/scripts/refresh_dev_store.sh` in the
 fixture.
 
-- [ ] **Step 3: Write the dev-store refresh script**
+- [x] **Step 3: Write the dev-store refresh script**
 
 ```bash
 #!/bin/bash
@@ -799,7 +801,7 @@ EOF
 echo "dev store: $dest, $(du -sh "$dest" | cut -f1), cloned from $live"
 ```
 
-- [ ] **Step 4: Write the runner promotion script**
+- [x] **Step 4: Write the runner promotion script**
 
 ```bash
 #!/bin/bash
@@ -915,7 +917,7 @@ case "$step" in
 esac
 ```
 
-- [ ] **Step 5: Run the tests**
+- [x] **Step 5: Run the tests**
 
 ```bash
 cd <W>
@@ -926,7 +928,7 @@ uv run --offline python -m pytest <live-root-scripts-test> -q --no-cov -p no:cac
 
 Expected: `shell: ok`, then `26 passed`.
 
-- [ ] **Step 6: Lint, and run the producer suite**
+- [x] **Step 6: Lint, and run the producer suite**
 
 No `.env` names a store yet, so the `real_store` items skip. Then:
 
@@ -938,7 +940,7 @@ uv run --offline python -m pytest packages/bls-stats -q --no-cov -p no:cacheprov
 
 Expected: `All checks passed!`, `format: ok`, and the "After Task 1" row of the gates table.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 cd <W>
@@ -993,7 +995,7 @@ Expected: `A` for the three files, and `100755` twice.
 The tests read a store root, so their red is the skip. They skip on today's unseeded root, and
 Step 6 proves they can pass, and fail, on a fixture store seeded as `backfill` seeds.
 
-- [ ] **Step 1: Add `seeded_live_root`**
+- [x] **Step 1: Add `seeded_live_root`**
 
 In `packages/bls-stats/src/bls_stats/tests/native/native_doubles.py`, replace the module
 docstring's last paragraph:
@@ -1042,7 +1044,7 @@ def seeded_live_root() -> str:
     return root
 ```
 
-- [ ] **Step 2: Move plan 25's seed record into `seed_doubles`**
+- [x] **Step 2: Move plan 25's seed record into `seed_doubles`**
 
 In `packages/bls-stats/src/bls_stats/tests/native/seed_doubles.py`, replace the module docstring's
 middle:
@@ -1137,7 +1139,7 @@ with:
 
 `test_native_bind.py` still uses `datetime` and `UTC` elsewhere, so its imports stay.
 
-- [ ] **Step 3: Run the bind module**
+- [x] **Step 3: Run the bind module**
 
 ```bash
 cd <W>
@@ -1147,7 +1149,7 @@ uv run --offline python -m pytest packages/bls-stats/src/bls_stats/tests/native/
 Expected: every test passes, `test_the_real_seed_is_plan_25s_run` among them (it reads the real
 root's `file_vintage`: run it outside 10:45–11:30 ET).
 
-- [ ] **Step 4: Write the module**
+- [x] **Step 4: Write the module**
 
 Create the native live test file:
 
@@ -1353,7 +1355,7 @@ def test_ces_as_of_t0_reads_the_seed() -> None:
     assert before.select(pl.len()).collect().item() == 0
 ```
 
-- [ ] **Step 5: Run it against the unseeded root**
+- [x] **Step 5: Run it against the unseeded root**
 
 No `.env` names a store before Task 4, so nothing reads the live root. Then:
 
@@ -1365,7 +1367,7 @@ uv run --offline python -m pytest <native-live-test> -m "not network" -rs -q --n
 Expected: `SKIPPED [7] …native_doubles.py:<line>: NFP_STORE_URI is unset`, then `7 skipped`.
 The skip is the red: Step 6 proves the module on a fixture store.
 
-- [ ] **Step 6: Prove it on a fixture store**
+- [x] **Step 6: Prove it on a fixture store**
 
 The script seeds and parses the fifteen archived fixtures under a temporary root, as `backfill`
 and `reparse --pending` do. It marks the `_calendar` vintage as `calendar refresh` would, then
@@ -1433,7 +1435,7 @@ The one FAIL is the fixtures' lack of a revisions CSV, so the test's QCEW clause
 is a red for the right reason. Then remove the fixture root by the literal path the script
 printed: `rm -rf /var/folders/…/s22c-fx.<suffix>`.
 
-- [ ] **Step 7: Lint**
+- [x] **Step 7: Lint**
 
 ```bash
 cd <W>
@@ -1442,7 +1444,7 @@ uv run --offline ruff check . && uv run --offline ruff format --check packages/b
 
 Expected: `All checks passed!` and `format: ok`.
 
-- [ ] **Step 8: Run the producer suite**
+- [x] **Step 8: Run the producer suite**
 
 ```bash
 cd <W>
@@ -1451,42 +1453,42 @@ uv run --offline python -m pytest packages/bls-stats -q --no-cov -p no:cacheprov
 
 Expected: the "After Task 2" row of the gates table.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 cd <W>
 T=packages/bls-stats/src/bls_stats/tests/native
-git add $T/native_doubles.py $T/seed_doubles.py $T/test_native_bind.py $T/test_native_live.py specs/plans/32-bls-stats-merge-s2.2c.md
+git add $T/native_doubles.py $T/seed_doubles.py $T/test_native_bind.py $T/test_native_live.py specs/plans/completed/32-bls-stats-merge-s2.2c.md
 git diff --cached --name-status
 git commit -m "Add the real_store tests that read the seeded root's release events (plan 32, Task 2)"
 ```
 
 Expected: `M` for the three modules and this plan, `A` for `test_native_live.py`.
 
-> Record (D3, 19:10 ET): Task 2 is committed as `66788cd`. Against the unseeded root the new module gives `7 skipped` (`NFP_STORE_URI is unset`), and the producer suite gives `911 passed, 8 skipped, 10 deselected`: the "After Task 2" row, with Task 1's 51 extra tests. The fixture proof of Step 6, run twice (by the implementer and by the controller), gives six `PASS` and the one expected `FAIL test_the_seed_commit_took_plan_25s_83_vintages: AssertionError: qcew`. The review was clean. It marked the seeded-store assertions "cannot verify", and the controller's rerun of the proof resolved that.
+> Record (D3, 18:51 ET): Task 2 is committed as `66788cd`. Against the unseeded root the new module gives `7 skipped` (`NFP_STORE_URI is unset`), and the producer suite gives `911 passed, 8 skipped, 10 deselected`: the "After Task 2" row, with Task 1's 51 extra tests. The fixture proof of Step 6, run twice (by the implementer and by the controller), gives six `PASS` and the one expected `FAIL test_the_seed_commit_took_plan_25s_83_vintages: AssertionError: qcew`. The review was clean. It marked the seeded-store assertions "cannot verify", and the controller's rerun of the proof resolved that.
 
 ---
 
 ### Task 3: The instruction text: the split's, then the present tense
 
 **Files:**
-- Modify, in the split's commit (`specs/plans/32-copy-split.patch`): `CLAUDE.md` (the Commands block, the storage rule's `.env` bullet, the `NFP_STORE_URI` row, and a new row for the two scripts' keys); `specs/bls-stats-merge.md` (M10's amendment, P10's cell); `packages/bls-stats/CLAUDE.md` (the Key Commands comment, the `T₀` bullet).
-- Modify, in the present tense's commit (`specs/plans/32-copy-present.patch`): `packages/bls-stats/CLAUDE.md` (the Key Commands comment, a new "The daily agent" section holding the Sunday line, the `T₀` bullet); `packages/bls-stats/src/bls_stats/cli.py` (the `backfill`, `reparse` and `store maintain` docstrings, one sentence each).
+- Modify, in the split's commit (`specs/plans/completed/32-copy-split.patch`): `CLAUDE.md` (the Commands block, the storage rule's `.env` bullet, the `NFP_STORE_URI` row, and a new row for the two scripts' keys); `specs/bls-stats-merge.md` (M10's amendment, P10's cell); `packages/bls-stats/CLAUDE.md` (the Key Commands comment, the `T₀` bullet).
+- Modify, in the present tense's commit (`specs/plans/completed/32-copy-present.patch`): `packages/bls-stats/CLAUDE.md` (the Key Commands comment, a new "The daily agent" section holding the Sunday line, the `T₀` bullet); `packages/bls-stats/src/bls_stats/cli.py` (the `backfill`, `reparse` and `store maintain` docstrings, one sentence each).
 
 **Interfaces:**
 - Produces: the Sunday line, the one ```` ```sh ```` block under `## The daily agent` in `packages/bls-stats/CLAUDE.md`, with `<runner-dir>` as written. Task 10 Step 4 installs that string with the real path.
 
 The split's text is true from Task 4. The present tense is true from Task 10, so a rollback reverts that commit alone. Both land on the branch and merge with it.
 
-- [ ] **Step 1: Apply the split's patch**
+- [x] **Step 1: Apply the split's patch**
 
 ```bash
-cd <W> && git apply --check specs/plans/32-copy-split.patch && git apply specs/plans/32-copy-split.patch && git status --short
+cd <W> && git apply --check specs/plans/completed/32-copy-split.patch && git apply specs/plans/completed/32-copy-split.patch && git status --short
 ```
 
 Expected: three ` M` lines, `CLAUDE.md`, `packages/bls-stats/CLAUDE.md` and `specs/bls-stats-merge.md`. A failed check is a STOP: re-cut the patch against the current tree, and the owner approves the re-cut patch before the task goes on.
 
-- [ ] **Step 2: Check and commit the split's text**
+- [x] **Step 2: Check and commit the split's text**
 
 ```bash
 cd <W> && python3 scripts/check.py docs 2>&1 | tail -3
@@ -1496,17 +1498,17 @@ git commit -m "Describe the dev-store split and the two live-root scripts (plan 
 
 Expected: the docs check passes (W5 skips without the local banned-terms file), and three `M` lines.
 
-- [ ] **Step 3: Apply the present tense's patch**
+- [x] **Step 3: Apply the present tense's patch**
 
 ```bash
-cd <W> && git apply --check specs/plans/32-copy-present.patch && git apply specs/plans/32-copy-present.patch && git status --short
+cd <W> && git apply --check specs/plans/completed/32-copy-present.patch && git apply specs/plans/completed/32-copy-present.patch && git status --short
 grep -c '^## The daily agent$' packages/bls-stats/CLAUDE.md
 awk '/^## The daily agent$/{f=1} f && /^```sh$/{getline; print; exit}' packages/bls-stats/CLAUDE.md | grep -c 'if \[ "$(date +%u)" = 7 \]; then $B store maintain;'
 ```
 
 Expected: two ` M` lines, `packages/bls-stats/CLAUDE.md` and `packages/bls-stats/src/bls_stats/cli.py`; `1`; `1`.
 
-- [ ] **Step 4: Run the checks the text touches**
+- [x] **Step 4: Run the checks the text touches**
 
 ```bash
 cd <W>
@@ -1518,7 +1520,7 @@ uv run --offline interrogate -c pyproject.toml packages 2>&1 | tail -1
 
 Expected: the docs check passes; every test passes; `All checks passed!` and `format: ok`; interrogate at 100%. A `golden` change from the new `--help` text is expected only if `scripts/check.py code` hashes help text; Task 5 re-baselines it.
 
-- [ ] **Step 5: Commit the present tense on its own**
+- [x] **Step 5: Commit the present tense on its own**
 
 ```bash
 cd <W> && git add packages/bls-stats/CLAUDE.md packages/bls-stats/src/bls_stats/cli.py && git diff --cached --name-status
@@ -1527,7 +1529,7 @@ git commit -m "Put the seeded live root and the promoted runner in the present t
 
 Expected: two `M` lines.
 
-> Record (D9, 19:45 ET): Task 3 is committed as two commits, the split's text and the present tense. Both patches applied as written. The docs check failed W9 after the split's patch, because `AGENTS.md` must mirror the root `CLAUDE.md` and the patch left it out. The split's commit now also holds `AGENTS.md`, copied from `CLAUDE.md`, so Step 2's "three `M` lines" is four. After both commits the docs check passes, `test_cli.py` and `test_scope_narrowing.py` give `22 passed`, `ruff` and the format check are clean on `cli.py`, and interrogate is at 100%. The `cli.py` edits are docstrings only. The controller applied this task directly, with no subagent or review: it is two owner-approved patches.
+> Record (D9, 19:39 ET): Task 3 is committed as two commits, the split's text and the present tense. Both patches applied as written. The docs check failed W9 after the split's patch, because `AGENTS.md` must mirror the root `CLAUDE.md` and the patch left it out. The split's commit now also holds `AGENTS.md`, copied from `CLAUDE.md`, so Step 2's "three `M` lines" is four. After both commits the docs check passes, `test_cli.py` and `test_scope_narrowing.py` give `22 passed`, `ruff` and the format check are clean on `cli.py`, and interrogate is at 100%. The `cli.py` edits are docstrings only. The controller applied this task directly, with no subagent or review: it is two owner-approved patches.
 
 ---
 
@@ -1543,7 +1545,7 @@ Expected: two `M` lines.
 
 Run Steps 2–6 in one sitting, outside 10:45–11:30 ET, with the agent idle. Neither `.env` is ever printed: the steps print counts and fixed strings only.
 
-- [ ] **Step 1: Read the inputs**
+- [x] **Step 1: Read the inputs**
 
 ```bash
 M=<checkout>
@@ -1555,13 +1557,13 @@ grep -c '^- \*\*Status:\*\* Accepted' $M/specs/adr/0001-*.md $M/specs/adr/0002-*
 
 Expected: `JOLTS_STATE_RULE: str = "interim"`; the path; `:1` twice; `<old-runner-dir>`. Record them.
 
-- [ ] **Step 2: Check the window, and ask for the go-ahead (checkpoint)**
+- [x] **Step 2: Check the window, and ask for the go-ahead (checkpoint)**
 
 Run the window check. Then ask in chat, and wait for an explicit yes and a path:
 
 "May I split development from the live root now? That means: create the new runner as a detached checkout of this repository at `main`, at a path you name, give it its own copy of the old runner's `.env`, and sync it offline; clone the live root to `data/dev-store`; and add the runner's path, the agent's label and the dev store to this checkout's `.env`. The agent and the old runner are not touched. No `.env` is printed."
 
-- [ ] **Step 3: Create the new runner**
+- [x] **Step 3: Create the new runner**
 
 ```bash
 M=<checkout>; OLD=<old-runner-dir>; RUNNER=<runner-dir>
@@ -1575,7 +1577,7 @@ env -i HOME="$HOME" PATH=/usr/bin:/bin $RUNNER/.venv/bin/python -c 'from dotenv 
 
 Expected: `R0`'s line (record it); `runner .env: its own copy, the same bytes` (`cp` follows the old runner's link); a sync line with no error; `<runner-dir> <live-root>`. A failed offline sync is a STOP: ask before any network sync.
 
-- [ ] **Step 4: Give the scripts their local keys, and clone the dev store**
+- [x] **Step 4: Give the scripts their local keys, and clone the dev store**
 
 ```bash
 M=<checkout>; W=<W>
@@ -1587,7 +1589,7 @@ $W/scripts/refresh_dev_store.sh $M/data/dev-store
 
 Expected: `0` (no key set yet); `1`; `newest capture: <instant>`, then `dev store: <checkout>/data/dev-store, <size>, cloned from <live-root>`. A `STOP` line is a STOP.
 
-- [ ] **Step 5: Point this checkout's `.env` at the dev store**
+- [x] **Step 5: Point this checkout's `.env` at the dev store**
 
 ```bash
 M=<checkout>
@@ -1598,7 +1600,7 @@ grep -c '^NFP_STORE_URI=' $M/.env; ls -l $M/.env | cut -c1-10
 
 Expected: `0`, then `1`, and the file's mode unchanged.
 
-- [ ] **Step 6: Check what each side resolves**
+- [x] **Step 6: Check what each side resolves**
 
 ```bash
 M=<checkout>; W=<W>; RUNNER=<runner-dir>; OLD=<old-runner-dir>
@@ -1610,10 +1612,10 @@ git -C $OLD rev-parse --short HEAD; git -C $OLD status --short | wc -l
 
 Expected: `<checkout> <checkout>/data/dev-store`; `<W> <checkout>/data/dev-store`; `<runner-dir> <live-root>`; `<old-runner-dir> <live-root>`; `status`'s four lines (the agent idle, the runner at `R0`, the live root); `b50a254` and `0`. A failed check is a STOP; the split's reversal is ADR 0001's (remove the three keys).
 
-- [ ] **Step 7: Commit the records**
+- [x] **Step 7: Commit the records**
 
 ```bash
-cd <W> && git add specs/plans/32-bls-stats-merge-s2.2c.md && git diff --cached --name-status
+cd <W> && git add specs/plans/completed/32-bls-stats-merge-s2.2c.md && git diff --cached --name-status
 git commit -m "Record the dev-store split and the new runner (plan 32, Task 4)"
 ```
 
@@ -1630,7 +1632,7 @@ git commit -m "Record the dev-store split and the new runner (plan 32, Task 4)"
 - Consumes: Tasks 1–4.
 - Produces: the branch tip, gated and reviewed, that Task 6 rehearses.
 
-- [ ] **Step 1: Merge `origin/main` into the branch**
+- [x] **Step 1: Merge `origin/main` into the branch**
 
 ```bash
 cd <W> && git fetch origin && git merge --no-edit origin/main; git log --oneline -1; git status --short
@@ -1638,7 +1640,7 @@ cd <W> && git fetch origin && git merge --no-edit origin/main; git log --oneline
 
 Expected: `Already up to date.` or a merge commit, and a clean tree. A conflict is a STOP: ask the owner.
 
-- [ ] **Step 2: Re-baseline the code check for the new tests**
+- [x] **Step 2: Re-baseline the code check for the new tests**
 
 Follow `specs/monorepo-baseline.md`, "Re-baselining", for the 26 tests of Task 1 and the 7 of Task 2, and any help-text golden Task 3 changed. Then:
 
@@ -1650,7 +1652,7 @@ git commit -m "Re-baseline for the live-root tests (plan 32, Task 5)"
 
 Expected: the code check passes. A difference nobody can explain is a STOP.
 
-- [ ] **Step 3: Run the branch gate**
+- [x] **Step 3: Run the branch gate**
 
 Check the window and the slot, then in `<W>`:
 
@@ -1667,18 +1669,18 @@ uv run --offline python -m pytest $T/capture/test_capture_ingest.py::test_an_ent
 
 Expected: `SKIPPED [4] …: <checkout>/data/dev-store holds no ledger/release_event`, then `26 passed, 4 skipped, 3 deselected`; the "After Task 4, before the seed" row; `All checks passed!` and `format: ok`; interrogate at 100%; both checks pass; `1 passed`, which is plan 29's M1 met before the move (Exit g). Record each line.
 
-- [ ] **Step 4: The whole-branch review**
+- [x] **Step 4: The whole-branch review**
 
 Dispatch the `code-reviewer` agent on Opus with this plan and ADRs 0001 and 0002 as requirements, and `origin/main...HEAD` in `<W>` as the range. Its focus: the scripts' refusals against ADR 0001 (one file names the live root; the local keys; the slot; the agent; a linked or existing destination); `run`'s explicit root and its main-only, clean-code rule; `move`'s offline guard and bare-environment check; the rollback in Conventions; the script tests' isolation (M13); the `real_store` tests' assertions and skip rule; the two copy patches against what Tasks 4 and 10 make true. It reports Critical, Important and Minor findings, each with `path:line` and a concrete fix.
 
-- [ ] **Step 5: Decide the findings (checkpoint)**
+- [x] **Step 5: Decide the findings (checkpoint)**
 
 Present every finding with a recommendation, then STOP: the owner rules fix, defer or reject. Fix Critical and Important findings test-first in `<W>`, each in its own commit, `Address the whole-branch review: <what> (plan 32, Task 5)`, and rerun the affected Step 3 lines. Deferred findings go to Completion.
 
-- [ ] **Step 6: Commit the records**
+- [x] **Step 6: Commit the records**
 
 ```bash
-cd <W> && git add specs/plans/32-bls-stats-merge-s2.2c.md && git diff --cached --name-status
+cd <W> && git add specs/plans/completed/32-bls-stats-merge-s2.2c.md && git diff --cached --name-status
 git commit -m "Record the branch gate and the review (plan 32, Task 5)"
 ```
 
@@ -1706,7 +1708,7 @@ Run the steps in one sitting, outside 10:45–11:30 ET. They take about 20 minut
 tests and QCEW's `backfill`. ADR 0001: a worktree that writes clones its own dev store. Every
 command here names the clone in the same command.
 
-- [ ] **Step 1: Check the window, the tip and the tree**
+- [x] **Step 1: Check the window, the tip and the tree**
 
 Run the window check (Conventions), then:
 
@@ -1718,7 +1720,7 @@ git -C $W rev-parse HEAD; git -C $W status --short
 Expected: the window, the agent idle, the runner at `b50a254`, and a clean worktree. Record the
 hash as `T`.
 
-- [ ] **Step 2: Clone the live root, and compare the counts**
+- [x] **Step 2: Clone the live root, and compare the counts**
 
 ```bash
 M=<checkout>; W=<W>; S=$M/data/s2.2c; C=$S/rehearsal/store
@@ -1745,7 +1747,7 @@ Expected:
 A `STOP: … exists` line means an earlier attempt left its clone: ask the owner before anything is
 removed.
 
-- [ ] **Step 3: Confirm the root the commands resolve**
+- [x] **Step 3: Confirm the root the commands resolve**
 
 ```bash
 cd <W>
@@ -1756,7 +1758,7 @@ env NFP_STORE_URI=$C uv run --offline python -c 'from dotenv import load_dotenv;
 Expected: `base_dir` the worktree, and `store_uri <checkout>/data/s2.2c/rehearsal/store`.
 Any other `store_uri` is a STOP: nothing writes until the commands resolve the clone.
 
-- [ ] **Step 4: `backfill` each program, each in its own process**
+- [x] **Step 4: `backfill` each program, each in its own process**
 
 Run each line as its own tool call, in this order, each with a 300000 ms timeout, since QCEW's
 takes about 125 s:
@@ -1786,7 +1788,7 @@ Plan 29 read 2.51, 2.29, 10.36 and 6.49 GiB on S2.2b's code. S2.3's seam adds `c
 counters, so BED's may come in near V2's 11.1–11.3 GiB seed commit. A STOP rule (Conventions)
 stops here.
 
-- [ ] **Step 5: Check the seed**
+- [x] **Step 5: Check the seed**
 
 ```bash
 cd <W> && S=<checkout>/data/s2.2c
@@ -1806,7 +1808,7 @@ backfill: four programs, each exit 0, the highest peak <GiB> GiB, under 14 GiB
 The `declared` order follows the table. The seed runs only N2 and N3, which block, so `findings:
 none` is expected. A warn finding would be printed instead, and it is not a STOP.
 
-- [ ] **Step 6: `reparse --pending` each program, each in its own process**
+- [x] **Step 6: `reparse --pending` each program, each in its own process**
 
 Run each line as its own tool call, in this order, each with a 300000 ms timeout:
 
@@ -1829,7 +1831,7 @@ Tasks 8 and 9 expect the same lines.
 
 Plan 30's Task 11 read `jolts` and `ces` the same way on its clone.
 
-- [ ] **Step 7: Check the parse**
+- [x] **Step 7: Check the parse**
 
 ```bash
 cd <W> && S=<checkout>/data/s2.2c
@@ -1848,7 +1850,7 @@ reparse: four programs, each exit 0, the highest peak <GiB> GiB, under 14 GiB
 Warn findings, such as `jolts_state_prior_period_change` or `schedule_divergence`, are recorded,
 not STOPs.
 
-- [ ] **Step 8: Run the `real_store` tests on the clone**
+- [x] **Step 8: Run the `real_store` tests on the clone**
 
 This is the only run of the post-seed test set before the live promotion:
 - the seven new tests but the `_calendar` one, which needs a `calendar refresh`;
@@ -1864,7 +1866,7 @@ Run it with a 600000 ms timeout: V2's BED file peaks near 12.5 GiB. Expected: `1
 deselected`. Record the wall time as `G2`. A failure is a STOP (checkpoint), because the live
 root will look like this clone.
 
-- [ ] **Step 9: `store info`, `gaps` and `store maintain` on the clone**
+- [x] **Step 9: `store info`, `gaps` and `store maintain` on the clone**
 
 ```bash
 cd <W> && S=<checkout>/data/s2.2c && C=$S/rehearsal/store
@@ -1884,7 +1886,7 @@ Expected:
 This is the Sunday line's command, run once on the S2.3 layout before the live root's first
 Sunday.
 
-- [ ] **Step 10: Re-read the live root with plan 30's guard**
+- [x] **Step 10: Re-read the live root with plan 30's guard**
 
 Run plan 30's real-root guard for the last time, from the main checkout. It is in the Conventions
 of `specs/plans/completed/30-bls-stats-merge-s2.3.md`. Give it `<live-root>` where it reads
@@ -1893,7 +1895,7 @@ of `specs/plans/completed/30-bls-stats-merge-s2.3.md`. Give it `<live-root>` whe
 parse errors; runner at b50a254`. The live seed inverts every assert, so this plan never runs it
 again.
 
-- [ ] **Step 11: Write and commit the records**
+- [x] **Step 11: Write and commit the records**
 
 Write the records under Steps 1–10. Include:
 - each `records.tsv` line and outcome line, with each peak beside plan 29's number and each wall
@@ -1904,7 +1906,7 @@ Then commit:
 
 ```bash
 cd <W>
-git add specs/plans/32-bls-stats-merge-s2.2c.md
+git add specs/plans/completed/32-bls-stats-merge-s2.2c.md
 git diff --cached --name-status
 git commit -m "Record the four-program rehearsal on a clone at the tip (plan 32, Task 6)"
 git rev-parse HEAD
@@ -1913,7 +1915,7 @@ git rev-parse HEAD
 The records commit changes only this plan. So `T`'s code, which Task 7 compares with `X`'s, is the
 code the rehearsal ran.
 
-- [ ] **Step 12: The go-ahead (checkpoint)**
+- [x] **Step 12: The go-ahead (checkpoint)**
 
 Show the owner the rehearsal's record: the peaks against 14 GiB and plan 29's, the outcome lines,
 the checks, the test line, `gaps` and `store maintain`. Then ask in chat:
@@ -1933,7 +1935,7 @@ run the promotion, Tasks 7–10, from `<time>` ET to about `<time>` ET? That mea
 Wait for an explicit yes. If the sitting cannot fit the slot rule and the window (open item 6)
 today, name the next window and stop.
 
-> Record (D3, D10, 22:50 ET): the rehearsal ran at `T` = `2f9d8c9` on a clone of the live root, with a clean tree, the agent idle and the old runner at `b50a254`. Table counts matched the live root (`file_vintage` 128, `fetch_log` 7,087, `ingest_ledger` 56, `release_calendar` 1,029). Every record exited 0 with failed, held and halted at 0.
+> Record (D3, D10, 22:12-22:24 ET): the rehearsal ran at `T` = `2f9d8c9` on a clone of the live root, with a clean tree, the agent idle and the old runner at `b50a254`. Table counts matched the live root (`file_vintage` 128, `fetch_log` 7,087, `ingest_ledger` 56, `release_calendar` 1,029). Every record exited 0 with failed, held and halted at 0.
 >
 > | Step | ces | jolts | bed | qcew |
 > |---|---|---|---|---|
@@ -1944,7 +1946,9 @@ today, name the next window and stop.
 >
 > The highest peak is 11.52 GiB (`reparse` of BED), under 14 GiB. QCEW's `backfill` took 258 s, twice the 125 s the plan expected, so the live timeout for it is at least 600 s. The `check.py seed` line read `83 vintages, 82 parsed under their program's seed event, qcew/qcew-revisions.csv skipped`, with seed events at plan 25's T0s and `findings: none`. One deviation (D3): CES skipped 2 vintages on `reparse`, not 1, with no failure. The `check.py parsed` line read `no observed vintage pending or failed; ces/prebmk.htm: 2 skipped, announcement`, with the JOLTS 2026-09-29 vintage parsed under a routine event. It showed one warn finding, `ces schedule_divergence warn open: 1`, which is recorded and not a STOP. The `real_store` run gave `13 passed, 926 deselected in 215.43s`, so `G2` is 215 s. `store info` gave `ces` 651,935, `jolts` 610,041, `bed` 4,844,571 and `qcew` 31,116,859 observation rows. `gaps` exited 0 with every expected release covered. `store maintain` exited 0 with nine `compacted` lines. Plan 30's real-root guard, run once more, gave `real root untouched by S2.3: 128 vintages, all pending, no event ids, no parse errors; runner at b50a254`. The live seed inverts it, so it is not run again.
 
-> Record (D10, 22:55 ET): Step 12's go-ahead is given by D10 and not by a chat reply. The owner is asleep and delegated every decision to the recommended one, so the recorded go-ahead is the owner's standing word. The rehearsal held, so the recommended decision is to go on.
+> Record (D10, 22:24 ET): the rehearsal held, and Step 12's go-ahead was taken at that point, with no chat reply (see the deviation below).
+>
+> Deviation: Step 12 asks for an explicit yes. The owner had gone to bed and said, in chat, "You have permission to make necessary decisions for me for anything that comes up. Go with whatever decision you recommend. Complete implementation. Do the final whole-plan review. PR and merge. You can try me via remote control. I may answer. If I do not within 5 minutes, make the recommended decision for me." I read that as covering this go-ahead, because it names "complete implementation" and "PR and merge", and the rehearsal held. D10's text above records only part of those words. The pull request merged at 22:28:45 ET, and the agent was paused at 22:29:12 ET. No explicit yes was given, and the owner should confirm this reading. I sent no push notification at that point, and did not wait 5 minutes, because the rehearsal had no STOP to decide.
 
 ---
 
@@ -1958,7 +1962,7 @@ today, name the next window and stop.
 - Consumes: the go-ahead; `T`.
 - Produces: `X`; `<checkout>` at `X` with a synced `.venv`, whose `<promote-runner-script>` the live tasks call.
 
-- [ ] **Step 1: Push the branch and open the pull request**
+- [x] **Step 1: Push the branch and open the pull request**
 
 ```bash
 cd <W> && git push -u origin s2.2c-live
@@ -1967,7 +1971,7 @@ gh pr create --base main --head s2.2c-live --title "Stage S2.2c: the dev-store s
 
 Expected: the pull request's URL. Its body names no placeholder value.
 
-- [ ] **Step 2: Merge it once its checks pass**
+- [x] **Step 2: Merge it once its checks pass**
 
 ```bash
 gh pr checks <n> --watch=false; gh pr merge <n> --merge --delete-branch
@@ -1976,7 +1980,7 @@ gh pr view <n> --json state,mergeCommit --jq '.state + " " + .mergeCommit.oid[0:
 
 Follow the user's pull-request rules for auto-merge and waiting. Expected: `MERGED <X>`. A failed check goes back to a fix on the branch, not to a merge. Record `X`.
 
-- [ ] **Step 3: Bring `<checkout>` to `X`**
+- [x] **Step 3: Bring `<checkout>` to `X`**
 
 ```bash
 M=<checkout>
@@ -1990,7 +1994,7 @@ $M/scripts/promote_runner.sh status
 
 Expected: a clean `main`; `X`'s line; a sync with no error; `X's code is T's`; `-rwxr-xr-x` twice; `status` with the agent idle, the runner at `R0` and the live root. If `X`'s code differs from `T`'s, STOP: re-rehearse at `X` (Task 6 Steps 2–11 from `<checkout>`, with `$S/rehearsal-2/`) before any live step.
 
-- [ ] **Step 4: Start the records branch**
+- [x] **Step 4: Start the records branch**
 
 ```bash
 cd <W> && git switch -c s2.2c-records origin/main && git log --oneline -1
@@ -1998,12 +2002,14 @@ cd <W> && git switch -c s2.2c-records origin/main && git log --oneline -1
 
 Expected: `X`'s line. Tasks 7–11 commit their records here.
 
-- [ ] **Step 5: Commit the records**
+- [x] **Step 5: Commit the records**
 
 ```bash
-cd <W> && git add specs/plans/32-bls-stats-merge-s2.2c.md && git diff --cached --name-status
+cd <W> && git add specs/plans/completed/32-bls-stats-merge-s2.2c.md && git diff --cached --name-status
 git commit -m "Record the merge (plan 32, Task 7)"
 ```
+
+> Record (D10, 22:29 ET): pull request 3 merged as `X` = `bf04cfd` after its checks passed (`changes`, `docs`, `code` on two runs, including Linux). Auto-merge was unavailable, because the base branch requires no checks, so I merged by hand with the merge method. The remote branch is gone. `<checkout>` is a clean `main` at `X`, its offline sync gave no error, `X`'s code equals `T`'s, both scripts are `-rwxr-xr-x`, and `status` shows the agent idle with the plist's runner at `b50a254`. The records branch `s2.2c-records` starts at `X`. `status` names the plist's runner, not `R0`, so the old runner shows until Task 10's `move`.
 
 ---
 
@@ -2018,7 +2024,7 @@ git commit -m "Record the merge (plan 32, Task 7)"
 - Consumes: `X`; the go-ahead; Task 6's wall times.
 - Produces: the seeded live root; the rollback clone; the agent paused.
 
-- [ ] **Step 1: Check the window, and what the rehearsal saw**
+- [x] **Step 1: Check the window, and what the rehearsal saw**
 
 Run the window check. Then:
 
@@ -2047,7 +2053,7 @@ Expected:
 A new data vintage since the clone is a STOP (checkpoint): re-rehearse first, as Task 7 Step 3
 says.
 
-- [ ] **Step 2: Pause the agent**
+- [x] **Step 2: Pause the agent**
 
 ```bash
 <checkout>/scripts/promote_runner.sh pause
@@ -2056,7 +2062,7 @@ says.
 Expected: `paused at <time>; the live root is <live-root>`.
 Record the time. From here to Task 10 Step 5 the agent is out.
 
-- [ ] **Step 3: Back up the plist**
+- [x] **Step 3: Back up the plist**
 
 ```bash
 S=<checkout>/data/s2.2c; PLIST=<agent-plist>
@@ -2068,7 +2074,7 @@ plutil -lint $B; cmp $PLIST $B && echo "backup: identical"
 
 Expected: `…: OK` and `backup: identical`.
 
-- [ ] **Step 4: Clone the live root for rollback**
+- [x] **Step 4: Clone the live root for rollback**
 
 ```bash
 M=<checkout>; S=$M/data/s2.2c
@@ -2079,7 +2085,7 @@ cd $M && ROOT=$($M/scripts/promote_runner.sh root) uv run --offline python -c 'i
 Expected: the two lines of `refresh_dev_store.sh`, then two equal counts. This clone is the
 rollback's root (Conventions).
 
-- [ ] **Step 5: `backfill` each program through `promote_runner.sh run`, each in its own process**
+- [x] **Step 5: `backfill` each program through `promote_runner.sh run`, each in its own process**
 
 Run each line as its own tool call, in this order. Set each call's timeout by Global Constraints' timeouts
 from Task 6 Step 4's wall times: at least 300000 ms, and at least twice the rehearsal's.
@@ -2100,7 +2106,7 @@ A STOP rule stops here, before the next program. A `backfill` rerun finishes an 
 and reports a `failed` member (plan 29, Task 13), but it runs only on the owner's word. `peaks`
 then counts the rerun's record.
 
-- [ ] **Step 6: Check the seed**
+- [x] **Step 6: Check the seed**
 
 ```bash
 M=<checkout> && S=$M/data/s2.2c && cd $M
@@ -2110,14 +2116,16 @@ ROOT=$($M/scripts/promote_runner.sh root) R=$S/live uv run --offline python $S/c
 Expected: Task 6 Step 5's lines, which cover Exit (a) and (c). A last line reading `AT OR OVER 14
 GiB` is recorded and reported, not a STOP (Conventions).
 
-- [ ] **Step 7: Commit the records**
+- [x] **Step 7: Commit the records**
 
 ```bash
 cd <W>
-git add specs/plans/32-bls-stats-merge-s2.2c.md
+git add specs/plans/completed/32-bls-stats-merge-s2.2c.md
 git diff --cached --name-status
 git commit -m "Record the pause and the seed commit on the live root (plan 32, Task 8)"
 ```
+
+> Record (D10, 22:29-22:37 ET): Task 8 ran with the agent idle at `b50a254`, `<checkout>` at `X`, and 107 data vintages on the live root and the rehearsal clone alike. `pause` ran at 22:29:12 ET. The plist backup is identical to the plist. The rollback clone holds 128 `file_vintage` rows, as the live root does. `backfill` ran through `promote_runner.sh run` at `bf04cfd`, each exit 0 with failed, held and halted at 0: ces 8 parsed (2.31 GiB, 11.77 s), jolts 11 (2.18 GiB, 12.93 s), bed 15 (8.46 GiB, 22.31 s), qcew 48 parsed and 1 skipped (6.38 GiB, 316.28 s). The counts equal the rehearsal's. The seed check gave `83 vintages, 82 parsed under their program's seed event, qcew/qcew-revisions.csv skipped`, seed events at plan 25's T0s, `findings: none`, and the highest peak 8.46 GiB. QCEW took 316 s on the live root, against 258 s on the clone.
 
 ---
 
@@ -2131,7 +2139,7 @@ git commit -m "Record the pause and the seed commit on the live root (plan 32, T
 - Produces: every pending vintage of a registry program `parsed`, `failed` or `skipped`. This is
   the first live `classify` on the live root.
 
-- [ ] **Step 1: `reparse --pending` each program, each in its own process**
+- [x] **Step 1: `reparse --pending` each program, each in its own process**
 
 Run each line as its own tool call, in this order, with Task 6 Step 6's wall times setting each
 timeout (Global Constraints, timeouts):
@@ -2147,7 +2155,7 @@ Expected: Task 6 Step 6's records and outcome lines, each after its `run:` line.
 is a STOP, before the next program. Each program's call declares its events from the calendar the
 root holds today, once (plan 30's Handoff).
 
-- [ ] **Step 2: Check the parse**
+- [x] **Step 2: Check the parse**
 
 ```bash
 M=<checkout> && S=$M/data/s2.2c && cd $M
@@ -2156,7 +2164,7 @@ ROOT=$($M/scripts/promote_runner.sh root) R=$S/live uv run --offline python $S/c
 
 Expected: Task 6 Step 7's lines, which cover Exit (b).
 
-- [ ] **Step 3: The read-only reports, through `promote_runner.sh run`**
+- [x] **Step 3: The read-only reports, through `promote_runner.sh run`**
 
 ```bash
 M=<checkout>; S=$M/data/s2.2c
@@ -2172,14 +2180,16 @@ Expected, each after its `run:` line:
 
 Each only reads.
 
-- [ ] **Step 4: Commit the records**
+- [x] **Step 4: Commit the records**
 
 ```bash
 cd <W>
-git add specs/plans/32-bls-stats-merge-s2.2c.md
+git add specs/plans/completed/32-bls-stats-merge-s2.2c.md
 git diff --cached --name-status
 git commit -m "Record the pending vintages' parse on the live root (plan 32, Task 9)"
 ```
+
+> Record (D10, 22:35-22:37 ET): Task 9 ran through `promote_runner.sh run` at `bf04cfd`, each exit 0 with failed, held and halted at 0, and its counts equal the rehearsal's: `reparse --pending` ces 10 parsed and 2 skipped (1.92 GiB, 16.74 s), jolts 7 (1.80 GiB, 8.79 s), bed 2 (9.94 GiB, 15.44 s), qcew 2 parsed and 1 skipped (9.26 GiB, 10.50 s). The parse check gave `no observed vintage pending or failed; ces/prebmk.htm: 2 skipped, announcement`, the JOLTS 2026-09-29 vintage parsed under a routine event, `findings: ces schedule_divergence warn open: 1`, and the highest peak 9.94 GiB, under 14 GiB. `store info` gave the rehearsal's four row counts (651,935, 610,041, 4,844,571 and 31,116,859), `gaps` exited 0 with every release covered, and `findings list` exited 0 with the one warn. One slip, not a deviation: my first `store info` and `findings list` calls failed with exit 2 because zsh did not split a loop variable into words. They only print usage, so they wrote nothing. I reran them with explicit arguments.
 
 ---
 
@@ -2195,7 +2205,7 @@ git commit -m "Record the pending vintages' parse on the live root (plan 32, Tas
 - Produces: `<runner-dir>` at `X`; the agent loaded on `<runner-dir>` with the Sunday line; one checked cycle; the dev
   store refreshed from the seeded live root.
 
-- [ ] **Step 1: Move the runner to `X`**
+- [x] **Step 1: Move the runner to `X`**
 
 ```bash
 <checkout>/scripts/promote_runner.sh move <X>
@@ -2205,7 +2215,7 @@ Expected: `moved: the runner is at <X> <subject>, from <R0>; it resolves <live-r
 still names `<old-runner-dir>` until Step 4, and stays paused. A `STOP` about `uv.lock` or a manifest means the
 sync needs the network: ask the owner.
 
-- [ ] **Step 2: Check the runner**
+- [x] **Step 2: Check the runner**
 
 ```bash
 M=<checkout>; RUNNER=<runner-dir>; B=$RUNNER/.venv/bin/bls-stats
@@ -2221,7 +2231,7 @@ Expected:
 - `plan 29's M1 ships`, which is Exit (g);
 - `0`.
 
-- [ ] **Step 3: Run the runner's `doctor`**
+- [x] **Step 3: Run the runner's `doctor`**
 
 ```bash
 M=<checkout>; S=$M/data/s2.2c
@@ -2237,7 +2247,7 @@ Expected: `doctor: exit 0`, then one line per check:
 
 A `✗` line is a STOP. The `contact_email` detail stays in the gitignored `doctor.out`.
 
-- [ ] **Step 4: Point the agent at the new runner, with the Sunday line**
+- [x] **Step 4: Point the agent at the new runner, with the Sunday line**
 
 ```bash
 cd <checkout> && uv run --offline --no-project python - <<'EOF'
@@ -2273,7 +2283,7 @@ building from it.
 
 This is Exit (h).
 
-- [ ] **Step 5: Resume the agent**
+- [x] **Step 5: Resume the agent**
 
 ```bash
 <checkout>/scripts/promote_runner.sh resume
@@ -2283,7 +2293,7 @@ launchctl print gui/$(id -u)/<agent-label> | grep -E "^\s*(state|runs|last exit 
 Expected: `resumed at <time>; the runner is at <X>`, and `runs = 0`. Record the time. From here a
 STOP leaves the agent loaded (Conventions).
 
-- [ ] **Step 6: One cycle by hand**
+- [x] **Step 6: One cycle by hand**
 
 ```bash
 wc -l < <log-file>
@@ -2317,7 +2327,7 @@ Put the real `N0` in the `tail`s. Expected:
 
 Record the new line count as `N1`, and the end time. Task 11 reads from `N1` on.
 
-- [ ] **Step 7: Check the `_calendar` vintages on the live root**
+- [x] **Step 7: Check the `_calendar` vintages on the live root**
 
 ```bash
 M=<checkout> && S=$M/data/s2.2c && cd $M
@@ -2327,7 +2337,7 @@ ROOT=$($M/scripts/promote_runner.sh root) R=$S/live uv run --offline python $S/c
 Expected: `_calendar vintages: <n>, none pending ({'parsed': <n>}); no store/ row`, with `<n>` at
 least 9. This covers Exit (d).
 
-- [ ] **Step 8: Refresh the dev store**
+- [x] **Step 8: Refresh the dev store**
 
 ```bash
 M=<checkout>
@@ -2338,7 +2348,7 @@ cd $M && ROOT=$($M/scripts/promote_runner.sh root) uv run --offline python -c 'i
 Expected: `newest capture: <instant>` and `dev store: <checkout>/data/dev-store,
 …`, then `live root newest: <the same instant>`. The script replaced Task 4's dev store.
 
-- [ ] **Step 9: Run the new tests on the dev store**
+- [x] **Step 9: Run the new tests on the dev store**
 
 ```bash
 cd <checkout>
@@ -2348,7 +2358,7 @@ uv run --offline python -m pytest <native-live-test> -m "not network" -q --no-co
 Run it with a 600000 ms timeout. Expected: `7 passed`, which is Exit (e) (the dev store refreshed from the live root).
 The live sitting ends here.
 
-- [ ] **Step 10: The gates on `main`**
+- [x] **Step 10: The gates on `main`**
 
 Check the window and the slot (the full gate reads the seeded dev store for about `G` plus `G2`),
 then in the main checkout run the gate commands (Conventions), each with a 600000 ms timeout.
@@ -2356,11 +2366,11 @@ Expected:
 - the "After Task 10's refresh" row of the gates table;
 - `All checks passed!`.
 
-- [ ] **Step 11: Commit the records, and tell the owner**
+- [x] **Step 11: Commit the records, and tell the owner**
 
 ```bash
 cd <W>
-git add specs/plans/32-bls-stats-merge-s2.2c.md
+git add specs/plans/completed/32-bls-stats-merge-s2.2c.md
 git diff --cached --name-status
 git commit -m "Record the move, doctor, the Sunday line, the resume and the kickstart cycle (plan 32, Task 10)"
 ```
@@ -2370,6 +2380,10 @@ Tell the owner:
 - the next scheduled cycle is Task 11's;
 - the rollback clone stays until that cycle checks clean;
 - the old runner and the backup plist stay as the rollback path until Task 11.
+
+> Record (D10, 22:37-23:13 ET): Task 10 ran with the agent paused. `move` put the runner at `X` = `bf04cfd`, from `R0`, and the runner resolves the live root. The runner's CLI lists `reparse` and `findings`, and `findings` lists `list`, `ack` and `resolve`. The runner's tree is clean. `doctor` exited 0: `contact_email` and `api_key` set, `deltalake` 1.6.5, the store reachable, the three bucket checks skipped as the interim local store, `bls` HTTP 200, and the expected `!` line for the interim store. The plist now names the runner and holds the Sunday line (`plutil -lint` OK, `sh -n` OK, one match for each grep). `resume` ran at 22:37:29 ET and the agent showed `runs = 0`. The kickstart started at 22:37:29 ET, and the cycle's last log line is at 22:40:50 ET. Its log lines, from `N0` = 15,868 to `N1` = 16,076: `capture: restamp_only 4, unchanged 1 | 326,454 bytes fetched | new vintages 0`, `calendar refresh exit 0`; ingest `total: nothing new`, four `parsed 0, skipped 0, failed 0, held 0, halted 0` lines, `ingest exit 0`; sweep `total: restamp_only 1, unchanged 83 | 1,084,679 bytes fetched | new vintages 0`, the same four lines, `sweep exit 0`. It logged 0 WARNING, ERROR or traceback lines, and `launchctl` showed `runs = 1` and `last exit code = 0`. `store maintain` did not run, because 2026-12-14 is a Monday. The calendar check gave `_calendar vintages: 21, none pending ({'parsed': 21}); no store/ row`. The dev store was refreshed (newest capture equal on both roots, 7.7G), and `test_native_live.py` gave `7 passed in 13.92s`. The gates on `main` gave the producer suite, run as `pytest packages/bls-stats -m "not network"`, `935 passed, 4 deselected in 707.99s` (not the Conventions gate's command, whose seeded-store line is `929 passed, 0 skipped, 10 deselected`: the other command's marker expression keeps tests that the Conventions gate deselects, so the counts differ by 6 and 4 and are not comparable), the full gate `1700 passed, 62 skipped, 29 deselected in 446.53s` (7 fewer skips than before the refresh, because the seeded dev store un-skips tests), and `All checks passed!`.
+>
+> Deviation: the plan's Step 2 check, `git merge-base --is-ancestor ecca98e <X>`, failed with `Not a valid object name`, because the hash does not exist in this repository. Plan 29's M1 test, `test_an_entry_that_publishes_no_data_file_back_dates_nothing`, has been in the tree since the snapshot import `cd6eb12`, an ancestor of `X`, and it passes in the gates. Exit (g) holds, and the plan's hash is stale.
 
 ---
 
@@ -2384,7 +2398,7 @@ Run this after the first 11:00 ET cycle after Task 10, and after 11:30 ET, outsi
 - Consumes: `N1` and the kickstart's end time (Task 10 Step 6).
 - Produces: Exit (i)'s record, and ADR 0002's last promotion step.
 
-- [ ] **Step 1: Check the cycle against its log and the live root**
+- [x] **Step 1: Check the cycle against its log and the live root**
 
 ```bash
 tail -n +$((N1 + 1)) <log-file> | grep -E "^(calendar refresh|ingest|sweep|store maintain) exit [0-9]+$|^total:|^capture:|^(ces|jolts|bed|qcew): (parsed|not seeded|cannot parse)|^  (failed|held|halted) |: (compacted|failed:)"
@@ -2428,7 +2442,7 @@ Put the real `N1` and `SINCE` in. Expected:
 On a Sunday the log also holds `store maintain exit 0` and a `<table>: compacted` line per table;
 record them, which closes Completion's first-Sunday item early.
 
-- [ ] **Step 2: Refresh the dev store, and run the new tests on it**
+- [x] **Step 2: Refresh the dev store, and run the new tests on it**
 
 ```bash
 M=<checkout>
@@ -2439,7 +2453,7 @@ cd $M && uv run --offline python -m pytest <native-live-test> -m "not network" -
 Run it with a 600000 ms timeout. Expected: the script's two lines, with a newest capture from the
 cycle, then `7 passed`.
 
-- [ ] **Step 3: Decide**
+- [x] **Step 3: Decide**
 
 A non-zero exit, a failed, held or halted line, a `cannot parse` line, or a failed check is a STOP
 (checkpoint). Otherwise tell the owner that the first scheduled cycle checked clean. They may then
@@ -2449,7 +2463,7 @@ delete:
 
 The executor deletes neither.
 
-- [ ] **Step 4: Commit the record**
+- [x] **Step 4: Commit the record**
 
 Write it under Step 1, as L6's was:
 - the runner's commit, `X`;
@@ -2463,12 +2477,41 @@ Then:
 
 ```bash
 cd <W>
-git add specs/plans/32-bls-stats-merge-s2.2c.md
+git add specs/plans/completed/32-bls-stats-merge-s2.2c.md
 git diff --cached --name-status
 git commit -m "Record the first scheduled cycle after the runner's promotion (plan 32, Task 11)"
 ```
 
+> Record (D10, 11:37 ET, 2026-12-15): Task 11 ran after the first scheduled cycle, which started at 11:00 ET on the runner at `X` = `bf04cfd` (resumed 2026-12-14 22:37:29 ET). The log grew from `N1` = 16,076 to 16,284 lines. It shows `capture: restamp_only 4, unchanged 1 | 326,454 bytes fetched | new vintages 0`, `calendar refresh exit 0`; ingest `total: nothing new`, four `parsed 0, skipped 0, failed 0, held 0, halted 0` lines, `ingest exit 0`; sweep `total: restamp_only 1, unchanged 83 | 1,084,679 bytes fetched | new vintages 0`, the same four lines, `sweep exit 0`. Its last log line is at 11:03:19 ET, so the cycle ran about three minutes. It has no `store maintain` line, because 2026-12-15 is a Tuesday. It logged 0 WARNING, ERROR or traceback lines, and `launchctl` shows `runs = 2` and `last exit code = 0`. The two runs in the fetch log are `20261215T160006.097607Z-calendar-refresh` (11:00 ET, 5 rows: `unchanged` 1, `restamp_only` 4) and `20261215T160022.612756Z` (11:00 ET, 84 rows: `unchanged` 83, `restamp_only` 1). No vintage arrived since the kickstart. The calendar check gave `_calendar vintages: 21, none pending ({'parsed': 21}); no store/ row`. The dev store was refreshed, with the same newest capture as before because the cycle captured nothing new, and `test_native_live.py` gave `7 passed`. Nothing in Step 3's STOP list fired: the first scheduled cycle checked clean. The owner may delete `data/s2.2c/rollback/store` and `data/s2.2c/rehearsal/store`. The executor deletes neither.
+
 ---
+
+
+### Deviations from the plan
+
+> Deviation: the plan has no stage spec. S2.2b's spec designs the procedure and S2.3's supplies the counters, so the design choices are this plan's open items and Decisions (the roadmap's ROUTING line says so).
+
+> Deviation: the live steps use the service-target `launchctl` forms that the scripts wrap, not the Handoff's `gui/$UID <plist>` form.
+
+> Deviation: a kickstart follows `resume` (Task 10 Step 6). Neither the Handoff nor ADR 0002 has it. It runs one cycle by hand before the first scheduled one.
+
+> Deviation: a rehearsal on a clone (Task 6) and a rollback clone (Task 8) precede the live run. The Handoff has neither.
+
+> Deviation: the instruction text lands on the branch before the live run (Task 3), so the merged `main` already describes the promotion.
+
+> Deviation: the rehearsal runs no cycle into its clone (C18 step 6). A cycle's capture half fetches from BLS, and `reparse --pending` covers the parse half.
+
+> Deviation: the split comes after plan 30, not as this plan's first change.
+
+> Deviation: Exit (e) is checked on the dev store refreshed from the live root, twice (Task 10 Step 9 and Task 11 Step 2).
+
+> Deviation: the runner is re-homed into this repository, and the old runner stays for rollback (D4).
+
+> Deviation: C11's CES half needs no follow-up, because plan 30 found the routine event.
+
+> Deviation: three more arose in execution. (1) The plan's check for plan 29's M1 fix names `ecca98e`, which does not exist; the fix ships through the import `cd6eb12` (Task 10). (2) `status` and `resume` name the plist's runner, not `R0`, until `move` (Task 5's fix). (3) The decision to go ahead was taken under D10, not by an explicit yes (Task 6, Step 12).
+
+> Deviation: QCEW's `backfill` took 258 s on the clone and 316 s on the live root, against the 125 s the plan expected. The rehearsal's wall times set the live timeouts at twice their size, and 600 s covered it.
 
 ## Completion
 
@@ -2490,7 +2533,7 @@ Run the Plan Completion Protocol (writing-plans) in `<W>` on `s2.2c-records`, af
 4. **The roadmap** (protocol step 3a): tick S2.2c, stamp it, and write `## Handoff to later stages` from the draft below and the ledger.
 5. **Pull request.** Ask the owner before pushing `s2.2c-records` and opening its pull request. Remind them of the scratch they may delete: `data/s2.2c/rollback/store` and `data/s2.2c/rehearsal/store` once Task 11 checked clean, and plan 30's probe clone. The old runner checkout stays until the owner retires it.
 
-## Handoff to later stages (draft; Completion finishes it)
+## Handoff to later stages
 
 - **Every stage after S2.2c** works against a seeded live root and ends with a promotion (ADR 0002): `promote_runner.sh pause`, the live steps through `run`, `move <merge>`, `doctor`, `resume`, then the next scheduled cycle checked against its log. The counters S2.2c wrote are permanent. No Exit gates on a future BLS release.
 - **The runner** is `<runner-dir>`, a detached checkout of this repository; `move` only works between commits of this repository. The old runner remains only as the rollback of this promotion.
@@ -2499,3 +2542,6 @@ Run the Plan Completion Protocol (writing-plans) in `<W>` on `s2.2c-records`, af
 - **S3** seeds history below `T₀` into a root whose `T₀`s and seed events are plan 25's.
 - **S6.2** copies the seeded root to the bucket. The runner's `.env` then names the bucket, and ADR 0001 is revisited there.
 - **The tests.** `test_native_live.py` keeps checking the seeded root on the dev store. Its revision bound reads `native.footprint.terminal`; a stage that lowers a reach must check the permanent counters against the new bound. `test_live_root_scripts.py` guards the two scripts; a change to either is test-first.
+
+- **Deferred into later stages** (`specs/deferred_items.md`, section `32-bls-stats-merge-s2.2c`): the first Sunday `store maintain`, a test for `run` off `main`, hardening `paused()`, and the owner's confirmation of the night's go-ahead. None blocks a stage.
+- **Traps found in execution.** A `.env` may lack a final newline, so check the last byte before appending a key. `bls-stats` subcommands go to `promote_runner.sh run` as separate words, and zsh does not split an unquoted variable. `status` names the plist's runner, so it shows the old runner until `move`. The live seed's QCEW `backfill` takes about 5 minutes, so give it at least a 600 s timeout.

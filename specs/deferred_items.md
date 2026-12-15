@@ -499,7 +499,7 @@ Imported 2026-09-22 from `lowmason/bls-stats` `specs/deferred_items.md` (`specs/
 The recommendations of the review of the /deferred pass's five quick fixes (`ce72f35..9870619`,
 branch `s2.2-native-store`). None is a defect in those fixes.
 
-- [ ] Nothing schedules `store maintain` (the quick fixes' review). From 2026-09-25 it compacts
+- [x] Nothing schedules `store maintain` (the quick fixes' review). From 2026-09-25 it compacts
       `ledger/file_vintage` and `ledger/fetch_log` at a capture root, but the runner's launchd
       agent runs only the daily three (`calendar refresh`, `ingest`, `sweep`), no crontab line
       runs it, and the runner is pinned at `b50a254`, before the code. The ledger's small files
@@ -509,6 +509,7 @@ branch `s2.2-native-store`). None is a defect in those fixes.
       > Folded into `specs/bls-stats-merge-roadmap.md` stage S2.2b at resume (2026-09-25, after S2.2).
       > Moved to stage S2.2c at resume (2026-09-25, at S2.2b's scope check), which took S2.2b's live steps: the runner move this Done-when names is S2.2c's. S2.2b's spec designs the schedule S2.2c installs, or records why not.
       > Designed by stage S2.2b (C12): the Sunday line in the daily agent's loop, which S2.2c's runner move installs.
+      → done 2026-12-15: plan 32 (the Sunday line, installed with the promotion to `bf04cfd`).
 - [x] A forced GET that receives a stale copy still records its release `captured` (the quick
       fixes' review). From 2026-09-25 a gated release's due file is GET again when its last GET
       recorded a `Last-Modified` before the gate's, but that forced GET may itself receive a stale
@@ -689,3 +690,25 @@ branch `s2.2-native-store`). None is a defect in those fixes.
       banned term covers the old command name, so it can come back. The owner decides whether to
       add it to the banned list. Size: quick-fix. Done when: the owner has ruled and the banned
       list agrees with the ruling.
+
+## 32-bls-stats-merge-s2.2c — 2026-12-15
+- [ ] The first Sunday `store maintain` on the live root (plan 32). The agent runs it after `sweep`
+      on Sundays from 2026-12-15, but no Sunday cycle had run at completion. See
+      `packages/bls-stats/CLAUDE.md`, "The daily agent". Size: quick-fix. Done when: a Sunday
+      cycle's log shows `store maintain exit 0` with one `<table>: compacted` line per table.
+- [ ] Test `promote_runner.sh run` off `main` (plan 32's final review). The only "off main" test
+      runs from a directory that is not a git repository. No test runs `run` from a clean
+      repository on another branch or on a detached HEAD, so a mutant that weakens the branch
+      check survives. See `packages/bls-stats/src/bls_stats/tests/test_live_root_scripts.py` and
+      `scripts/promote_runner.sh`. Size: quick-fix. Done when: two tests, after `git switch -c
+      other` and after `git checkout --detach`, expect `STOP: run the live steps from main`, and
+      the baseline is re-baselined for the two new tests.
+- [ ] Harden `paused()` in `scripts/promote_runner.sh` (plan 32's final review, a Declined to judge
+      line). It treats any `launchctl print` failure as "not loaded", so `run` and `move` would
+      go ahead if `launchctl` failed for another reason while the agent was loaded. In the
+      documented flow, `pause` has just proven the label. Size: quick-fix. Revisit if: a
+      `launchctl print` failure other than "could not find service" is seen in a live run.
+- [ ] Confirm the night's go-ahead (plan 32, Task 6 Step 12). The owner gave a standing delegation
+      in chat, and the executor read it as the explicit yes the step asks for. The owner confirms
+      that reading. Size: quick-fix. Done when: the owner has ruled, and the plan's deviation note
+      under Step 12 agrees.

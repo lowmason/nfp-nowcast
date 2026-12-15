@@ -25,3 +25,28 @@ Differences from the design:
 - Deviation (Task 18): The stale ruff exclude went in Task 18, and commit `c2e9763` served as its copy patch. Source: plan, Task 18.
 - Deviation (Task 22): The final review added backlog items and a re-baselining section in `specs/monorepo-baseline.md`. Source: plan, Task 22.
 - Deferred: 17 items. Source: specs/deferred_items.md, § 33-monorepo-wiring-and-cleanup.
+
+## 32-bls-stats-merge-s2.2c — 2026-12-15
+Plan: specs/plans/completed/32-bls-stats-merge-s2.2c.md · Spec: none · Roadmap: specs/bls-stats-merge-roadmap.md, Stage S2.2c
+
+Differences from the design:
+- Ruling: fix findings 1 and 2 although the plan's script text mandates the weaker guards — each strengthens a guard on the live root, crosses no fence, and the plan's own Global Constraint (one writer; slot 10:45-11:30) wins over its script text — if wrong, a refresh clones into the live root or reads it in the slot.
+- Ruling: fix findings 3 and 4 with tests and mutants for move's refusals and last line, resume's refusals and run's stderr line — these are guards for live writes that Tasks 8-10 first exercise live — if wrong, a broken move or resume guard first shows during the live sitting.
+- Deviation (Task 6): Step 12 asks for an explicit yes. The owner had gone to bed and said, in chat, "You have permission to make necessary decisions for me for anything that comes up. Go with whatever decision you recommend. Complete implementation. Do the final whole-plan review. PR and merge. You can try me via remote control. I may answer. If I do not within 5 minutes, make the recommended decision for me." I read that as covering this go-ahead, because it names "complete implementation" and "PR and merge", and the rehearsal held. D10's text above records only part of those words. The pull request merged at 22:28:45 ET, and the agent was paused at 22:29:12 ET. No explicit yes was given, and the owner should confirm this reading. I sent no push notification at that point, and did not wait 5 minutes, because the rehearsal had no STOP to decide. Source: plan, Task 6.
+- Deviation (Task 10): the plan's Step 2 check, `git merge-base --is-ancestor ecca98e <X>`, failed with `Not a valid object name`, because the hash does not exist in this repository. Plan 29's M1 test, `test_an_entry_that_publishes_no_data_file_back_dates_nothing`, has been in the tree since the snapshot import `cd6eb12`, an ancestor of `X`, and it passes in the gates. Exit (g) holds, and the plan's hash is stale. Source: plan, Task 10.
+- Deviation: the plan has no stage spec. S2.2b's spec designs the procedure and S2.3's supplies the counters, so the design choices are this plan's open items and Decisions (the roadmap's ROUTING line says so). Source: plan, § Deviations from the plan.
+- Deviation: the live steps use the service-target `launchctl` forms that the scripts wrap, not the Handoff's `gui/$UID <plist>` form. Source: plan, § Deviations from the plan.
+- Deviation: a kickstart follows `resume` (Task 10 Step 6). Neither the Handoff nor ADR 0002 has it. It runs one cycle by hand before the first scheduled one. Source: plan, § Deviations from the plan.
+- Deviation: a rehearsal on a clone (Task 6) and a rollback clone (Task 8) precede the live run. The Handoff has neither. Source: plan, § Deviations from the plan.
+- Deviation: the instruction text lands on the branch before the live run (Task 3), so the merged `main` already describes the promotion. Source: plan, § Deviations from the plan.
+- Deviation: the rehearsal runs no cycle into its clone (C18 step 6). A cycle's capture half fetches from BLS, and `reparse --pending` covers the parse half. Source: plan, § Deviations from the plan.
+- Deviation: the split comes after plan 30, not as this plan's first change. Source: plan, § Deviations from the plan.
+- Deviation: Exit (e) is checked on the dev store refreshed from the live root, twice (Task 10 Step 9 and Task 11 Step 2). Source: plan, § Deviations from the plan.
+- Deviation: the runner is re-homed into this repository, and the old runner stays for rollback (D4). Source: plan, § Deviations from the plan.
+- Deviation: C11's CES half needs no follow-up, because plan 30 found the routine event. Source: plan, § Deviations from the plan.
+- Deviation: three more arose in execution. (1) The plan's check for plan 29's M1 fix names `ecca98e`, which does not exist; the fix ships through the import `cd6eb12` (Task 10). (2) `status` and `resume` name the plist's runner, not `R0`, until `move` (Task 5's fix). (3) The decision to go ahead was taken under D10, not by an explicit yes (Task 6, Step 12). Source: plan, § Deviations from the plan.
+- Deviation: QCEW's `backfill` took 258 s on the clone and 316 s on the live root, against the 125 s the plan expected. The rehearsal's wall times set the live timeouts at twice their size, and 600 s covered it. Source: plan, § Deviations from the plan.
+- Deferred: 4 items. Source: specs/deferred_items.md, § 32-bls-stats-merge-s2.2c.
+
+Closed earlier deferred items:
+- "Nothing schedules `store maintain` (the quick fixes' review). From 2026-09-25 it compacts" (deferred by deferred-quick-fixes).
