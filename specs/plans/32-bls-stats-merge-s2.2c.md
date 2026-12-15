@@ -1933,6 +1933,19 @@ run the promotion, Tasks 7–10, from `<time>` ET to about `<time>` ET? That mea
 Wait for an explicit yes. If the sitting cannot fit the slot rule and the window (open item 6)
 today, name the next window and stop.
 
+> Record (D3, D10, 22:50 ET): the rehearsal ran at `T` = `2f9d8c9` on a clone of the live root, with a clean tree, the agent idle and the old runner at `b50a254`. Table counts matched the live root (`file_vintage` 128, `fetch_log` 7,087, `ingest_ledger` 56, `release_calendar` 1,029). Every record exited 0 with failed, held and halted at 0.
+>
+> | Step | ces | jolts | bed | qcew |
+> |---|---|---|---|---|
+> | `backfill` parsed / skipped | 8 / 0 | 11 / 0 | 15 / 0 | 48 / 1 |
+> | `backfill` peak GiB, wall s | 2.35, 5.81 | 2.28, 6.79 | 9.82, 13.05 | 6.37, 257.56 |
+> | `reparse --pending` parsed / skipped | 10 / 2 | 7 / 0 | 2 / 0 | 2 / 1 |
+> | `reparse` peak GiB, wall s | 1.98, 23.05 | 1.76, 12.96 | 11.52, 14.31 | 8.95, 13.62 |
+>
+> The highest peak is 11.52 GiB (`reparse` of BED), under 14 GiB. QCEW's `backfill` took 258 s, twice the 125 s the plan expected, so the live timeout for it is at least 600 s. The `check.py seed` line read `83 vintages, 82 parsed under their program's seed event, qcew/qcew-revisions.csv skipped`, with seed events at plan 25's T0s and `findings: none`. One deviation (D3): CES skipped 2 vintages on `reparse`, not 1, with no failure. The `check.py parsed` line read `no observed vintage pending or failed; ces/prebmk.htm: 2 skipped, announcement`, with the JOLTS 2026-09-29 vintage parsed under a routine event. It showed one warn finding, `ces schedule_divergence warn open: 1`, which is recorded and not a STOP. The `real_store` run gave `13 passed, 926 deselected in 215.43s`, so `G2` is 215 s. `store info` gave `ces` 651,935, `jolts` 610,041, `bed` 4,844,571 and `qcew` 31,116,859 observation rows. `gaps` exited 0 with every expected release covered. `store maintain` exited 0 with nine `compacted` lines. Plan 30's real-root guard, run once more, gave `real root untouched by S2.3: 128 vintages, all pending, no event ids, no parse errors; runner at b50a254`. The live seed inverts it, so it is not run again.
+
+> Record (D10, 22:55 ET): Step 12's go-ahead is given by D10 and not by a chat reply. The owner is asleep and delegated every decision to the recommended one, so the recorded go-ahead is the owner's standing word. The rehearsal held, so the recommended decision is to go on.
+
 ---
 
 ### Task 7: The merge
