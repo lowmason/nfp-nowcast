@@ -1616,6 +1616,8 @@ cd <W> && git add specs/plans/32-bls-stats-merge-s2.2c.md && git diff --cached -
 git commit -m "Record the dev-store split and the new runner (plan 32, Task 4)"
 ```
 
+> Record (D1, D4, D5, 19:41 ET): the owner gave the go-ahead and the new runner's path. The window check passed (19:40 ET, agent idle, old runner at `b50a254`); Step 1's inputs were as expected (`JOLTS_STATE_RULE` `"interim"`, both ADRs Accepted). `R0` is `f642164`, `main` at the PR 2 merge. The runner's `.env` is its own copy with the same bytes as the old runner's, and its offline sync gave no error. The dev store is 7.2G, cloned from the live root (newest capture 2026-12-14 16:03:58 UTC). The three keys went into this checkout's `.env`, whose mode did not change. One deviation: the `.env` had no final newline, so the first `printf` glued the runner key onto its last line; I split the line again in place, and a re-count showed one runner key and one label key. Step 6 matched: `<checkout>` and `<W>` resolve the dev store, `<runner-dir>` and `<old-runner-dir>` resolve `<live-root>`, `status` printed four lines (agent idle, runner at `R0`), and the old runner is at `b50a254` with no changes. Step 5's `ls -l` showed `-rw-r--r--`, as before. Lesson for Tasks 8-10: append to a `.env` only after checking its last byte.
+
 ---
 
 ### Task 5: The branch gate and the whole-branch review
