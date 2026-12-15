@@ -753,10 +753,10 @@ DEFAULT_OUTCOMES = BASELINE_DIR / "outcomes-default.tsv"
 BASELINE_GOLDENS = BASELINE_DIR / "goldens.json"
 LOCK_PAIRS = BASELINE_DIR / "uv.lock.pairs"
 LEDGER = ROOT / "specs" / "monorepo-deletion-ledger.md"
-#: The test ids of the baseline collection (``specs/monorepo-baseline.md``: 1,668 rows of the full
-#: run plus 29 ``network`` tests). Re-baselined from 1,760 on 2026-12-14, when the model package
-#: and its 63 tests left the repository.
-BASELINE_TEST_COUNT = 1697
+#: The test ids of the baseline collection (``specs/monorepo-baseline.md``: 1,752 rows of the full
+#: run plus 29 ``network`` tests). It includes the 84 tests of the live-root scripts and the
+#: seeded-root checks.
+BASELINE_TEST_COUNT = 1781
 #: At most this many offending items print per failing id; a count of the rest follows.
 MAX_LISTED = 10
 
@@ -788,10 +788,13 @@ TRANSPORT_MODULES = (
 )
 #: D1: CLI entry functions, allowed in any number of members.
 CLI_MAIN = "main"
-#: D7: the check script and the kept scripts of decision 6.
+#: D7: the check script and the kept scripts of decision 6, and the two live-root scripts of
+#: ADRs 0001 and 0002.
 KEPT_SCRIPTS = (
     "scripts/check.py",
     "scripts/patch_ces_alfred.py",
+    "scripts/promote_runner.sh",
+    "scripts/refresh_dev_store.sh",
     "scripts/run_tier1_diagnostics.py",
     "scripts/seed_data_s3.py",
 )
