@@ -1526,6 +1526,8 @@ git commit -m "Put the seeded live root and the promoted runner in the present t
 
 Expected: two `M` lines.
 
+> Record (D9, 19:45 ET): Task 3 is committed as two commits, the split's text and the present tense. Both patches applied as written. The docs check failed W9 after the split's patch, because `AGENTS.md` must mirror the root `CLAUDE.md` and the patch left it out. The split's commit now also holds `AGENTS.md`, copied from `CLAUDE.md`, so Step 2's "three `M` lines" is four. After both commits the docs check passes, `test_cli.py` and `test_scope_narrowing.py` give `22 passed`, `ruff` and the format check are clean on `cli.py`, and interrogate is at 100%. The `cli.py` edits are docstrings only. The controller applied this task directly, with no subagent or review: it is two owner-approved patches.
+
 ---
 
 ### Task 4: The split and the new runner
