@@ -22,8 +22,9 @@ uv run bls-stats findings list               # warn and block findings (read-onl
 uv run bls-stats doctor                      # pre-flight: env, deltalake, store, bucket checks (skipped locally), BLS
 uv run bls-stats calendar show --program ces # the resolved release calendar (read-only)
 # sweep, ingest, calendar build|refresh, backfill, reparse, findings ack|resolve and store
-# maintain write the store: only the runner runs them against the live root, which stage S2.2c
-# seeded (The daily agent, below). Here they read and write data/dev-store, the clone .env names.
+# maintain write the store. Against the live root, which stage S2.2c seeded, only the agent's
+# cycle and the two paused routes run them (The daily agent, below). Here they read and write
+# data/dev-store, the clone .env names.
 uv run pytest packages/bls-stats             # offline suite (addopts deselects network and slow)
 uv run python packages/bls-stats/src/bls_stats/tests/capture_fixtures.py [feeds|calendar|labstat|bd-series]   # refresh live fixtures (network)
 ```
@@ -39,7 +40,12 @@ B=<runner-dir>/.venv/bin/bls-stats; worst=0; for c in "calendar refresh" ingest 
 ```
 
 A write to the live root outside the cycle runs between `scripts/promote_runner.sh pause` and
-`scripts/promote_runner.sh resume`, from the runner's own `.venv/bin/bls-stats` (ADR 0002).
+`scripts/promote_runner.sh resume`, with the agent paused, by one of two routes (ADR 0002):
+
+- a stage's live steps run through `scripts/promote_runner.sh run`, from the main checkout's
+  committed code on `main`, before `move`;
+- any other write, for example the way out of an N6 halt, runs from the runner's own
+  `.venv/bin/bls-stats`.
 
 ## Configuration (P10)
 
@@ -99,10 +105,10 @@ A write to the live root outside the cycle runs between `scripts/promote_runner.
     retired with the as-built store (C15).
 - Each program's `T₀` is fixed once `backfill` seeds it: the latest `first_observed_at` among
   the vintages of its earliest `new_bytes` `fetch_log` run (`native.bind.seed_of`; merge stage
-  S2.2b C5). Stage S2.2c seeded the live root at plan 25's `T₀`s. Only the scheduled runner
-  writes it (The daily agent, above), never a development
-  checkout, because a second writer would break Req 7a's single-writer rule. This checkout's
-  `.env` names `data/dev-store`, a clone of the live root that `scripts/refresh_dev_store.sh`
+  S2.2b C5). Stage S2.2c seeded the live root at plan 25's `T₀`s. The agent's cycle writes it,
+  and so do the two routes that run with the agent paused (The daily agent, above). Nothing
+  else writes it, because a second writer would break Req 7a's single-writer rule. This
+  checkout's `.env` names `data/dev-store`, a clone of the live root that `scripts/refresh_dev_store.sh`
   recreates, and only the runner's own `.env` names the live root (ADR 0001). A sweep here
   still downloads about 7.1 GB.
 - `capture/__init__.py` imports nothing, so `storage` can import `capture.layout` without a
