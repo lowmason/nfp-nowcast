@@ -23,6 +23,9 @@ from bls_stats.capture.layout import FILE_VINTAGE, location
 SCRIPTS = Path(__file__).resolve().parents[5] / "scripts"
 NEWEST = datetime(2026, 9, 28, 15, 3, 4, tzinfo=UTC)
 LABEL = "org.example.sweep"
+GIT_ENV = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+"""Every git command in these tests, the scripts' included, reads only the repository's own
+configuration."""
 FAKE_DATE = '#!/bin/sh\necho "$FAKE_HHMM"\n'
 FAKE_LAUNCHCTL = f"""#!/bin/sh
 # The agent's state is FAKE_STATE's text: empty when not loaded, - when idle, a PID mid-cycle.
@@ -37,9 +40,13 @@ esac
 
 
 @pytest.fixture
-def world(tmp_path: Path) -> dict[str, Path]:
+def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Path]:
     """A repository holding copies of the scripts, a live root with two captures, a runner
-    worktree whose `.env` names it, and the fakes."""
+    worktree whose `.env` names it, and the fakes. The tests' own git commands read no user or
+    system configuration: no hooks path, no signing."""
+    for name, value in GIT_ENV.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setenv("HOME", str(tmp_path))
     repo, live, runner, fakes = (tmp_path / name for name in ("repo", "live", "runner", "bin"))
     (repo / "scripts").mkdir(parents=True)
     for script in ("refresh_dev_store.sh", "promote_runner.sh"):
@@ -78,6 +85,7 @@ def _run(
         "FAKE_STATE": str(state),
         "NFP_STORE_URI": str(world["tmp"] / "elsewhere"),
         "PROMOTE_AGENT_LABEL": LABEL,
+        **GIT_ENV,
     }
     if not configured:
         del env["PROMOTE_RUNNER_DIR"], env["PROMOTE_AGENT_LABEL"]
