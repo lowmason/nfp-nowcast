@@ -89,8 +89,7 @@ module.
 
 ## Re-baselining
 
-The `code` level compares the tree with this baseline. Run it, and capture outcomes, with `NFP_STORE_URI=` empty when the repository `.env` names a
-dev store: the baseline records the `real_store` items as skipped, as CI sees them. Four steps fail on an intended change:
+The `code` level compares the tree with this baseline. The check and the captures blank `NFP_STORE_URI` themselves, so the `real_store` items skip as CI sees them, whatever store the repository `.env` names. Four steps fail on an intended change:
 
 - `outcomes` fails on a test id that `outcomes-default.tsv` does not hold, or on a changed outcome.
 - `golden` fails on any changed hash, for example new CLI help text.

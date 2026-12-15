@@ -273,7 +273,12 @@ def run_suite(full: bool) -> tuple[dict[str, str], dict[str, int]]:
         command = ["uv", "run", "pytest", "-q", "-p", "no:cacheprovider", f"--junitxml={junit}"]
         if full:
             command += ["-m", "not network"]
-        proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
+        # A blank NFP_STORE_URI, which the repository .env does not override, skips the
+        # real_store items, as CI sees them, whatever store this checkout's .env names.
+        env = {**os.environ, "NFP_STORE_URI": ""}
+        proc = subprocess.run(
+            command, cwd=ROOT, env=env, capture_output=True, text=True, check=False
+        )
         if proc.returncode not in (0, 1) or not junit.exists():
             sys.stderr.write(proc.stdout[-4000:] + proc.stderr[-4000:])
             raise CheckError(f"pytest exited {proc.returncode}")
