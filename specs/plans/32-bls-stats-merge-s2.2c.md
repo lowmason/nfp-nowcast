@@ -2121,6 +2121,8 @@ git diff --cached --name-status
 git commit -m "Record the pause and the seed commit on the live root (plan 32, Task 8)"
 ```
 
+> Record (D10, 22:29-22:50 ET): Task 8 ran with the agent idle at `b50a254`, `<checkout>` at `X`, and 107 data vintages on the live root and the rehearsal clone alike. `pause` ran at 22:29:12 ET. The plist backup is identical to the plist. The rollback clone holds 128 `file_vintage` rows, as the live root does. `backfill` ran through `promote_runner.sh run` at `bf04cfd`, each exit 0 with failed, held and halted at 0: ces 8 parsed (2.31 GiB, 11.77 s), jolts 11 (2.18 GiB, 12.93 s), bed 15 (8.46 GiB, 22.31 s), qcew 48 parsed and 1 skipped (6.38 GiB, 316.28 s). The counts equal the rehearsal's. The seed check gave `83 vintages, 82 parsed under their program's seed event, qcew/qcew-revisions.csv skipped`, seed events at plan 25's T0s, `findings: none`, and the highest peak 8.46 GiB. QCEW took 316 s on the live root, against 258 s on the clone.
+
 ---
 
 ### Task 9: The pending vintages and the read-only reports
@@ -2182,6 +2184,8 @@ git add specs/plans/32-bls-stats-merge-s2.2c.md
 git diff --cached --name-status
 git commit -m "Record the pending vintages' parse on the live root (plan 32, Task 9)"
 ```
+
+> Record (D10, 22:45 ET): Task 9 ran through `promote_runner.sh run` at `bf04cfd`, each exit 0 with failed, held and halted at 0, and its counts equal the rehearsal's: `reparse --pending` ces 10 parsed and 2 skipped (1.92 GiB, 16.74 s), jolts 7 (1.80 GiB, 8.79 s), bed 2 (9.94 GiB, 15.44 s), qcew 2 parsed and 1 skipped (9.26 GiB, 10.50 s). The parse check gave `no observed vintage pending or failed; ces/prebmk.htm: 2 skipped, announcement`, the JOLTS 2026-09-29 vintage parsed under a routine event, `findings: ces schedule_divergence warn open: 1`, and the highest peak 9.94 GiB, under 14 GiB. `store info` gave the rehearsal's four row counts (651,935, 610,041, 4,844,571 and 31,116,859), `gaps` exited 0 with every release covered, and `findings list` exited 0 with the one warn. One slip, not a deviation: my first `store info` and `findings list` calls failed with exit 2 because zsh did not split a loop variable into words. They only print usage, so they wrote nothing. I reran them with explicit arguments.
 
 ---
 
