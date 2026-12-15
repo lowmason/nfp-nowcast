@@ -225,7 +225,9 @@ def releases(
         (
             None
             if day is None
-            else scheduled if release is not None and release >= SCHEDULED_FROM else end_of_day(day)
+            else scheduled
+            if release is not None and release >= SCHEDULED_FROM
+            else end_of_day(day)
         )
         for day, release, scheduled in frame.select(
             "full_data_date", "release_date", "scheduled_at"
@@ -346,7 +348,9 @@ def attribution(
             expected = (
                 NOT_APPLICABLE
                 if release is None
-                else NUMBER if instant is not None and instant < known else NOT_YET
+                else NUMBER
+                if instant is not None and instant < known
+                else NOT_YET
             )
             found = cells[column].map_elements(state, return_dtype=pl.String).value_counts()
             counts = dict(found.iter_rows())

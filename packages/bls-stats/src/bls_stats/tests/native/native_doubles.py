@@ -5,8 +5,9 @@ the `file_vintage` row naming each (`archive_fixtures.py` cut them). `archived_s
 down under a temporary root as a sweep would: each blob at its `blob_key`, and the rows in
 `ledger/file_vintage`.
 
-`mapping_file` reads a copied LABSTAT mapping or series file, and `live_root` is the
-`real_store` tests' root: `NFP_STORE_URI`'s, which they only read.
+`mapping_file` reads a copied LABSTAT mapping or series file. `live_root` is the `real_store`
+tests' root, `NFP_STORE_URI`'s, which they only read, and `seeded_live_root` is the same root once
+merge stage S2.2c has seeded it.
 """
 
 import gzip
@@ -19,7 +20,7 @@ from typing import Any
 
 import polars as pl
 import pytest
-from bls_stats.capture.layout import FILE_VINTAGE, location
+from bls_stats.capture.layout import FILE_VINTAGE, RELEASE_EVENT, location
 from bls_stats.capture.ledger import FILE_VINTAGE_COLUMNS, create_table, read_table, write_table
 
 ARCHIVE = Path(__file__).resolve().parents[1] / "fixtures" / "archive"
@@ -73,4 +74,16 @@ def live_root() -> str:
         pytest.skip("NFP_STORE_URI is unset")
     if read_table(location(root, FILE_VINTAGE)) is None:
         pytest.skip(f"{root} holds no ledger/file_vintage")
+    return root
+
+
+def seeded_live_root() -> str:
+    """The live store root once merge stage S2.2c's seed commit has run, or skip the test.
+
+    It skips as `live_root` does, and when the root holds no `ledger/release_event`, the table
+    S2.2c's `real_store` tests read (M13 as amended at merge stage S2.1).
+    """
+    root = live_root()
+    if read_table(location(root, RELEASE_EVENT)) is None:
+        pytest.skip(f"{root} holds no ledger/release_event")
     return root

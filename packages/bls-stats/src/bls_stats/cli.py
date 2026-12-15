@@ -138,10 +138,10 @@ def backfill(
     exists with every seed vintage `parsed` or `skipped` prints `already seeded` and is left
     alone. A `failed` seed vintage is not retried: it is reported, with a `reparse --failed`
     hint, whether or not this run also finishes a `pending` member an interrupted earlier run
-    left behind. It writes the store: against the real root only stage S2.2c runs it. Exit
-    code: `0` when every named program is seeded; `1` when a seed vintage failed or a program
-    is halted; `2` when it cannot start: not a capture root, a ledger table that does not read,
-    or a named program with no capture.
+    left behind. It writes the store: stage S2.2c ran it against the real root, through
+    the runner promotion script. Exit code: `0` when every named program is seeded; `1` when a
+    seed vintage failed or a program is halted; `2` when it cannot start: not a capture root, a
+    ledger table that does not read, or a named program with no capture.
     """
     from bls_stats.native.bind import BindError, seed_of
     from bls_stats.native.driver import failed_seed_vintages, seed, seeded
@@ -196,9 +196,10 @@ def reparse(
     is left as it is; a vintage held behind an earlier vintage of its artifact stays `pending`.
     An id that names no vintage, a `_calendar` vintage (`calendar build|refresh` parse those) or
     a `seed_input` vintage exits 2 before any write. It writes the store: against the real root
-    only stage S2.2c runs it. Exit code: `0` when every selected vintage ends `parsed` or
-    `skipped`, or none is selected; `1` when some fail or are held or halted; `2` when all fail,
-    the program is halted or has no `seed` event, or it cannot start.
+    it runs with the agent paused, through the runner promotion script's `run` in a stage's live
+    steps, otherwise from the runner's own `bls-stats`. Exit code: `0` when every selected vintage
+    ends `parsed` or `skipped`, or none is selected; `1` when some fail or are held or halted;
+    `2` when all fail, the program is halted or has no `seed` event, or it cannot start.
     """
     from bls_stats.native.bind import BindError
     from bls_stats.native.driver import parse
@@ -491,8 +492,8 @@ def store_maintain() -> None:
     replaces stays on disk. delta-rs's log cleanup stays on for `store/` and `ledger/`, which
     read only current versions; Req 23's reachable prior build is stage S4's `ces/` tables,
     created with the cleanup off. It writes the store: against the real root only the runner
-    runs it, outside the daily cycle. Exits `1` when a table fails, after one stderr line
-    naming it and the error; `0` otherwise.
+    runs it, on Sundays after the daily cycle's `sweep`. Exits `1` when a table fails, after
+    one stderr line naming it and the error; `0` otherwise.
     """
     from deltalake import DeltaTable
 
@@ -593,8 +594,9 @@ def findings_ack(
 
     Moves the finding from `open` to `acknowledged`, with the reason and the time; an
     `acknowledged` `n6_prev_value_chain` finding still halts its program. It writes
-    `ledger/finding`, so it is a store writer: against the real root it runs from the runner,
-    outside the daily cycle (Req 7a's single writer). Exits `0` when
+    `ledger/finding`, so it is a store writer: against the real root it runs with the agent
+    paused, through the runner promotion script's `run` in a stage's live steps, otherwise from
+    the runner's own `bls-stats` (Req 7a's single writer). Exits `0` when
     acknowledged; `1` when the root holds no such finding or its state is not `open`; `2` when
     the id is not 64 lowercase hex digits or the reason is empty. It writes nothing unless it
     exits `0`.
@@ -614,7 +616,8 @@ def findings_resolve(
     Moves the finding from `open` or `acknowledged` to `resolved`, with the reason and the time.
     `resolved` is final. A resolved `n6_prev_value_chain` finding no longer halts its program,
     and `reparse --file-vintage` then marks the vintage that broke the chain `parsed`. It writes
-    `ledger/finding`: against the real root it runs from the runner, outside the daily cycle.
+    `ledger/finding`: against the real root it runs with the agent paused, through the runner
+    promotion script's `run` in a stage's live steps, otherwise from the runner's own `bls-stats`.
     Exits `0` when resolved; `1` when the root holds no such finding, its state is `resolved` or
     `expected`, or another writer changed it first; `2` when the id is not 64 lowercase hex digits
     or the reason is empty. It writes nothing unless it exits `0`.

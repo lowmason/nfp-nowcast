@@ -273,7 +273,12 @@ def run_suite(full: bool) -> tuple[dict[str, str], dict[str, int]]:
         command = ["uv", "run", "pytest", "-q", "-p", "no:cacheprovider", f"--junitxml={junit}"]
         if full:
             command += ["-m", "not network"]
-        proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
+        # A blank NFP_STORE_URI, which the repository .env does not override, skips the
+        # real_store items, as CI sees them, whatever store this checkout's .env names.
+        env = {**os.environ, "NFP_STORE_URI": ""}
+        proc = subprocess.run(
+            command, cwd=ROOT, env=env, capture_output=True, text=True, check=False
+        )
         if proc.returncode not in (0, 1) or not junit.exists():
             sys.stderr.write(proc.stdout[-4000:] + proc.stderr[-4000:])
             raise CheckError(f"pytest exited {proc.returncode}")
@@ -753,10 +758,10 @@ DEFAULT_OUTCOMES = BASELINE_DIR / "outcomes-default.tsv"
 BASELINE_GOLDENS = BASELINE_DIR / "goldens.json"
 LOCK_PAIRS = BASELINE_DIR / "uv.lock.pairs"
 LEDGER = ROOT / "specs" / "monorepo-deletion-ledger.md"
-#: The test ids of the baseline collection (``specs/monorepo-baseline.md``: 1,668 rows of the full
-#: run plus 29 ``network`` tests). Re-baselined from 1,760 on 2026-12-14, when the model package
-#: and its 63 tests left the repository.
-BASELINE_TEST_COUNT = 1697
+#: The test ids of the baseline collection (``specs/monorepo-baseline.md``: 1,762 rows of the full
+#: run plus 29 ``network`` tests). It includes the 94 tests of the live-root scripts and the
+#: seeded-root checks.
+BASELINE_TEST_COUNT = 1791
 #: At most this many offending items print per failing id; a count of the rest follows.
 MAX_LISTED = 10
 
@@ -788,10 +793,13 @@ TRANSPORT_MODULES = (
 )
 #: D1: CLI entry functions, allowed in any number of members.
 CLI_MAIN = "main"
-#: D7: the check script and the kept scripts of decision 6.
+#: D7: the check script and the kept scripts of decision 6, and the two live-root scripts of
+#: ADRs 0001 and 0002.
 KEPT_SCRIPTS = (
     "scripts/check.py",
     "scripts/patch_ces_alfred.py",
+    "scripts/promote_runner.sh",
+    "scripts/refresh_dev_store.sh",
     "scripts/run_tier1_diagnostics.py",
     "scripts/seed_data_s3.py",
 )

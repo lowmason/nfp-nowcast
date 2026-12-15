@@ -2,10 +2,12 @@
 
 `log_run` writes the `fetch_log` rows of the capture run that created some vintages, so
 `native.bind.seed_of` finds the program's seed among them. `archived_store`'s fifteen fixtures
-were cut from plan 25's seed run (`RUN`), so one `log_run` over them seeds all four programs at
-their real `T₀`s. `write_releases` gives the store a release calendar, and `seeded_store` puts it
+were cut from plan 25's seed run (`RUN`), so one `log_run` over them seeds all four programs:
+CES, JOLTS and BED at their real `T₀`s, and QCEW earlier, since the fixtures hold two of its 49
+seed vintages. `write_releases` gives the store a release calendar, and `seeded_store` puts it
 all together with each program's `seed` event and the release its seed declares its `t_max`
-from (`SEED_RELEASES`; merge stage S2.3 C4).
+from (`SEED_RELEASES`; merge stage S2.3 C4). `PLAN_25_T0` and `PLAN_25_SIZES` are the real
+root's seed, which the `real_store` tests check.
 """
 
 from collections.abc import Iterable, Mapping, Sequence
@@ -24,6 +26,18 @@ from native_doubles import archived_store
 
 RUN = "20260923T224629.243681Z"
 """Plan 25's seed run, which created every archived fixture."""
+
+PLAN_25_T0: dict[str, datetime] = {
+    "ces": datetime(2026, 9, 23, 22, 46, 59, 324222, tzinfo=UTC),
+    "jolts": datetime(2026, 9, 23, 22, 47, 43, 397748, tzinfo=UTC),
+    "bed": datetime(2026, 9, 23, 22, 48, 43, 487450, tzinfo=UTC),
+    "qcew": datetime(2026, 9, 23, 22, 55, 15, 669427, tzinfo=UTC),
+}
+"""Each program's `T₀` on the real root: the latest `first_observed_at` among its seed vintages
+(plan 25, Task 11 Step 6). The fixtures' own QCEW `T₀` is earlier, 22:55:04.050144."""
+
+PLAN_25_SIZES: dict[str, int] = {"ces": 8, "jolts": 11, "bed": 15, "qcew": 49}
+"""Each program's seed vintages on the real root, 83 in all (merge stage S2.2b, C5)."""
 
 SEED_RELEASES: tuple[tuple[str, str, datetime, date], ...] = (
     ("ces", "empsit", datetime(2026, 9, 4, 12, 30, tzinfo=UTC), date(2026, 8, 12)),

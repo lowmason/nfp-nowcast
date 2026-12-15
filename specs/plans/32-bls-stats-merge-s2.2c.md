@@ -80,6 +80,8 @@
 - **D6** (owner, plan review, 2026-12-14): the Sunday line's home is `packages/bls-stats/CLAUDE.md`. Applied in: Tasks 3, 10.
 - **D7** (owner, plan review, 2026-12-14): Tasks 0–6 run in this session's app worktree, on a new branch `s2.2c-live` cut from `origin/main`. Applied in: Task 0.
 - **D8** (owner, planning, 2026-09-28): a rollback clone, taken after `pause` and kept until the first scheduled cycle checks clean; a full four-program rehearsal at the branch tip before the promotion; the ADRs' order (pause, live steps, move, `doctor`, resume, next cycle). Applied in: Tasks 6, 8–11.
+- **D9** (owner, plan review, 2026-12-14): approved the Outline, open items 1-9 and both copy patches as written. Tasks 0-6 run in this session's app worktree (D7). Applied in: all tasks.
+- **D10** (owner, 2026-12-14, delegated for the night): fix all seven whole-branch review findings in one batch before the rehearsal; for any later STOP the owner may be tried by push notification, and after 5 minutes without an answer the controller takes the recommended decision. Applied in: Task 5 onward.
 
 ---
 
@@ -373,6 +375,8 @@ git -C $W status --short; readlink $W/.env
 
 Expected: `s2.2c-live`; no status lines (`.env` is gitignored); the link names `<checkout>/.env`. `<W>` needs no `data/` links: every store path in this plan is absolute.
 
+> Record (D7, 16:40 ET): `s2.2c-live` cut from `origin/main` at `f642164`; `.env` linked; `<W>` is this session's worktree.
+
 - [ ] **Step 3: Write the helper scripts**
 
 ```bash
@@ -390,9 +394,13 @@ $S/timed.sh /tmp probe; echo "exit $?"
 
 Expected: `shell: ok`, `check.py: ok`, then `STOP: no command` and `exit 2`.
 
+> Record (D7, 16:45 ET): `timed.sh` and `check.py` written from Conventions; `bash -n`, `py_compile` and the no-command probe (`STOP: no command`, exit 2) pass.
+
 - [ ] **Step 4: Run the baseline gate in `<W>`**
 
 Run the gates (Conventions) from `<W>`, the full gate under `time`, each with a 600000 ms timeout. Expected: the counts in Conventions at the rewrite, and `All checks passed!` and `format: ok`. Record them as the baseline and the wall time as `G`. A failure is a STOP: ask the owner whether to proceed or investigate.
+
+> Record (D3, 16:55 ET): baseline `B0p`=834 passed, `S0p`=4 skipped, `D0p`=7 deselected; `B0f`=1599 passed, `S0f`=69 skipped, `D0f`=29 deselected; `G`=95 s. `ruff check` passed. `ruff format --check` failed on two test files already on `main` (`archive_search.py`, `test_capture_ingest.py`); the owner ruled to fix them, and `ruff format` did, in a separate commit. Format then passes.
 
 - [ ] **Step 5: Commit the record**
 
@@ -940,6 +948,9 @@ git ls-files -s <refresh-dev-store-script> <promote-runner-script> | cut -c1-6
 git commit -m "Add the dev-store and promotion scripts, with their tests (plan 32, Task 1)"
 ```
 
+> Record (D3, D9, 18:00 ET): Task 1 is committed as 7 commits (`1b68c71` to `1a382f0`). The module holds 77 test cases, not 26: review rounds added 51 tests and 63 mutants, all caught, and all 77 fail on the revert. The producer suite gives 911 passed, 4 skipped, 7 deselected (`B0p+77`), so every later `+26` and `+30` row of the gates table is 51 higher. Three review findings changed the scripts from the text in Steps 3 and 4, by ruling: both scripts trim trailing slashes from the live root, `refresh_dev_store.sh` resolves the live root and DEST with `pwd -P` and checks the slot and the agent again after the copy, and `move` compares the trimmed resolved root. The scripts in the repository govern; the text in Steps 3 and 4 is the first draft. `status` and `doctor` have no test. Task 5's re-baseline counts 77 tests for Task 1, not 26. The last fix (`1a382f0`) only builds the test's fake package paths from parts, so the docs check's W13 passes; the controller reran the module's tests and the docs check, and did not rerun the mutant run, because the scripts did not change.
+
+
 Expected: `A` for the three files, and `100755` twice.
 
 ---
@@ -1452,6 +1463,8 @@ git commit -m "Add the real_store tests that read the seeded root's release even
 
 Expected: `M` for the three modules and this plan, `A` for `test_native_live.py`.
 
+> Record (D3, 19:10 ET): Task 2 is committed as `66788cd`. Against the unseeded root the new module gives `7 skipped` (`NFP_STORE_URI is unset`), and the producer suite gives `911 passed, 8 skipped, 10 deselected`: the "After Task 2" row, with Task 1's 51 extra tests. The fixture proof of Step 6, run twice (by the implementer and by the controller), gives six `PASS` and the one expected `FAIL test_the_seed_commit_took_plan_25s_83_vintages: AssertionError: qcew`. The review was clean. It marked the seeded-store assertions "cannot verify", and the controller's rerun of the proof resolved that.
+
 ---
 
 ### Task 3: The instruction text: the split's, then the present tense
@@ -1513,6 +1526,8 @@ git commit -m "Put the seeded live root and the promoted runner in the present t
 ```
 
 Expected: two `M` lines.
+
+> Record (D9, 19:45 ET): Task 3 is committed as two commits, the split's text and the present tense. Both patches applied as written. The docs check failed W9 after the split's patch, because `AGENTS.md` must mirror the root `CLAUDE.md` and the patch left it out. The split's commit now also holds `AGENTS.md`, copied from `CLAUDE.md`, so Step 2's "three `M` lines" is four. After both commits the docs check passes, `test_cli.py` and `test_scope_narrowing.py` give `22 passed`, `ruff` and the format check are clean on `cli.py`, and interrogate is at 100%. The `cli.py` edits are docstrings only. The controller applied this task directly, with no subagent or review: it is two owner-approved patches.
 
 ---
 
@@ -1602,6 +1617,8 @@ cd <W> && git add specs/plans/32-bls-stats-merge-s2.2c.md && git diff --cached -
 git commit -m "Record the dev-store split and the new runner (plan 32, Task 4)"
 ```
 
+> Record (D1, D4, D5, 19:41 ET): the owner gave the go-ahead and the new runner's path. The window check passed (19:40 ET, agent idle, old runner at `b50a254`); Step 1's inputs were as expected (`JOLTS_STATE_RULE` `"interim"`, both ADRs Accepted). `R0` is `f642164`, `main` at the PR 2 merge. The runner's `.env` is its own copy with the same bytes as the old runner's, and its offline sync gave no error. The dev store is 7.2G, cloned from the live root (newest capture 2026-12-14 16:03:58 UTC). The three keys went into this checkout's `.env`, whose mode did not change. One deviation: the `.env` had no final newline, so the first `printf` glued the runner key onto its last line; I split the line again in place, and a re-count showed one runner key and one label key. Step 6 matched: `<checkout>` and `<W>` resolve the dev store, `<runner-dir>` and `<old-runner-dir>` resolve `<live-root>`, `status` printed four lines (agent idle, runner at `R0`), and the old runner is at `b50a254` with no changes. Step 5's `ls -l` showed `-rw-r--r--`, as before. Lesson for Tasks 8-10: append to a `.env` only after checking its last byte.
+
 ---
 
 ### Task 5: The branch gate and the whole-branch review
@@ -1664,6 +1681,10 @@ Present every finding with a recommendation, then STOP: the owner rules fix, def
 cd <W> && git add specs/plans/32-bls-stats-merge-s2.2c.md && git diff --cached --name-status
 git commit -m "Record the branch gate and the review (plan 32, Task 5)"
 ```
+
+> Record (D3, D9, 21:30 ET): the branch is merged with `origin/main` (up to date). The re-baseline for the new tests, taken with `NFP_STORE_URI=` empty so the `real_store` items skip as in CI, gives: default `1,686 passed, 70 skipped, 35 deselected` (1,756 rows), full `1,686 passed, 76 skipped, 29 deselected` (1,762 rows), 1,791 test ids, and three help goldens changed. The code check also needed the two scripts on its kept-scripts list. The gate before the review fixes: the producer suite `915 passed, 4 skipped, 10 deselected`, and the full gate `1683 passed, 69 skipped, 29 deselected` (3 more passed than the table, because the 3 `slow` `real_store` tests also read the dev store). The module's `-m "not network"` run shows 7 skipped, not the 4 of the note, because that marker expression keeps the `slow` tests.
+>
+> The whole-branch review (Opus) found 1 Critical and 5 Important issues plus one minor one. The owner delegated the rulings (D10: "fix all seven"). All seven were fixed in 8 commits (`4abb3d8` to `8c1474c`): the script tests failed on the Linux CI job because of `stat -f` and `cp -c` (now portable by `uname`); `check.py code` blanks `NFP_STORE_URI` itself; `move` resolves its commit once in the checkout; `status` and `resume` name the plist's runner; the present-tense text names both write routes (`run` and the runner's own `bls-stats`); the script tests' git calls use a temporary `HOME` and no global configuration; and the root `CLAUDE.md` lists the two local keys. After the fixes: the module `87 passed`, the producer suite `925 passed, 4 skipped, 10 deselected`, 75 of 75 mutants caught, all 87 tests fail on the revert. The Linux branch is proved only by a faked `uname`: CI has not yet run on this branch. The scoped re-review found nothing open. I added the plist-path check to Task 8 Step 3, because `resume` builds its plist path from the label.
 
 ---
 
@@ -1912,6 +1933,19 @@ run the promotion, Tasks 7–10, from `<time>` ET to about `<time>` ET? That mea
 Wait for an explicit yes. If the sitting cannot fit the slot rule and the window (open item 6)
 today, name the next window and stop.
 
+> Record (D3, D10, 22:50 ET): the rehearsal ran at `T` = `2f9d8c9` on a clone of the live root, with a clean tree, the agent idle and the old runner at `b50a254`. Table counts matched the live root (`file_vintage` 128, `fetch_log` 7,087, `ingest_ledger` 56, `release_calendar` 1,029). Every record exited 0 with failed, held and halted at 0.
+>
+> | Step | ces | jolts | bed | qcew |
+> |---|---|---|---|---|
+> | `backfill` parsed / skipped | 8 / 0 | 11 / 0 | 15 / 0 | 48 / 1 |
+> | `backfill` peak GiB, wall s | 2.35, 5.81 | 2.28, 6.79 | 9.82, 13.05 | 6.37, 257.56 |
+> | `reparse --pending` parsed / skipped | 10 / 2 | 7 / 0 | 2 / 0 | 2 / 1 |
+> | `reparse` peak GiB, wall s | 1.98, 23.05 | 1.76, 12.96 | 11.52, 14.31 | 8.95, 13.62 |
+>
+> The highest peak is 11.52 GiB (`reparse` of BED), under 14 GiB. QCEW's `backfill` took 258 s, twice the 125 s the plan expected, so the live timeout for it is at least 600 s. The `check.py seed` line read `83 vintages, 82 parsed under their program's seed event, qcew/qcew-revisions.csv skipped`, with seed events at plan 25's T0s and `findings: none`. One deviation (D3): CES skipped 2 vintages on `reparse`, not 1, with no failure. The `check.py parsed` line read `no observed vintage pending or failed; ces/prebmk.htm: 2 skipped, announcement`, with the JOLTS 2026-09-29 vintage parsed under a routine event. It showed one warn finding, `ces schedule_divergence warn open: 1`, which is recorded and not a STOP. The `real_store` run gave `13 passed, 926 deselected in 215.43s`, so `G2` is 215 s. `store info` gave `ces` 651,935, `jolts` 610,041, `bed` 4,844,571 and `qcew` 31,116,859 observation rows. `gaps` exited 0 with every expected release covered. `store maintain` exited 0 with nine `compacted` lines. Plan 30's real-root guard, run once more, gave `real root untouched by S2.3: 128 vintages, all pending, no event ids, no parse errors; runner at b50a254`. The live seed inverts it, so it is not run again.
+
+> Record (D10, 22:55 ET): Step 12's go-ahead is given by D10 and not by a chat reply. The owner is asleep and delegated every decision to the recommended one, so the recorded go-ahead is the owner's standing word. The rehearsal held, so the recommended decision is to go on.
+
 ---
 
 ### Task 7: The merge
@@ -2026,6 +2060,7 @@ Record the time. From here to Task 10 Step 5 the agent is out.
 
 ```bash
 S=<checkout>/data/s2.2c; PLIST=<agent-plist>
+[ "$PLIST" = "$HOME/Library/LaunchAgents/<agent-label>.plist" ] || { echo "STOP: the plist is not where resume bootstraps from"; exit 1; }
 B=$S/$(basename "$PLIST").b50a254
 [ -e $B ] && echo "STOP: the backup exists" || cp -p $PLIST $B
 plutil -lint $B; cmp $PLIST $B && echo "backup: identical"

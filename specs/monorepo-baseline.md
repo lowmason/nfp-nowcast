@@ -20,16 +20,18 @@ The 66 skips need a store or fixtures that no longer exist. The 45 deselected te
 
 | Run | Command | Passed | Skipped | Deselected | Failed | Rows in file |
 |---|---|---|---|---|---|---|
-| Default | `uv run python scripts/check.py outcomes capture <out>` | 1,599 | 66 | 32 | 0 | 1,665 |
-| Full | `uv run python scripts/check.py outcomes capture <out> --full` | 1,599 | 69 | 29 | 0 | 1,668 |
+| Default | `uv run python scripts/check.py outcomes capture <out>` | 1,686 | 70 | 35 | 0 | 1,756 |
+| Full | `uv run python scripts/check.py outcomes capture <out> --full` | 1,686 | 76 | 29 | 0 | 1,762 |
 
-The full run includes the `slow` tests and still deselects the 29 `network` tests. Its 1,668 rows
-plus those 29 make the 1,697 test ids of the collection. No test failed in either run. No
+The full run includes the `slow` tests and still deselects the 29 `network` tests. Its 1,762 rows
+plus those 29 make the 1,791 test ids of the collection. No test failed in either run. No
 pre-existing failure is recorded.
 
 Re-baselined on 2026-12-14, when the model package and its dependents left the repository. The
 first capture had 1,715 default rows, 1,731 full rows and 1,760 test ids. The 63 tests that left
-are not listed in the ledger by id.
+are not listed in the ledger by id. The 94 tests of the live-root scripts and the seeded-root checks
+joined the baseline with the capture taken without `NFP_STORE_URI`, as CI runs: the `real_store` items
+skip.
 
 ## Files
 
@@ -38,9 +40,9 @@ are not listed in the ledger by id.
   subcommand. The snapshot-contract and posterior keys left with the model package on
   2026-12-14.
 - `specs/monorepo-baseline/outcomes-default.tsv`: the outcome of every test id in the default
-  suite (1,665 rows).
+  suite (1,756 rows).
 - `specs/monorepo-baseline/outcomes-full.tsv`: the outcome of every test id in one full run with
-  `slow` included (1,668 rows).
+  `slow` included (1,762 rows).
 - `specs/monorepo-baseline/uv.lock.pairs`: every `name==version` pair in `uv.lock`, sorted, with
   the workspace members (203 lines at capture, 126 after the dev tools of plan task 18 left, 118
   after the model package and its 7 third-party dependencies left).
@@ -87,7 +89,7 @@ module.
 
 ## Re-baselining
 
-The `code` level compares the tree with this baseline. Four steps fail on an intended change:
+The `code` level compares the tree with this baseline. The check and the captures blank `NFP_STORE_URI` themselves, so the `real_store` items skip as CI sees them, whatever store the repository `.env` names. Four steps fail on an intended change:
 
 - `outcomes` fails on a test id that `outcomes-default.tsv` does not hold, or on a changed outcome.
 - `golden` fails on any changed hash, for example new CLI help text.
