@@ -788,3 +788,19 @@ def test_refresh_uses_the_systems_own_stat_and_cp(
         f"stat {stat} {live}",
     ]
     assert _files(default) == _files(live)
+
+
+@pytest.mark.parametrize(("name", "index"), [("HEAD", 2), ("@", 2), ("HEAD~1", 1)])
+def test_promote_move_resolves_the_commit_in_this_checkout(
+    world: dict[str, Path], name: str, index: int
+) -> None:
+    """A relative name such as `HEAD` means this checkout's commit, not the runner's own HEAD:
+    the runner ends at the checkout's commit, and the line names it."""
+    commits = _runner_world(world)
+    result = _run(world, "promote_runner.sh", "move", name, agent="")
+    assert result.returncode == 0, result.stderr
+    assert _git(world["runner"], "rev-parse", "HEAD") == commits[index]
+    line = _git(world["runner"], "log", "--oneline", "-1")
+    assert result.stdout.splitlines()[-1] == (
+        f"moved: the runner is at {line}, from {commits[0][:7]}; it resolves {world['live']}"
+    )

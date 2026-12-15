@@ -6,7 +6,8 @@
 #   pause        boot the agent out; refused inside 10:45-11:30 ET and while a cycle runs
 #   run ARGS...  one bls-stats command on the live root, from this checkout's committed code on
 #                main, with the agent paused
-#   move COMMIT  check the runner out at COMMIT and sync it offline, with the agent paused
+#   move COMMIT  check the runner out at COMMIT, resolved in this checkout, and sync it offline,
+#                with the agent paused
 #   doctor       the runner's `bls-stats doctor` in launchd's bare environment: it reads the
 #                store root and sends one HEAD request to download.bls.gov
 #   resume       lint the agent's plist and bootstrap it
@@ -87,13 +88,13 @@ case "$step" in
     [ $# = 1 ] || stop "move needs one commit"
     live=$(live_root) || exit 2
     paused || stop "the agent is loaded: pause it first"
-    git -C "$repo" cat-file -e "$1^{commit}" 2> /dev/null || stop "$1 is not a commit"
+    target=$(git -C "$repo" rev-parse --verify --quiet "$1^{commit}") || stop "$1 is not a commit"
     [ -z "$(git -C "$runner" status --porcelain)" ] || stop "the runner's tree is not clean"
     from=$(git -C "$runner" rev-parse HEAD)
-    git -C "$repo" diff --quiet "$from" "$1" -- uv.lock 'packages/*/pyproject.toml' ||
+    git -C "$repo" diff --quiet "$from" "$target" -- uv.lock 'packages/*/pyproject.toml' ||
       stop "uv.lock or a package manifest changed since ${from:0:7}: the sync needs the network"
-    git -C "$runner" checkout --quiet --detach "$1" || stop "checkout failed"
-    (cd "$runner" && uv sync --frozen --offline --package bls-stats) || stop "uv sync failed at $1"
+    git -C "$runner" checkout --quiet --detach "$target" || stop "checkout failed"
+    (cd "$runner" && uv sync --frozen --offline --package bls-stats) || stop "uv sync failed at $target"
     got=$(env -i HOME="$HOME" PATH=/usr/bin:/bin "$runner/.venv/bin/python" -c 'from dotenv import load_dotenv; from bls_stats.core.config import base_dir, load_settings; load_dotenv(base_dir() / ".env"); print(load_settings().store_uri)')
     [ "$(trim "$got")" = "$live" ] || stop "in launchd's bare environment the runner resolves $got"
     echo "moved: the runner is at $(git -C "$runner" log --oneline -1), from ${from:0:7}; it resolves $live"
