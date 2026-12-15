@@ -21,13 +21,25 @@ uv run bls-stats --help                      # sweep, ingest, backfill, reparse,
 uv run bls-stats findings list               # warn and block findings (read-only)
 uv run bls-stats doctor                      # pre-flight: env, deltalake, store, bucket checks (skipped locally), BLS
 uv run bls-stats calendar show --program ces # the resolved release calendar (read-only)
-# sweep, ingest, calendar build|refresh, findings ack|resolve and store maintain write the store on
-# an ongoing basis: only the runner runs them against the real root.
-# backfill and reparse seed and catch up the real root once, at stage S2.2c, before the runner
-# moves. Here they read and write data/dev-store, the clone .env names (ADR 0001).
+# sweep, ingest, calendar build|refresh, backfill, reparse, findings ack|resolve and store
+# maintain write the store: only the runner runs them against the live root, which stage S2.2c
+# seeded (The daily agent, below). Here they read and write data/dev-store, the clone .env names.
 uv run pytest packages/bls-stats             # offline suite (addopts deselects network and slow)
 uv run python packages/bls-stats/src/bls_stats/tests/capture_fixtures.py [feeds|calendar|labstat|bd-series]   # refresh live fixtures (network)
 ```
+
+## The daily agent
+
+launchd runs the runner worktree, `<runner-dir>`, a detached checkout of this repository, at
+11:00 America/New_York. Its plist's `ProgramArguments` are `/bin/sh`, `-c` and this line, with
+`<runner-dir>` filled in. It runs `store maintain` on Sundays, after `sweep`:
+
+```sh
+B=<runner-dir>/.venv/bin/bls-stats; worst=0; for c in "calendar refresh" ingest sweep; do $B $c; rc=$?; echo "$c exit $rc"; if [ $rc -gt $worst ]; then worst=$rc; fi; done; if [ "$(date +%u)" = 7 ]; then $B store maintain; rc=$?; echo "store maintain exit $rc"; if [ $rc -gt $worst ]; then worst=$rc; fi; fi; exit $worst
+```
+
+A write to the live root outside the cycle runs between `scripts/promote_runner.sh pause` and
+`scripts/promote_runner.sh resume`, from the runner's own `.venv/bin/bls-stats` (ADR 0002).
 
 ## Configuration (P10)
 
@@ -87,8 +99,8 @@ uv run python packages/bls-stats/src/bls_stats/tests/capture_fixtures.py [feeds|
     retired with the as-built store (C15).
 - Each program's `T₀` is fixed once `backfill` seeds it: the latest `first_observed_at` among
   the vintages of its earliest `new_bytes` `fetch_log` run (`native.bind.seed_of`; merge stage
-  S2.2b C5). The real root has not been seeded yet — it holds only `pending` vintages until
-  stage S2.2c. Only the scheduled runner writes it, never a development
+  S2.2b C5). Stage S2.2c seeded the live root at plan 25's `T₀`s. Only the scheduled runner
+  writes it (The daily agent, above), never a development
   checkout, because a second writer would break Req 7a's single-writer rule. This checkout's
   `.env` names `data/dev-store`, a clone of the live root that `scripts/refresh_dev_store.sh`
   recreates, and only the runner's own `.env` names the live root (ADR 0001). A sweep here
