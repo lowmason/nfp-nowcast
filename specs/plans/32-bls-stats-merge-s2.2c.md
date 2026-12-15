@@ -2478,6 +2478,8 @@ git diff --cached --name-status
 git commit -m "Record the first scheduled cycle after the runner's promotion (plan 32, Task 11)"
 ```
 
+> Record (D10, 11:37 ET, 2026-12-15): Task 11 ran after the first scheduled cycle, which started at 11:00 ET on the runner at `X` = `bf04cfd` (resumed 2026-12-14 22:37:29 ET). The log grew from `N1` = 16,076 to 16,284 lines. It shows `capture: restamp_only 4, unchanged 1 | 326,454 bytes fetched | new vintages 0`, `calendar refresh exit 0`; ingest `total: nothing new`, four `parsed 0, skipped 0, failed 0, held 0, halted 0` lines, `ingest exit 0`; sweep `total: restamp_only 1, unchanged 83 | 1,084,679 bytes fetched | new vintages 0`, the same four lines, `sweep exit 0`. It has no `store maintain` line, because 2026-12-15 is a Tuesday. It logged 0 WARNING, ERROR or traceback lines, and `launchctl` shows `runs = 2` and `last exit code = 0`. The two runs in the fetch log are `20261215T160006.097607Z-calendar-refresh` (11:00 ET, 5 rows: `unchanged` 1, `restamp_only` 4) and `20261215T160022.612756Z` (11:00 ET, 84 rows: `unchanged` 83, `restamp_only` 1). No vintage arrived since the kickstart. The calendar check gave `_calendar vintages: 21, none pending ({'parsed': 21}); no store/ row`. The dev store was refreshed, with the same newest capture as before because the cycle captured nothing new, and `test_native_live.py` gave `7 passed`. Nothing in Step 3's STOP list fired: the first scheduled cycle checked clean. The owner may delete `data/s2.2c/rollback/store` and `data/s2.2c/rehearsal/store`. The executor deletes neither.
+
 ---
 
 ## Completion
