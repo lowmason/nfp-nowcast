@@ -540,9 +540,37 @@ def test_promote_move_refuses_a_failed_sync_and_a_missing_commit(world: dict[str
     assert (failed.returncode, failed.stderr) == (2, f"STOP: uv sync failed at {two}\n")
 
 
+FAKE_PLUTIL = """#!/bin/sh
+# -lint passes a file holding <plist; -extract KEY raw prints KEY's <string>, or fails.
+case "$1" in
+  -lint) grep -q '<plist' "$2" ;;
+  -extract) [ "$3" = raw ] || exit 64
+    value=$(sed -n "s:.*<key>$2</key><string>\\(.*\\)</string>.*:\\1:p" "$4")
+    [ -n "$value" ] || { echo "No value at that key path: $2" >&2; exit 1; }
+    echo "$value" ;;
+  *) exit 64 ;;
+esac
+"""
+
+
+def _plist_text(working_directory: Path | None) -> str:
+    """A fake plist, naming `working_directory` as its `WorkingDirectory` unless it is None."""
+    key = f"<key>WorkingDirectory</key><string>{working_directory}</string>"
+    return f"<plist><dict>{key if working_directory else ''}</dict></plist>\n"
+
+
+def _checkout(path: Path, message: str) -> str:
+    """Make `path` a git repository with one empty commit; return its short SHA."""
+    path.mkdir(exist_ok=True)
+    _git(path, "init", "-q")
+    _git(path, "commit", "-q", "--allow-empty", "-m", message)
+    return _git(path, "rev-parse", "--short", "HEAD")
+
+
 def _resume_world(world: dict[str, Path]) -> Path:
     """Give the fake `launchctl` a `bootstrap` case, add a fake `plutil`, and write the agent's
-    plist under the temporary `HOME`; return the plist's path."""
+    plist under the temporary `HOME`, naming a checkout, `agent-runner`, as its
+    `WorkingDirectory`; return the plist's path."""
     bootstrap = (
         '  bootstrap) [ -f "$FAKE_STATE.refuse" ] && exit 5\n'
         '    [ -f "$FAKE_STATE.mute" ] || echo - > "$FAKE_STATE"\n'
@@ -551,11 +579,13 @@ def _resume_world(world: dict[str, Path]) -> Path:
     launchctl = FAKE_LAUNCHCTL.replace("  *) exit 64", bootstrap + "  *) exit 64")
     (world["fakes"] / "launchctl").write_text(launchctl)
     plutil = world["fakes"] / "plutil"
-    plutil.write_text('#!/bin/sh\n[ "$1" = -lint ] && grep -q \'<plist\' "$2"\n')
+    plutil.write_text(FAKE_PLUTIL)
     plutil.chmod(0o755)
+    agent_runner = world["tmp"] / "agent-runner"
+    _checkout(agent_runner, "the agent's runner")
     plist = world["tmp"] / "Library" / "LaunchAgents" / f"{LABEL}.plist"
     plist.parent.mkdir(parents=True)
-    plist.write_text("<plist></plist>\n")
+    plist.write_text(_plist_text(agent_runner))
     return plist
 
 
@@ -576,6 +606,8 @@ def test_promote_resume_bootstraps_the_agent(world: dict[str, Path]) -> None:
         ("", "bad-plist", "{plist} does not lint"),
         ("", "agent.refuse", "bootstrap failed"),
         ("", "agent.mute", "the agent is not listed"),
+        ("", "no-working-directory", "{plist} names no WorkingDirectory"),
+        ("", "no-checkout", "{tmp}/agent-runner is not a git checkout"),
     ],
 )
 def test_promote_resume_refuses(
@@ -586,10 +618,15 @@ def test_promote_resume_refuses(
     plist = _resume_world(world)
     if setup == "bad-plist":
         plist.write_text("not a property list\n")
+    elif setup == "no-working-directory":
+        plist.write_text(_plist_text(None))
+    elif setup == "no-checkout":
+        shutil.rmtree(world["tmp"] / "agent-runner" / ".git")
     elif setup is not None:
         (world["tmp"] / setup).write_text("")
     result = _run(world, "promote_runner.sh", "resume", agent=agent)
-    assert (result.returncode, result.stderr) == (2, f"STOP: {stop.format(plist=plist)}\n")
+    expected = f"STOP: {stop.format(plist=plist, tmp=world['tmp'])}\n"
+    assert (result.returncode, result.stderr) == (2, expected)
 
 
 def test_promote_run_names_the_live_root_on_stderr(world: dict[str, Path]) -> None:
@@ -804,3 +841,37 @@ def test_promote_move_resolves_the_commit_in_this_checkout(
     assert result.stdout.splitlines()[-1] == (
         f"moved: the runner is at {line}, from {commits[0][:7]}; it resolves {world['live']}"
     )
+
+
+def test_promote_resume_names_the_runner_the_plist_names(world: dict[str, Path]) -> None:
+    """`resume` names the commit of the plist's `WorkingDirectory`, the checkout the agent runs,
+    though `NFP_RUNNER_DIR` names another, as when a rollback resumes the agent on the old
+    runner."""
+    _resume_world(world)
+    agent_runner = _git(world["tmp"] / "agent-runner", "rev-parse", "--short", "HEAD")
+    new_runner = _checkout(world["runner"], "the new runner")
+    assert agent_runner != new_runner
+    result = _run(world, "promote_runner.sh", "resume", agent="")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.startswith("resumed at ")
+    assert result.stdout.endswith(f"; the runner is at {agent_runner}\n")
+
+
+@pytest.mark.parametrize("setup", [None, "no-working-directory"])
+def test_promote_status_names_the_runner_the_plist_names(
+    world: dict[str, Path], setup: str | None
+) -> None:
+    """`status` prints the commit line of the plist's `WorkingDirectory`, not of
+    `NFP_RUNNER_DIR`, and refuses a plist that names none."""
+    plist = _resume_world(world)
+    _checkout(world["runner"], "the new runner")
+    if setup is not None:
+        plist.write_text(_plist_text(None))
+    result = _run(world, "promote_runner.sh", "status", agent="-")
+    if setup is not None:
+        expected = f"STOP: {plist} names no WorkingDirectory\n"
+        assert (result.returncode, result.stderr, result.stdout) == (2, expected, "")
+        return
+    assert result.returncode == 0, result.stderr
+    line = _git(world["tmp"] / "agent-runner", "log", "--oneline", "-1")
+    assert result.stdout.splitlines()[2:] == [f"runner: {line}", f"live root: {world['live']}"]

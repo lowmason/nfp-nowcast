@@ -1,7 +1,8 @@
 #!/bin/bash
 # promote_runner.sh STEP: the runner's promotion, one step per call (ADRs 0001 and 0002).
 #
-#   status       the time in New York, the agent's line, the runner's commit and the live root
+#   status       the time in New York, the agent's line, the agent's runner's commit and the
+#                live root
 #   root         print the live root: NFP_STORE_URI in the runner worktree's own .env
 #   pause        boot the agent out; refused inside 10:45-11:30 ET and while a cycle runs
 #   run ARGS...  one bls-stats command on the live root, from this checkout's committed code on
@@ -11,6 +12,9 @@
 #   doctor       the runner's `bls-stats doctor` in launchd's bare environment: it reads the
 #                store root and sends one HEAD request to download.bls.gov
 #   resume       lint the agent's plist and bootstrap it
+#
+# The agent's runner is the plist's WorkingDirectory, which status and resume read: before a move
+# and after a rollback it is the old runner, not NFP_RUNNER_DIR.
 #
 # A stage's promotion is pause, its live steps through run, move, doctor and resume, then a check
 # of the next scheduled cycle against its log. A refusal prints STOP and exits 2.
@@ -49,15 +53,23 @@ in_slot() {
   [ "$now" -ge 1045 ] && [ "$now" -lt 1130 ]
 }
 agent_line() { launchctl list | awk -v l="$label" '$3 == l'; }
+# agent_runner: the plist's WorkingDirectory, the checkout the agent runs.
+agent_runner() {
+  local dir
+  dir=$(plutil -extract WorkingDirectory raw "$plist" 2> /dev/null) || dir=
+  [ -n "$dir" ] || stop "$plist names no WorkingDirectory"
+  echo "$dir"
+}
 
 step=${1:-}
 [ $# -gt 0 ] && shift
 case "$step" in
   status)
     live=$(live_root) || exit 2
+    dir=$(agent_runner) || exit 2
     echo "time: $(TZ=America/New_York date '+%F %T %Z')"
     echo "agent: $(agent_line | tr '\t' ' ')"
-    echo "runner: $(git -C "$runner" log --oneline -1)"
+    echo "runner: $(git -C "$dir" log --oneline -1)"
     echo "live root: $live"
     ;;
   root)
@@ -107,9 +119,11 @@ case "$step" in
     live_root > /dev/null || exit 2
     paused || stop "the agent is already loaded"
     plutil -lint "$plist" > /dev/null || stop "$plist does not lint"
+    dir=$(agent_runner) || exit 2
+    head=$(git -C "$dir" rev-parse --short HEAD 2> /dev/null) || stop "$dir is not a git checkout"
     launchctl bootstrap "gui/$(id -u)" "$plist" || stop "bootstrap failed"
     [ -n "$(agent_line)" ] || stop "the agent is not listed"
-    echo "resumed at $(TZ=America/New_York date '+%F %T %Z'); the runner is at $(git -C "$runner" rev-parse --short HEAD)"
+    echo "resumed at $(TZ=America/New_York date '+%F %T %Z'); the runner is at $head"
     ;;
   *)
     stop "usage: promote_runner.sh status|root|pause|run ARGS...|move COMMIT|doctor|resume"
