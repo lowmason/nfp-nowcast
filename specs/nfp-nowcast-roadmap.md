@@ -79,11 +79,11 @@ Order, merged 2026-12-13: the data source repository's stages that Stage 1 needs
 
 - [ ] Stage S2.2d: Program scope — drop BED
       Objective: Producer and consumer cover the same three programs, CES national, JOLTS and QCEW: BED leaves the producer, SAE leaves the consumer, JOLTS joins the consumer client.
-      Spec: specs/bls-stats-drop-bed-sae.md (owner-approved 2026-12-13)
-      Gap closed: that spec's Goals; S4b withdrawn
-      Consumes: S2.2c's live root and runner
-      Produces: the spec's Part A and Part B
-      Exit: that spec's Verification
+      Spec: specs/bls-stats-drop-bed-sae.md (owner-approved 2026-12-13); plan 32, Handoff (Resolved at resume, 2026-12-15, after S2.2c)
+      Gap closed: that spec's Goals; S4b withdrawn; deferred, folded in at the owner's request of 2026-12-15 (`specs/deferred_items.md`, section `32-bls-stats-merge-s2.2c`): the test of `promote_runner.sh run` off `main`, and the hardening of `paused()` (Resolved at resume, 2026-12-15, after S2.2c)
+      Consumes: S2.2c's live root and runner, which is now `bf04cfd`, a detached checkout of this repository, so the spec's "pinned at `b50a254`" is stale; the promotion procedure of ADR 0002 and the dev store (`data/dev-store`, refreshed before any probe of a live capture); the permanent counters S2.2c wrote, whose revision bound reads `native.footprint.terminal` (plan 32, Handoff; Resolved at resume, 2026-12-15, after S2.2c)
+      Produces: the spec's Part A and Part B; the runner promoted past this stage; the two folded quick fixes
+      Exit: that spec's Verification, its last bullet read across the promotion this stage ends with (`pause`, the live steps, `move <merge>`, `doctor`, `resume`, then the first scheduled cycle checked against its log); the two tests of `run` off `main`, after `git switch -c other` and after `git checkout --detach`, expect `STOP: run the live steps from main`, with the baseline re-baselined; `paused()` no longer reads a `launchctl print` failure other than "could not find service" as "not loaded" (Resolved at resume, 2026-12-15, after S2.2c)
       ROUTING: writing-plans
 
 - [ ] Stage S2.3b: Archive-event counters, `prints_as_of` and the QCEW revision-magnitude rule (Stage 6)
