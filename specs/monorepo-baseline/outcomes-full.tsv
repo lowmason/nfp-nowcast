@@ -833,6 +833,9 @@ packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_move
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_move_refuses_a_failed_sync_and_a_missing_commit	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_move_refuses_a_runner_that_resolves_another_root	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_move_refuses_an_unclean_runner	passed
+packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_move_resolves_the_commit_in_this_checkout[@-2]	passed
+packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_move_resolves_the_commit_in_this_checkout[HEAD-2]	passed
+packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_move_resolves_the_commit_in_this_checkout[HEAD~1-1]	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_pause_boots_the_idle_agent_out	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_pause_keeps_to_the_slots_edges[1044-True]	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_pause_keeps_to_the_slots_edges[1045-False]	passed
@@ -846,10 +849,13 @@ packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_refu
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_refuses_a_malformed_step[args3-usage: promote_runner.sh status|root|pause|run ARGS...|move COMMIT|doctor|resume]	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_refuses_a_malformed_step[args4-usage: promote_runner.sh status|root|pause|run ARGS...|move COMMIT|doctor|resume]	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_resume_bootstraps_the_agent	passed
+packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_resume_names_the_runner_the_plist_names	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_resume_refuses[--None-the agent is already loaded]	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_resume_refuses[-agent.mute-the agent is not listed]	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_resume_refuses[-agent.refuse-bootstrap failed]	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_resume_refuses[-bad-plist-{plist} does not lint]	passed
+packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_resume_refuses[-no-checkout-{tmp}/agent-runner is not a git checkout]	passed
+packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_resume_refuses[-no-working-directory-{plist} names no WorkingDirectory]	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_root_prints_the_live_root	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_root_trims_a_trailing_slash	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_run_hands_bls_stats_the_live_root	passed
@@ -857,6 +863,8 @@ packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_run_
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_run_names_the_live_root_on_stderr	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_run_refuses_an_uncommitted_manifest[pyproject.toml]	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_run_refuses_an_uncommitted_manifest[uv.lock]	passed
+packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_status_names_the_runner_the_plist_names[None]	passed
+packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_status_names_the_runner_the_plist_names[no-working-directory]	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_writes_nothing_while_the_agent_is_loaded[step0]	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_promote_writes_nothing_while_the_agent_is_loaded[step1]	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_refresh_checks_the_slot_and_the_agent_again_after_the_copy[agent-4242-the agent is running a cycle (PID 4242)]	passed
@@ -881,6 +889,8 @@ packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_refresh_reso
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_refresh_resolves_the_destination_before_the_live_root_test[{tmp}/gone/../live/clone-{dest} is not a plain path]	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_refresh_resolves_the_destination_before_the_live_root_test[{tmp}/live/../live/clone-{dest} is inside the live root]	passed
 packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_refresh_trims_a_trailing_slash_from_the_live_root	passed
+packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_refresh_uses_the_systems_own_stat_and_cp[Darwin]	passed
+packages.bls-stats.src.bls_stats.tests.test_live_root_scripts::test_refresh_uses_the_systems_own_stat_and_cp[Linux]	passed
 packages.bls-stats.src.bls_stats.tests.test_registry::test_four_programs	passed
 packages.bls-stats.src.bls_stats.tests.test_registry::test_frequencies	passed
 packages.bls-stats.src.bls_stats.tests.test_registry::test_layout_widths_sum_to_documented_totals	passed

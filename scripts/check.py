@@ -758,10 +758,10 @@ DEFAULT_OUTCOMES = BASELINE_DIR / "outcomes-default.tsv"
 BASELINE_GOLDENS = BASELINE_DIR / "goldens.json"
 LOCK_PAIRS = BASELINE_DIR / "uv.lock.pairs"
 LEDGER = ROOT / "specs" / "monorepo-deletion-ledger.md"
-#: The test ids of the baseline collection (``specs/monorepo-baseline.md``: 1,752 rows of the full
-#: run plus 29 ``network`` tests). It includes the 84 tests of the live-root scripts and the
+#: The test ids of the baseline collection (``specs/monorepo-baseline.md``: 1,762 rows of the full
+#: run plus 29 ``network`` tests). It includes the 94 tests of the live-root scripts and the
 #: seeded-root checks.
-BASELINE_TEST_COUNT = 1781
+BASELINE_TEST_COUNT = 1791
 #: At most this many offending items print per failing id; a count of the rest follows.
 MAX_LISTED = 10
 

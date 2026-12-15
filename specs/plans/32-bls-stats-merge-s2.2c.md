@@ -81,6 +81,7 @@
 - **D7** (owner, plan review, 2026-12-14): Tasks 0–6 run in this session's app worktree, on a new branch `s2.2c-live` cut from `origin/main`. Applied in: Task 0.
 - **D8** (owner, planning, 2026-09-28): a rollback clone, taken after `pause` and kept until the first scheduled cycle checks clean; a full four-program rehearsal at the branch tip before the promotion; the ADRs' order (pause, live steps, move, `doctor`, resume, next cycle). Applied in: Tasks 6, 8–11.
 - **D9** (owner, plan review, 2026-12-14): approved the Outline, open items 1-9 and both copy patches as written. Tasks 0-6 run in this session's app worktree (D7). Applied in: all tasks.
+- **D10** (owner, 2026-12-14, delegated for the night): fix all seven whole-branch review findings in one batch before the rehearsal; for any later STOP the owner may be tried by push notification, and after 5 minutes without an answer the controller takes the recommended decision. Applied in: Task 5 onward.
 
 ---
 
@@ -1681,6 +1682,10 @@ cd <W> && git add specs/plans/32-bls-stats-merge-s2.2c.md && git diff --cached -
 git commit -m "Record the branch gate and the review (plan 32, Task 5)"
 ```
 
+> Record (D3, D9, 21:30 ET): the branch is merged with `origin/main` (up to date). The re-baseline for the new tests, taken with `NFP_STORE_URI=` empty so the `real_store` items skip as in CI, gives: default `1,686 passed, 70 skipped, 35 deselected` (1,756 rows), full `1,686 passed, 76 skipped, 29 deselected` (1,762 rows), 1,791 test ids, and three help goldens changed. The code check also needed the two scripts on its kept-scripts list. The gate before the review fixes: the producer suite `915 passed, 4 skipped, 10 deselected`, and the full gate `1683 passed, 69 skipped, 29 deselected` (3 more passed than the table, because the 3 `slow` `real_store` tests also read the dev store). The module's `-m "not network"` run shows 7 skipped, not the 4 of the note, because that marker expression keeps the `slow` tests.
+>
+> The whole-branch review (Opus) found 1 Critical and 5 Important issues plus one minor one. The owner delegated the rulings (D10: "fix all seven"). All seven were fixed in 8 commits (`4abb3d8` to `8c1474c`): the script tests failed on the Linux CI job because of `stat -f` and `cp -c` (now portable by `uname`); `check.py code` blanks `NFP_STORE_URI` itself; `move` resolves its commit once in the checkout; `status` and `resume` name the plist's runner; the present-tense text names both write routes (`run` and the runner's own `bls-stats`); the script tests' git calls use a temporary `HOME` and no global configuration; and the root `CLAUDE.md` lists the two local keys. After the fixes: the module `87 passed`, the producer suite `925 passed, 4 skipped, 10 deselected`, 75 of 75 mutants caught, all 87 tests fail on the revert. The Linux branch is proved only by a faked `uname`: CI has not yet run on this branch. The scoped re-review found nothing open. I added the plist-path check to Task 8 Step 3, because `resume` builds its plist path from the label.
+
 ---
 
 ### Task 6: The rehearsal, on a dev-store clone at the branch's tip
@@ -2042,6 +2047,7 @@ Record the time. From here to Task 10 Step 5 the agent is out.
 
 ```bash
 S=<checkout>/data/s2.2c; PLIST=<agent-plist>
+[ "$PLIST" = "$HOME/Library/LaunchAgents/<agent-label>.plist" ] || { echo "STOP: the plist is not where resume bootstraps from"; exit 1; }
 B=$S/$(basename "$PLIST").b50a254
 [ -e $B ] && echo "STOP: the backup exists" || cp -p $PLIST $B
 plutil -lint $B; cmp $PLIST $B && echo "backup: identical"
