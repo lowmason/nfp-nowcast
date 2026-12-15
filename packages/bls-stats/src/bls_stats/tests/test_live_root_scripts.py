@@ -5,8 +5,9 @@ Each test copies both scripts into a temporary repository and runs the copy unde
 with `HOME` a temporary directory, `PROMOTE_RUNNER_DIR` a temporary runner worktree whose own
 `.env` names a temporary live root, `PROMOTE_AGENT_LABEL` a made-up label, and fakes of `date`
 and `launchctl` first on `PATH`. So every path a script derives, from its own location or from
-`HOME`, is temporary, and no test reads the real runner, agent or store (M13). `cp -c` needs
-APFS, as the scripts do.
+`HOME`, is temporary, and no test reads the real runner, agent or store (M13). The refresh
+script clones with `cp -c` on macOS and a plain `cp -R` elsewhere, so the module runs on CI's
+Linux too; fakes of `uname`, `stat` and `cp` test each branch on either system.
 """
 
 import os
@@ -738,3 +739,52 @@ def test_promote_move_accepts_a_runner_root_with_a_trailing_slash(world: dict[st
     assert result.stdout.splitlines()[-1] == (
         f"moved: the runner is at {line}, from {one[:7]}; it resolves {world['live']}"
     )
+
+
+def _system_fakes(world: dict[str, Path], system: str) -> Path:
+    """Add fakes of `uname`, printing `system`, and of `stat` and `cp`, which log their
+    arguments and then work with portable flags on either system; return the log's path."""
+    log = world["tmp"] / "tools.log"
+    fakes = {
+        "uname": f"#!/bin/sh\necho {system}\n",
+        "stat": (
+            f'#!/bin/sh\necho "stat $*" >> {log}\nfor last in "$@"; do :; done\n'
+            "ls -di \"$last\" | awk '{print $1}'\n"
+        ),
+        "cp": (
+            f'#!/bin/sh\necho "cp $*" >> {log}\n'
+            'for arg in "$@"; do src=$dst; dst=$arg; done\n/bin/cp -R "$src" "$dst"\n'
+        ),
+    }
+    for name, text in fakes.items():
+        (world["fakes"] / name).write_text(text)
+        (world["fakes"] / name).chmod(0o755)
+    return log
+
+
+@pytest.mark.parametrize(
+    ("system", "stat", "cp"),
+    [("Darwin", "-f %i", "-c -R"), ("Linux", "-c %i", "-R")],
+    ids=["Darwin", "Linux"],
+)
+def test_refresh_uses_the_systems_own_stat_and_cp(
+    world: dict[str, Path], system: str, stat: str, cp: str
+) -> None:
+    """On macOS the script reads inodes with `stat -f %i` and clones with `cp -c -R`, APFS's
+    copy-on-write; elsewhere, as on CI's Linux, with `stat -c %i` and a plain `cp -R`."""
+    default, live = world["repo"] / "data" / "dev-store", world["live"]
+    assert _run(world, "refresh_dev_store.sh").returncode == 0
+    log = _system_fakes(world, system)
+    result = _run(world, "refresh_dev_store.sh")
+    assert result.returncode == 0, result.stderr
+    lines = log.read_text().splitlines()
+    new = lines[2].rsplit(" ", 1)[-1] if len(lines) > 2 else ""
+    assert new.startswith(f"{default}.new.")
+    assert lines == [
+        f"stat {stat} {default}",
+        f"stat {stat} {live}",
+        f"cp {cp} {live} {new}",
+        f"stat {stat} {new}",
+        f"stat {stat} {live}",
+    ]
+    assert _files(default) == _files(live)

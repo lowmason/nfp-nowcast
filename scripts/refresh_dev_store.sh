@@ -11,6 +11,8 @@
 # capture instant, so a stale clone shows. It checks the slot and the agent again after the copy,
 # and discards the clone when either refuses. It trims trailing slashes from the live root and
 # DEST, and resolves DEST's parent with pwd -P before it tests whether DEST is inside the live root.
+# On macOS the clone is cp -c, APFS's copy-on-write; elsewhere, as on CI's Linux, where the tests
+# also run, it is a plain cp -R, and inodes come from stat -c.
 #
 # The runner worktree and the agent's label come from NFP_RUNNER_DIR and NFP_AGENT_LABEL in this
 # checkout's gitignored .env; it refuses when either is unset. Test seams: PROMOTE_RUNNER_DIR,
@@ -35,6 +37,14 @@ resolve() {
   done
   echo "$(cd "$path" && pwd -P)$rest"
 }
+# inode PATH: PATH's inode number; clone SRC DEST: copy SRC to DEST, copy-on-write on macOS.
+if [ "$(uname)" = Darwin ]; then
+  inode() { stat -f %i "$1"; }
+  clone() { cp -c -R "$1" "$2"; }
+else
+  inode() { stat -c %i "$1"; }
+  clone() { cp -R "$1" "$2"; }
+fi
 local_key() { [ -f "$repo/.env" ] && sed -n "s/^$1=//p" "$repo/.env" | tail -1; }
 runner=${PROMOTE_RUNNER_DIR:-$(local_key NFP_RUNNER_DIR)}
 label=${PROMOTE_AGENT_LABEL:-$(local_key NFP_AGENT_LABEL)}
@@ -69,14 +79,14 @@ case "${parent%/}/${dest##*/}/" in "$live_real"/*) stop "$dest is inside the liv
 if [ -e "$dest" ] || [ -L "$dest" ]; then
   [ "$dest" = "$default" ] || stop "$dest exists"
   if [ -L "$dest" ] || [ ! -d "$dest/ledger" ]; then stop "$dest is not a dev store"; fi
-  [ "$(stat -f %i "$dest")" != "$(stat -f %i "$live")" ] || stop "$dest is the live root"
+  [ "$(inode "$dest")" != "$(inode "$live")" ] || stop "$dest is the live root"
 fi
 new=$dest.new.$$
 old=$dest.old.$$
 mkdir -p "$(dirname "$dest")" || stop "cannot make $(dirname "$dest")"
-cp -c -R "$live" "$new" || stop "cp failed: remove the partial clone $new"
+clone "$live" "$new" || stop "cp failed: remove the partial clone $new"
 if [ -L "$new" ] || [ ! -d "$new/ledger" ]; then stop "$new is not a real directory"; fi
-[ "$(stat -f %i "$new")" != "$(stat -f %i "$live")" ] || stop "$new shares the live root's inode"
+[ "$(inode "$new")" != "$(inode "$live")" ] || stop "$new shares the live root's inode"
 why=$(window)
 if [ -n "$why" ]; then
   rm -rf "$new"
