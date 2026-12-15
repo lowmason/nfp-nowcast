@@ -117,6 +117,7 @@ before adding public API.
   | Variable | Read by | Default | What |
   |---|---|---|---|
   | `NFP_STORE_URI` | producer | `data/store` under `NFP_BASE_DIR`; the repository `.env` sets `data/dev-store` | The producer store. Development reads and writes `data/dev-store`, a clone of the live root that `scripts/refresh_dev_store.sh` recreates. The live root, a local directory outside this checkout until the S6 cut-over to an AWS S3 bucket, is named only in the runner worktree's own `.env`. A write to it outside the agent's cycle runs with the agent paused, through `scripts/promote_runner.sh` (ADRs 0001 and 0002). |
+  | `NFP_RUNNER_DIR`, `NFP_AGENT_LABEL` | the two live-root scripts, `scripts/refresh_dev_store.sh` and `scripts/promote_runner.sh` | none; the scripts refuse when either is unset | The new runner's checkout path and the daily agent's launchd label. They are set in this checkout's gitignored `.env` and never committed. |
   | `NFP_LEGACY_STORE_URI` | consumer: the legacy reader, `nfp-vintages status` and `snapshot`, and the legacy `real_store` tests | none; unset raises `StoreIsolationError` | The read-only **bridge**: the exported `store` prefix of the retired legacy object store. Its sibling `store-prev` is the history gate's legacy store. It lives until S5. |
   | `NFP_SNAPSHOTS_URI`, `NFP_DATA_URI` | consumer | `data/snapshots` and `data` under `NFP_BASE_DIR` | Snapshots; indicators, competitors and intermediates. |
   | `NFP_CONSENSUS_PATH` | consumer | `competitors/consensus.parquet` under `NFP_DATA_URI` | The consensus-file override. |
