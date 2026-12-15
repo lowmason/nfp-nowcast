@@ -24,7 +24,7 @@ uv run bls-stats calendar show --program ces # the resolved release calendar (re
 # sweep, ingest, calendar build|refresh, findings ack|resolve and store maintain write the store on
 # an ongoing basis: only the runner runs them against the real root.
 # backfill and reparse seed and catch up the real root once, at stage S2.2c, before the runner
-# moves. Here, run any of them only with NFP_STORE_URI at a scratch path.
+# moves. Here they read and write data/dev-store, the clone .env names (ADR 0001).
 uv run pytest packages/bls-stats             # offline suite (addopts deselects network and slow)
 uv run python packages/bls-stats/src/bls_stats/tests/capture_fixtures.py [feeds|calendar|labstat|bd-series]   # refresh live fixtures (network)
 ```
@@ -89,9 +89,10 @@ uv run python packages/bls-stats/src/bls_stats/tests/capture_fixtures.py [feeds|
   the vintages of its earliest `new_bytes` `fetch_log` run (`native.bind.seed_of`; merge stage
   S2.2b C5). The real root has not been seeded yet — it holds only `pending` vintages until
   stage S2.2c. Only the scheduled runner writes it, never a development
-  checkout: this checkout's `.env` names the same root, and a second writer would break Req 7a's
-  single-writer rule. Run a capture command here only with `NFP_STORE_URI` at a scratch path in
-  the same command; a sweep there still downloads about 7.1 GB.
+  checkout, because a second writer would break Req 7a's single-writer rule. This checkout's
+  `.env` names `data/dev-store`, a clone of the live root that `scripts/refresh_dev_store.sh`
+  recreates, and only the runner's own `.env` names the live root (ADR 0001). A sweep here
+  still downloads about 7.1 GB.
 - `capture/__init__.py` imports nothing, so `storage` can import `capture.layout` without a
   cycle.
 

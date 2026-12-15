@@ -75,6 +75,8 @@ python3 scripts/check.py docs             # docs checks: banned terms, CLAUDE.md
 uv run python scripts/check.py code       # code checks: wiring, tests, dead code
 uv run interrogate -c pyproject.toml packages  # docstring coverage (100% required)
 uv run bls-stats --help                   # producer CLI: sweep, ingest, backfill, reparse, calendar, gaps, store, findings, doctor
+scripts/refresh_dev_store.sh              # re-clone data/dev-store from the live root (ADR 0001)
+scripts/promote_runner.sh status          # the runner's promotion, one step per call (ADR 0002)
 uv run nfp-vintages --help                     # consumer CLI: snapshot, status, indicators
 uv run nfp-vintages snapshot --as-of 2026-01-12  # hash-pinned ModelData, read from the bridge
 uv run nfp-vintages status                     # legacy-store coverage report (reads the bridge)
@@ -109,11 +111,12 @@ before adding public API.
   - Persistent artifacts resolve through the env URIs below, each with a local fallback.
   - Scratch goes to temporary directories.
   - There is one gitignored `.env` at the repository root. The root `conftest.py` loads it
-    once, and so does each CLI's entry callback (`<NFP_BASE_DIR>/.env`).
+    once, and so does each CLI's entry callback (`<NFP_BASE_DIR>/.env`). The runner worktree
+    keeps its own `.env`, the one file that names the live root (ADR 0001).
 
   | Variable | Read by | Default | What |
   |---|---|---|---|
-  | `NFP_STORE_URI` | producer | `data/store` under `NFP_BASE_DIR` | The producer store: the interim local root now, an AWS S3 bucket after the S6 cut-over. |
+  | `NFP_STORE_URI` | producer | `data/store` under `NFP_BASE_DIR`; the repository `.env` sets `data/dev-store` | The producer store. Development reads and writes `data/dev-store`, a clone of the live root that `scripts/refresh_dev_store.sh` recreates. The live root, a local directory outside this checkout until the S6 cut-over to an AWS S3 bucket, is named only in the runner worktree's own `.env`. A write to it outside the agent's cycle runs with the agent paused, through `scripts/promote_runner.sh` (ADRs 0001 and 0002). |
   | `NFP_LEGACY_STORE_URI` | consumer: the legacy reader, `nfp-vintages status` and `snapshot`, and the legacy `real_store` tests | none; unset raises `StoreIsolationError` | The read-only **bridge**: the exported `store` prefix of the retired legacy object store. Its sibling `store-prev` is the history gate's legacy store. It lives until S5. |
   | `NFP_SNAPSHOTS_URI`, `NFP_DATA_URI` | consumer | `data/snapshots` and `data` under `NFP_BASE_DIR` | Snapshots; indicators, competitors and intermediates. |
   | `NFP_CONSENSUS_PATH` | consumer | `competitors/consensus.parquet` under `NFP_DATA_URI` | The consensus-file override. |
