@@ -613,8 +613,8 @@ def test_promote_resume_bootstraps_the_agent(world: dict[str, Path]) -> None:
 def test_promote_resume_refuses(
     world: dict[str, Path], agent: str, setup: str | None, stop: str
 ) -> None:
-    """`resume` refuses a loaded agent, a plist that does not lint, a failed bootstrap, and an
-    agent that is not listed after it."""
+    """`resume` refuses a loaded agent, a plist that does not lint or names no checkout, a failed
+    bootstrap, and an agent that is not listed after it. Only the last has bootstrapped."""
     plist = _resume_world(world)
     if setup == "bad-plist":
         plist.write_text("not a property list\n")
@@ -627,6 +627,9 @@ def test_promote_resume_refuses(
     result = _run(world, "promote_runner.sh", "resume", agent=agent)
     expected = f"STOP: {stop.format(plist=plist, tmp=world['tmp'])}\n"
     assert (result.returncode, result.stderr) == (2, expected)
+    log = world["tmp"] / "agent.log"
+    bootstrapped = log.exists() and "bootstrap" in log.read_text()
+    assert bootstrapped == (setup == "agent.mute")
 
 
 def test_promote_run_names_the_live_root_on_stderr(world: dict[str, Path]) -> None:
