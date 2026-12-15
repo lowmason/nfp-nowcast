@@ -703,12 +703,15 @@ branch `s2.2-native-store`). None is a defect in those fixes.
       `scripts/promote_runner.sh`. Size: quick-fix. Done when: two tests, after `git switch -c
       other` and after `git checkout --detach`, expect `STOP: run the live steps from main`, and
       the baseline is re-baselined for the two new tests.
+      > Owner, 2026-12-15: try to incorporate this in the next stage.
 - [ ] Harden `paused()` in `scripts/promote_runner.sh` (plan 32's final review, a Declined to judge
       line). It treats any `launchctl print` failure as "not loaded", so `run` and `move` would
       go ahead if `launchctl` failed for another reason while the agent was loaded. In the
       documented flow, `pause` has just proven the label. Size: quick-fix. Revisit if: a
       `launchctl print` failure other than "could not find service" is seen in a live run.
-- [ ] Confirm the night's go-ahead (plan 32, Task 6 Step 12). The owner gave a standing delegation
+      > Owner, 2026-12-15: try to incorporate this in the next stage.
+- [x] Confirm the night's go-ahead (plan 32, Task 6 Step 12). The owner gave a standing delegation
       in chat, and the executor read it as the explicit yes the step asks for. The owner confirms
       that reading. Size: quick-fix. Done when: the owner has ruled, and the plan's deviation note
       under Step 12 agrees.
+      → done 2026-12-15: the owner confirmed the reading in chat. The deviation note under Step 12 stands as written.
